@@ -11175,3 +11175,60 @@ An entry that may be an artifact under the reader's controller (a Treasure, a Cl
   on the board.
 
 **Back-out.** Putting the closure back on Pyreswipe Hawk brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-second) — Scourge of Fleets' bounce, and its token copy beside Arixmethes (#8616) · Accepted · S75
+
+#8616's probe (each creature and artifact of `preview-nauctis-sea-monsters` cast beside Salinae, the Ocean Mother and
+an Arixmethes, Slumbering Isle with four slumber counters) still asked for Salinae's copy of Scourge of Fleets: "A token
+these triggers create watches permanents entering the battlefield". The copy's "When this creature enters, return each
+creature your opponents control with toughness X or less to its owner's hand, where X is the number of Islands you
+control" was a closure, so `addTokenCopyLocked` couldn't fold it. Arixmethes' trigger only takes a counter off
+Arixmethes. While a counter stays on it, Arixmethes is a land with no subtype in either order, so it never counts as an
+Island, and it is its controller's own permanent, which the bounce never returns. The order can't show.
+
+**`FootprintBounceOpponentsCreaturesByIslands`** (`game/island_bounce_footprint_8616.go`) is the bounce as a step. It reads
+neither its source nor its targets, so `foldableTokenEntryStep` lets a token copy's row fold into the item that makes the
+token, as a draw or a token does.
+
+- **Reads.** It reads each Island its controller controls, and each creature an opponent of theirs controls (toughness,
+  through the layers: `charReads`). It also reads any permanent whose own type static applies while a counter is on it
+  (`StaticAbility.WhileOwnCounter`) and could put it in either set. A slumbering Arixmethes is read past: it is no Island
+  now, its static sets its subtypes to none, and its printed type line has no Island, so it is no Island with the
+  counter or without it.
+- **Writes.** It writes each creature the count reaches. A nontoken card moves to its owner's hand, which is a hand
+  move for that player. A token ceases to exist (CR 111.7). It emits the zone move, the leave and the unattach, and a
+  removal that can shrink a creature is `removalMayShrinkLocked`'s.
+- **Refusals.** It refuses while a static on the board could give or take a card type or a subtype
+  (`boardTypeChangesLocked`: Stormtide Leviathan's "all lands are Islands"), or could change text (layer 3). It also
+  refuses while the source's own text names another land type (CR 612.2), and while a permanent has a type static of its
+  own that isn't gated by its own counter, which may read the board. It refuses while a creature's toughness isn't
+  known, and while an opponent's commander would return: its owner may put it into the command zone instead (CR
+  903.9b), a choice the step doesn't describe.
+
+**`islandBounceConflictLocked`** covers what the object ties miss. Another item conflicts with the step when it does
+any of these:
+
+- grants a type, changes control, or bears rules;
+- puts a permanent onto the battlefield that could be an Island under the step's controller, or a creature under one of
+  their opponents (an entry the footprint doesn't place counts as anyone's);
+- writes a land of the step's controller that is no Island now, by more than counters on or off its source;
+- can take a player out of the game, whose permanents then leave and come back (CR 800.4a).
+
+The reason shown is "… trigger counts your Islands and your opponents' creatures as it resolves, and another of these
+triggers can change it."
+
+**`effects.BounceOpponentsCreaturesByIslands`** is the closure as a `Do` step, unchanged in what it does. Scourge of
+Fleets uses it.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_scourge_copy_8616_test.go`: Salinae's copy of Scourge beside Arixmethes (four
+  counters, two Islands, an opponent's 1/1 and 5/5) doesn't ask. On develop it asked. The 1/1 returns, the 5/5 stays, and
+  Arixmethes has three counters left. With the last slumber counter, or with Stormtide Leviathan out, it still asks.
+- `game/island_bounce_footprint_8616_test.go`: beside a life gain, a Bird token under its controller, or a counter
+  taken off a Forest, it doesn't conflict. Beside a tapped Forest, an Island token, a Bird token under an opponent, or
+  a counter on a creature the count reads, it does.
+- `effects/tests/ex/footprint_conformance_island_bounce_8616_test.go`: the step's conformance case, plus refusals for
+  an opponent's commander and Stormtide Leviathan. A slumbering Arixmethes isn't refused.
+
+**Back-out.** Putting the closure back on Scourge of Fleets brings the prompt back.
