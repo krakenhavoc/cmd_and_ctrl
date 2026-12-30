@@ -30,7 +30,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}: Untap target legendary permanent.",
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost()),
-			Targets: effects.TargetPermanent("target legendary permanent", effects.B05Legendary()),
+			Targets: effects.Beneficial(effects.TargetPermanent("target legendary permanent", effects.B05Legendary())),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 					return nil

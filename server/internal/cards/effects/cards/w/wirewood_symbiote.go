@@ -33,7 +33,7 @@ func init() {
 			Label:     wirewoodSymbioteLabel,
 			Cost:      effects.ReturnAPermanentToHand("an Elf you control", effects.HasSubtype("Elf")),
 			Condition: effects.OncePerTurnActivation(wirewoodSymbioteLabel),
-			Targets:   effects.TargetCreature("target creature"),
+			Targets:   effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:    effects.UntapTheTarget,
 		}},
 	})

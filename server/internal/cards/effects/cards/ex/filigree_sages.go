@@ -16,7 +16,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}: Untap target artifact.",
 			Cost:    effects.ManaCost("{2}{U}"),
-			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
+			Targets: effects.Beneficial(effects.TargetPermanent("target artifact", effects.Artifact())),
 			Effect:  effects.UntapFirstLegalTarget,
 		}},
 	})

@@ -21,7 +21,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Untap target Gate.",
 			Cost:    effects.TapCost(),
-			Targets: effects.TargetPermanent("target Gate", effects.Subtype("Gate")),
+			Targets: effects.Beneficial(effects.TargetPermanent("target Gate", effects.Subtype("Gate"))),
 			Effect:  effects.UntapEachLegalTarget,
 		}},
 	})

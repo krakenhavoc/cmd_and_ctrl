@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Untap target artifact or creature.",
 			Cost:    effects.TapCost(),
-			Targets: effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
+			Targets: effects.Beneficial(effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))),
 			Effect:  effects.UntapTheTarget,
 		}},
 	})

@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, {T}: Untap target Elf.",
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.TapCost()),
-			Targets: effects.TargetPermanent("target Elf", effects.Subtype("Elf")),
+			Targets: effects.Beneficial(effects.TargetPermanent("target Elf", effects.Subtype("Elf"))),
 			Effect:  effects.UntapTheTarget,
 		}},
 	})
