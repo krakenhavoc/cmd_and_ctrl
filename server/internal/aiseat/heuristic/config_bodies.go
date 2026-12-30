@@ -570,6 +570,13 @@ type BodyConfig struct {
 	// SacrificeReadsCountedTokens`, it costs its board value. On in
 	// DefaultConfig; off in BaselineConfig.
 	SacrificeReadsCountedTokens bool
+	// DecayedTokensWait keeps an instant-speed activation whose only
+	// result is decayed creature tokens (Crowded Crypt's Zombies) for a
+	// later window than the bot's own main phase, where they could
+	// neither attack nor ever block (decayed_tokens_wait.go, #10172). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DecayedTokensWait`.
+	DecayedTokensWait bool
 	// PriceTokenCopyPicks prices a trigger's pick among the bot's own
 	// permanents for a token copy (Satya, Aetherflux Genius; Hazel of the
 	// Rootbloom) by the copies it makes: the permanent's body without its
@@ -1195,6 +1202,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceCountedTokens = true
 	// #8006: and a sacrifice to another cost pays for those tokens.
 	c.SacrificeReadsCountedTokens = true
+	// #10172: decayed tokens wait for the end step before the bot's turn.
+	c.DecayedTokensWait = true
 	// #7256: a token copy of another player's permanent.
 	c.PriceOpposingCopyPicks = true
 	// #7575: nor a cast's copy of a legend it already has.
@@ -1436,6 +1445,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.SuspectSkipsSuspected = false
 	c.PriceCountedTokens = false
 	c.SacrificeReadsCountedTokens = false
+	c.DecayedTokensWait = false
 	c.PriceTokenCopyPicks = false
 	c.PriceOpposingCopyPicks = false
 	c.CastCopiesReadLegends = false

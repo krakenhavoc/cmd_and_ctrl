@@ -201,7 +201,12 @@ decision). Evolve's counter is on its own source, the evolving creature,
 so it misses another source's own fight (#7130). Evolve's own comparison
 reads the creature that entered as it resolves, so a graft onto that
 creature goes before it, and graft's reminder ("enters with a +1/+1
-counter") is no read of the counters already there (#7157). Counters
+counter") is no read of the counters already there (#7157). The entering
+creature's own trigger that makes it bigger goes before that comparison
+too: Whiptongue Hydra's "a +1/+1 counter on this creature for each
+creature destroyed this way" before "Evolve — Whiptongue Hydra entered"
+(#10175, trig171). If the Hydra destroys the evolving creature, its
+counter is lost in either order. Counters
 on a token the trigger creates (Printlifter Ooze's "the token enters
 with X +1/+1 counters") miss a fight or another read of creatures set
 before it resolves, so they aren't put before Temur War Shaman's fight
@@ -288,7 +293,12 @@ chooses their own; "each player sacrifices a nontoken creature" is not
 text is reminder text, and Genesis Chamber's "that creature's controller
 creates a Myr" is its controller's own token when the batch holds an
 enter trigger of a nontoken creature they control (Silumgar Scavenger's
-exploit), so the Myr goes first and the exploit can take it (#7394). A token named by its creature type alone ("create a Citizen",
+exploit), so the Myr goes first and the exploit can take it (#7394). A sacrifice of "creatures each with base power or toughness N or less"
+(Angelic Aberration) takes only a token that small: fabricate's 1/1 Servo
+goes before it, read from the bare label "Cayth, Famed Mechanist —
+fabricate 1" with its reminder text, while a 4/4 Angel maker or a Treasure
+keeps its place, and the Aberration's "create that many" is no count of the
+board (#10174, trig171). A token named by its creature type alone ("create a Citizen",
 "create an Eldrazi Spawn") is a creature, so it comes before a count of
 creatures; Sanctuary Warden's "remove a counter from a creature" needs a
 counter there, so it keeps its place against a counter maker (#7338).

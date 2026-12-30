@@ -105,8 +105,16 @@ func TestAutoTapOneMoreTapIsBounded(t *testing.T) {
 		if err := castAutoTapped(g, p, "{2}"); err != nil {
 			t.Fatalf("auto-tapped {2}: %v", err)
 		}
-		if !tappedForTest(g, two) || tappedAmong(g, a, b) != 0 {
-			t.Error("two lands were tapped where one pays and as many held cards stay payable")
+		// tap120 (#9947): the Forest stays for Giant Growth. Since the
+		// judge reads the pool's {C} keep (#9822), the float step
+		// (#8734) taps the Island beside the Two Land so the pool spends
+		// the {U} and floats a {C}: Eldritch Immunity is castable this
+		// step too, at one more tap. Neither card is traded away.
+		if !tappedForTest(g, two) || tappedForTest(g, a) {
+			t.Error("the Forest was tapped: Giant Growth traded for Eldritch Immunity")
+		}
+		if tappedForTest(g, b) && (p.ManaPool.Total() != 1 || p.ManaPool[0].Color != "C") {
+			t.Errorf("the Island was tapped but the pool is %v, want one {C} floating for Eldritch Immunity", p.ManaPool)
 		}
 	})
 }

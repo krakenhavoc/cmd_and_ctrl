@@ -57,16 +57,28 @@ func TestCrowdedCryptIsNotSoldToTradingPostWithItsZombiesBanked(t *testing.T) {
 
 // The Crypt's own row is priced by its Zombies (victim_dies.go's
 // countedTokensRowValue, the catalog's #8006 declaration): with 13 corpse
-// counters and the mana it is cracked after combat.
+// counters and the mana it is cracked. Since #10172 (DecayedTokensWait)
+// its decayed Zombies wait out the bot's own turn, so it is cracked in the
+// end step before the bot's turn; with that switch off, after combat as
+// before.
 func TestCrowdedCryptMakesItsZombies(t *testing.T) {
-	crypt := crowdedCrypt(cardID(2), 13)
-	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2), newSeat(3)},
-		withBattlefield(append(manaLands(7, 0, 100), crypt)...), withTurn(6, 0, "postcombat_main"))
-	v.Turn.PriorityHolder = 0
-	in := input(0, v, passMove(0), activateMove(t, 0, cardID(2), "Crowded Crypt: "+crowdedCryptLabel, nil))
+	board := func(active int, step string) aiseat.Input {
+		crypt := crowdedCrypt(cardID(2), 13)
+		v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2), newSeat(3)},
+			withBattlefield(append(manaLands(7, 0, 100), crypt)...), withTurn(6, active, step))
+		v.Turn.PriorityHolder = 0
+		return input(0, v, passMove(0), activateMove(t, 0, cardID(2), "Crowded Crypt: "+crowdedCryptLabel, nil))
+	}
+	in := board(3, "end")
 	d := decide(t, heuristic.New(), in)
 	t.Logf("13 counters %.2f, chose %q (%s)", rankValue(t, heuristic.New(), in, in.Moves[1].Label), in.Moves[d.Index].Label, d.Reason)
 	if d.Index != 1 {
-		t.Errorf("chose %q (%s), want the Zombies", in.Moves[d.Index].Label, d.Reason)
+		t.Errorf("end step before the bot's turn: chose %q (%s), want the Zombies", in.Moves[d.Index].Label, d.Reason)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.DecayedTokensWait = false
+	in = board(0, "postcombat_main")
+	if d := decide(t, heuristic.NewWithConfig(cfg), in); d.Index != 1 {
+		t.Errorf("own postcombat main, DecayedTokensWait off: chose %q (%s), want the Zombies", in.Moves[d.Index].Label, d.Reason)
 	}
 }
