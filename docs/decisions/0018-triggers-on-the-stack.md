@@ -11433,3 +11433,34 @@ changes no toughness and makes no card a creature, so CR 122.1h's replacement ca
 - `effects/tests/st/subtypes_only_land_types_8817_test.go`: a static declared `SubtypesOnly` gives only land types.
 
 **Back-out.** Taking `SubtypesOnly` off Dune Chanter's statics brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-eighth) — a replacement that sees only lands entering (#9896) · Accepted · S75
+
+Horizon Explorer's "lands you control enter untapped" is a replacement that watches zone moves, so the reactor rule
+counted it for every batch that moves a card: "Horizon Explorer watches cards changing zones" asked three times in
+trig159's audit, beside Lamentation's destroys, Mari's exiles and a sacrifice beside a Lander token, and no item put a
+land onto the battlefield.
+
+`ReplacementEffect.LandEntriesOnly` declares that a row watches only zone moves and applies to nothing but a land being
+put onto the battlefield (CR 614.1c). `landEntryReplacementSetAside` reads such a row past when the batch's entries are
+all known and none can be a land, under any player (`batchEntries.mayLetALandEnter`). A static that could give an
+entering token a card type keeps it counted. It's the land-entry twin of `TokensUnderControllerOnly` (#10130). It reads
+no controller: the row checks the entering card's controller before the move, which an item putting a card onto the
+battlefield under another player's control could make differ from the entry's.
+`effects.B16LandsYouControlEnterUntapped` declares it, so Horizon Explorer, Vigorous Farming, The Wandering Minstrel and
+Warp Speed do.
+
+### What still asks
+
+- Horizon Explorer beside a batch that puts a land onto the battlefield, under anyone, or whose entries aren't all known.
+- #9896's other static and replacement rows (Kinjalli's Sunwing, Curator Beastie, Snake Umbra, Kami of Whispered Hopes,
+  Nissa). Each needs its own declaration of what it applies to.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_land_entries_only_9896_test.go`: every declaration applies only to a land entering, mine or an
+  opponent's, tapped or not, beside other zone moves and other event kinds, and a wrong declaration is caught.
+- `effects/tests/to/trigger_independence_horizon_explorer_9896_test.go`: Horizon Explorer beside Demonic Covenant's
+  Demon, mill and sacrifice doesn't ask (on develop it asked); beside Uro's land from hand it still asks.
+
+**Back-out.** Taking `LandEntriesOnly` off the helper brings the prompts back.

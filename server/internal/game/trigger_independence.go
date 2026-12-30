@@ -7337,6 +7337,19 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				if z == g.Battlefield && tokenReplacementSetAside(&r, c.Controller, entries) {
 					continue
 				}
+				// A replacement that sees only lands entering does
+				// nothing to a batch that puts no land onto the
+				// battlefield (#9896: Horizon Explorer beside three
+				// Lamentation destroys).
+				if z == g.Battlefield && landEntryReplacementSetAside(&r, entries, func() bool {
+					if typesChange == nil {
+						tc := g.boardTypeChangesLocked()
+						typesChange = &tc
+					}
+					return typesChange.cardTypes
+				}) {
+					continue
+				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
 					return reactorName{card: whyCardName(*c)}, k, true
