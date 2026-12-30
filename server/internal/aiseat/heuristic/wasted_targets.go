@@ -30,6 +30,15 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     permanent or spell is priced at nothing, and the cast loses the
 //     proxy.
 //
+//   - A CREATURE ALREADY TAPPED, PICKED BY A SPELL THAT ONLY TAPS (#9479).
+//     With PriceTapSpells off, Downpour's "Tap up to three target
+//     creatures." is priced as removal of each pick, so it was cast at an
+//     opposing creature that was tapped already (+7.39 at a tapped 5/5),
+//     which it leaves as it was. Such a pick is priced at nothing when the
+//     spell declares no draw (idleTapCast): a cantrip like Pressure Point
+//     keeps its removal price, since #9479's three measured versions lost
+//     or broke even by holding those (docs/bot-measurements).
+//
 // Only a pick its clause declares nothing for is read this way (an
 // entry with no amount, pump or reanimation, like Path to Exile's
 // return): a declared damage pick is priced by whether it kills
@@ -73,7 +82,14 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 	all := true
 	repeats := 0
 	seen := make(map[string]bool, len(targets))
+	idleTaps := p.idleTapCast(card)
 	for _, t := range targets {
+		// #9479: a tap of a creature already tapped, by a cast that does
+		// nothing else (tappedTapPick).
+		if idleTaps && tappedTapPick(st, card, cp, t) {
+			waste += st.cardTargetValue(p.cfg, t.ID)
+			continue
+		}
 		// #9479: a tap entry, read only with PriceTapSpells, is no removal.
 		if e := entryOf(t); t.Kind == "player" || !plainPick(e) || (e != nil && e.Taps != "") {
 			all = false
@@ -146,4 +162,31 @@ func castRemovesByExile(card *protocol.CardView, cp castParams) bool {
 		}
 	}
 	return false
+}
+
+// idleTapCast reports whether card, with PriceTapSpells off, is a spell
+// whose only declared effect on its picks is a plain tap and that declares
+// no draw (#9479): Downpour, Lead Astray, Tidal Surge. With the switch on,
+// tap_spells.go prices every tap pick itself.
+func (p *Policy) idleTapCast(card *protocol.CardView) bool {
+	if p.cfg.PriceTapSpells || card == nil || card.Purpose == nil {
+		return false
+	}
+	pv := card.Purpose
+	return pv.Draws == 0 && !pv.DrawsIsX && pv.EachPlayerDraws == 0 && pv.Tokens == 0 && pv.CreatureTokens == 0
+}
+
+// tappedTapPick reports whether pick t of card is a plain tap ("tap", with
+// nothing else declared) of an opposing creature on the battlefield that is
+// already tapped, which the tap leaves as it was.
+func tappedTapPick(st *state, card *protocol.CardView, cp castParams, t targetRef) bool {
+	if t.Kind == "player" {
+		return false
+	}
+	e := castEntryFor(card, cp, t)
+	if e == nil || e.Taps != "tap" || !plainPick(e) {
+		return false
+	}
+	c := st.bf[t.ID]
+	return c != nil && c.Controller != st.me && c.Tapped
 }

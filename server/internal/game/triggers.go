@@ -219,6 +219,17 @@ type LeaveWatch struct {
 	// Athreos, Shroud-Veiled's "whenever a creature with a coin counter
 	// on it dies or is put into exile".
 	Creature bool
+	// OpponentsOnly: only a permanent an opponent of the row's controller
+	// controlled as it last existed on the battlefield (Overseer of the
+	// Damned's "whenever a nontoken creature an opponent controls dies",
+	// #10216). A batch whose every leaver is known to be the row
+	// controller's, or a teammate's, never triggers it.
+	OpponentsOnly bool
+	// Subtype: only a permanent that had this creature type as it last
+	// existed on the battlefield (Plague Belcher's "whenever another Zombie
+	// you control dies", #10216), the printed word before a text change.
+	// A batch whose every leaver is known not to have it never triggers it.
+	Subtype string
 }
 
 // ZoneMoveWatch declares what a row that watches zone moves sees, so the

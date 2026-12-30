@@ -74,7 +74,9 @@ func TestATapSpellIsWorthWhatTheTapStops(t *testing.T) {
 		want, wantOff int
 	}{
 		{"the attacker before attacks", 1, "begin_combat", 1, []protocol.CardView{giant, done}, []string{cardID(11), cardID(10)}, 2, 1},
-		{"the attacker before attacks, without the draw", 1, "begin_combat", 0, []protocol.CardView{giant, done}, []string{cardID(11), cardID(10)}, 2, 1},
+		// #9479: off, a tap that draws nothing is no longer cast at the tapped one
+		// (wasted_targets.go).
+		{"the attacker before attacks, without the draw", 1, "begin_combat", 0, []protocol.CardView{giant, done}, []string{cardID(11), cardID(10)}, 2, 2},
 		{"the same creature already tapped", 1, "begin_combat", 1, []protocol.CardView{done}, []string{cardID(11)}, 0, 1},
 		{"the blocker before its own attack", 0, "precombat_main", 1, []protocol.CardView{mine, giant, done}, []string{cardID(11), cardID(10)}, 2, 1},
 	} {

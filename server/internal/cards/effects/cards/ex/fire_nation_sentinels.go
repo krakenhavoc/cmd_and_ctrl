@@ -24,7 +24,7 @@ func init() {
 		Name:         "Fire Nation Sentinels",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingOpponentsCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33OpponentsNontokenCreatureDied(ev, source, g)
 			}, "Fire Nation Sentinels — put a +1/+1 counter on each creature you control",
 				effects.B11PutCounterOnEachCreatureYouControl)),

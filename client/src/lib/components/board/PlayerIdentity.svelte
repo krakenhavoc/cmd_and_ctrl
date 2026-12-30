@@ -407,6 +407,7 @@
   class:cast-picked={pickedByCast}
   class:eliminated={seat.eliminated}
   class:seated
+  class:ranged={!!(seat.team && seat.range_of_influence)}
   class:header
   class:bot={isBot}
   data-seat-identity={seated ? seat.id : undefined}
@@ -456,17 +457,21 @@
     {/if}
     {#if seat.team && seat.range_of_influence}
       <!-- #8523 (ADR 0250): an Emperor table's team and role. Nothing is
-           shared; the team loses when its emperor does (CR 809.5b). -->
+           shared; the team loses when its emperor does (CR 809.5b).
+           #10244: seated on the board, the role alone. The team is the
+           tag's colour, the seat's band and its team's plate, and the
+           hover names it; the line then fits beside a commander. -->
       <span
         class="tag team"
         data-dice-avoid
-        title={(seat.emperor
-          ? `reaches ${seat.range_of_influence} seats each way; the team loses if this player loses`
-          : `reaches ${seat.range_of_influence} seat each way; guards the team's emperor`) +
+        title={`${myTeam ? L.yourTeam : L.teamName(seat.team)}: ` +
+          (seat.emperor
+            ? `reaches ${seat.range_of_influence} seats each way; the team loses if this player loses`
+            : `reaches ${seat.range_of_influence} seat each way; guards the team's emperor`) +
           (rangeNames.length > 0 ? `. In range: ${rangeNames.join(", ")}` : "")}
         style:--team-color={seatTeamColor(seat)}
         data-team={seat.team}
-        >{myTeam ? L.yourTeam : L.teamName(seat.team)} · {seat.emperor
+        >{seated ? "" : `${myTeam ? L.yourTeam : L.teamName(seat.team)} · `}{seat.emperor
           ? L.emperorRole
           : L.generalRole}</span
       >

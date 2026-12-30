@@ -167,6 +167,13 @@ func (p *Policy) endStepDraw(ctx context.Context, st *state, moves []legal.Move,
 	}
 	open := st.manaAvailable(p.manaModel(st))
 	left, ok := payMana(slices.Clone(open), cost, nil)
+	if !ok {
+		// #9922: a Treasure the draw would be paid with now is still
+		// there in the end step before the bot's turn, so one-shot mana
+		// counts toward the hold as lands and rocks do.
+		open = append(open, st.oneShotUnits()...)
+		left, ok = payMana(slices.Clone(open), cost, nil)
+	}
 	if !ok || p.drawPaysItself(st, card, cp, cost) {
 		return d, false
 	}

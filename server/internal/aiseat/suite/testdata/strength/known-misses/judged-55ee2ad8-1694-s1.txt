@@ -1,0 +1,1 @@
+judged (response): Teferi, Time Raveler is on the stack, so this is the held Path to Exile's last instant-speed window before the bot can cast spells only as a sorcery; the bot passed, holding Path "for an opponent's turn" it can no longer use, and died to the next attack with it in hand. [#10268]; chose "Pass priority"

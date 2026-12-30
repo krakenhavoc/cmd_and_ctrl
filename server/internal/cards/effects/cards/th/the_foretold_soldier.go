@@ -32,7 +32,7 @@ func init() {
 		BlockRules:     []game.BlockRule{effects.MaxBlockers(effects.OnSelf(), 1)},
 		SpecialActions: []game.SpecialAction{effects.Foretell("{1}{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithDamageBySelf(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventDealDamage && ev.Amount > 0 && ev.Source == source.InstanceID
 			}, "The Foretold Soldier — exile it face down; it becomes foretold",
 				func(g *game.Game, item *game.StackItem) error {
@@ -40,7 +40,7 @@ func init() {
 						return nil
 					}
 					return g.ForetellPermanentForEffect(item.SourceCardID, "{1}{G}")
-				}),
+				})),
 		},
 	})
 }

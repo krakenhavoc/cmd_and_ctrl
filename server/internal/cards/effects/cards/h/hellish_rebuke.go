@@ -60,5 +60,6 @@ func hellishRebukeDamageTrigger() game.TriggeredAbility {
 			return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)
 		}), effects.YouLoseLife(2)))
 	t.EventTargetIsGrantActivator = true
+	t.DamageWatch.BySelf = true
 	return t
 }

@@ -27,7 +27,7 @@ func init() {
 		OracleID:         "fe65db84-4a19-42e0-8ef8-993c240ae504",
 		Name:             "Wheel of Not Ideal",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 7},
+		Purpose:          game.Purpose{Draws: 7, EachPlayerLosesHand: true},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{8}{R}{B}")},
 		OnResolve: effects.ResolveSteps(

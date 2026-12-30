@@ -39,7 +39,8 @@ func init() {
 				z := g.FindCardZoneForEffect(ev.Target)
 				return z != nil && z.Kind == game.ZoneBattlefield
 			},
-			Key: label,
+			Key:         label,
+			DamageWatch: game.DamageWatch{BySelf: true},
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, label)
 				item.Params.Object = effects.DamagedCreatureRef(g, ev.Target)

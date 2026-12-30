@@ -3,6 +3,7 @@ package cardsmi
 import (
 	"github.com/google/uuid"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Molten Psyche — Sorcery {1}{R}{R}:
@@ -23,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6f98c1eb-0f52-4d21-a266-e8d52f98c1b3",
 		Name:         "Molten Psyche",
+		Purpose:      game.Purpose{EachPlayerLosesHand: true}, // #10247
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

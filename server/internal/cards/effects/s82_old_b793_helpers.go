@@ -34,9 +34,9 @@ func OldB793DealsOneToTargetAndTo(other func(ctx *Context) uuid.UUID) func(g *ga
 // you gain that much life": damage of any kind, to anything, one trigger for all
 // it deals at one time (ThatMuchDamageDealtAtLeast).
 func OldB793ThisDealtDamageGainThatMuch(label string) game.TriggeredAbility {
-	return WithAtBatchEnd(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	return WithDamageBySelf(WithAtBatchEnd(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 		return ev.Kind == game.EventDealDamage && ev.Amount > 0 && ev.Source == source.InstanceID
 	}, label, func(g *game.Game, item *game.StackItem) error {
 		return GainLife{Player: item.Controller, Amount: item.Trigger.Event.Amount}.Apply(NewContext(g, item))
-	}), ThatMuchDamageDealtAtLeast(1))
+	}), ThatMuchDamageDealtAtLeast(1)))
 }

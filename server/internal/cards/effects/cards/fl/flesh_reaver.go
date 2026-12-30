@@ -32,7 +32,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.ThisDealtDamageToACreature(ev, source, ch, g) || effects.ThisDealtDamageToAnOpponent(ev, source, ch, g)
 			},
-			Key: label,
+			Key:         label,
+			DamageWatch: game.DamageWatch{BySelf: true},
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, label)
 				item.Params.Amount = ev.Amount
