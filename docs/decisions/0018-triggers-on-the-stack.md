@@ -12311,7 +12311,9 @@ does reads its own source.
 The skip is the batch-wide one: every item names the same `AbilityRef`. Extort beside any other trigger is the
 pairwise check's, as before. `TestExtortAndItsCopyStillAskBesideADraw` keeps Archmage of Runes' draw asking, since
 resolved first it shows the payer a card before either offer. `TestTwoExtortsStillAsk` (#8680) pinned the prompt for
-two Life Insurances and is now `TestTwoExtortsDoNotAsk`. Rows newly read as source-blind besides extort's: Azorius
+two Life Insurances and is now `TestTwoExtortsDoNotAsk`; the "two may-pays for one mana" case of
+`TestMentorOfTheMeekStillAsks` (#8508), two Mentors of the Meek and one Plains, is now
+`TestTwoMentorsOfTheMeekForOneManaDoNotAsk`, which plays both orders and gets the same game. Rows newly read as source-blind besides extort's: Azorius
 Aethermage, Eyes of the Watcher, Goblinslide, Lifecrafter's Bestiary, Mind's Eye, Uhura, Xenolinguist and Urza's Miter
 (may pay, then draw, scry or a token), and Subversion, Servant of Tymaret and Agent of Masks (the drain).
 
