@@ -85,6 +85,11 @@ func (st *state) itemLossAtMe(it *protocol.StackItemView) int {
 		}
 		if e := entryAtX(entry(ref), it.XValue, false); e != nil {
 			loss += max(e.Damage, 0) + max(e.LifeLoss, 0)
+			if e.DamageIsEventAmount && st.rowLossEach {
+				// #10231: "that much damage" (Brash Taunter) is the
+				// event's amount, which the item carries.
+				loss += max(it.EventDamage, 0)
+			}
 		}
 	}
 	return loss

@@ -335,8 +335,8 @@ type Purpose struct {
 	// It saves no creature or other permanent, so an opponent's item that
 	// targets only a permanent, or a fight of blocked and blocking
 	// creatures, is nothing it prevents. Server-side only: smart auto-pass
-	// reads it (internal/legal, you_prevent.go); it is not on the wire.
-	// Only beside AnswerPrevent.
+	// reads it (internal/legal, you_prevent.go), and the bot reads it off
+	// the wire (#10231). Only beside AnswerPrevent.
 	PreventsOnlyDamageToYou bool
 	// DamagesUntargetedPlayer is set on a spell, mode or ability that
 	// has a target and also deals damage, or can, to a player it doesn't
