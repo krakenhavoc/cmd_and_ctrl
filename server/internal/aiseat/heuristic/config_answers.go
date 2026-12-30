@@ -1534,6 +1534,16 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:CombatOverHoldsRemoval`)
 	// an attacker still releases it after it has dealt its damage.
 	CombatOverHoldsRemoval bool
+	// HeldAttackerKeepsRemoval keeps HoldInstantRemoval's combat release
+	// from letting the removal go at an attacker the bot's own creature
+	// holds: on an opponent's turn, an attacker at the bot that an
+	// untapped creature of the bot can block and survive (before blocks),
+	// or that only the bot's surviving blockers block (after them), each
+	// blocker counted against one attacker (held_attacker_hold.go,
+	// #10335). Off (the baseline and the arena's
+	// `heuristic-without:HeldAttackerKeepsRemoval`) any attacker at the
+	// bot lets it go, as before.
+	HeldAttackerKeepsRemoval bool
 	// PriceVoteSweeps prices a sweep the votes decide (Mob Verdict,
 	// game.Sweep.ByVote) by the votes it expects: each opponent's chance
 	// of each number of votes, the creatures and the life that many
@@ -1954,6 +1964,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #7627: removal while its pick makes it cheap.
 	c.DiscountReleasesRemoval = true
 	c.CombatOverHoldsRemoval = true
+	// #10335: nor at an attacker the bot's own creature holds.
+	c.HeldAttackerKeepsRemoval = true
 	// #7777: Mob Verdict is priced by the votes it expects.
 	c.PriceVoteSweeps = true
 	// #7682: a sweep is priced net of what it gives back.
@@ -2180,6 +2192,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.StunReadsModeBullet = false
 	c.DiscountReleasesRemoval = false
 	c.CombatOverHoldsRemoval = false
+	c.HeldAttackerKeepsRemoval = false
 	c.PriceVoteSweeps = false
 	c.PriceSweepReturns = false
 	c.PriceKickedEach = false
