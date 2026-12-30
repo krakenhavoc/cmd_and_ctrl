@@ -388,5 +388,7 @@ func B16LandsYouControlEnterUntapped() game.ReplacementEffect {
 			return src.Controller
 		},
 		Label: "Horizon Explorer: enters untapped",
+		// It applies only to a land entering (#9896).
+		LandEntriesOnly: true,
 	}
 }

@@ -8,7 +8,11 @@ import "testing"
 // the team on 4.
 func TestATeamsLifeDrainWindows(t *testing.T) {
 	off := func(c *Config) { c.TeamEachLoss = false }
-	recordedPrompt(t, "9573-exsanguinate-at-eight", off, "Cast Wurmcoil Engine", "Cast Exsanguinate for X=4")
+	// #9291: Gray Merchant (for 4) and Exsanguinate for X=4 each kill the
+	// team on 8 with 0 to spare. The tie goes to the one the scorer prices
+	// higher, Gray Merchant (it costs one less and leaves a body), not to
+	// the last one tried.
+	recordedPrompt(t, "9573-exsanguinate-at-eight", off, "Cast Wurmcoil Engine", "Cast Gray Merchant of Asphodel")
 	recordedPrompt(t, "9573-exsanguinate-at-ten", off, "Cast Butcher of Malakir", "Cast Exsanguinate for X=8")
 	recordedPrompt(t, "9573-gray-merchant-at-four", off, "Cast Arvinox, the Mind Flail", "Cast Gray Merchant of Asphodel")
 }

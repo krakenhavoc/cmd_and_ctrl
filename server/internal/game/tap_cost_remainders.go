@@ -201,24 +201,33 @@ func matchedRemainders(cost ParsedCost, payers []Card, n, limit int) []ParsedCos
 		return out
 	}
 	seen := map[string]bool{requirementsKey(first.Required): true}
+	return remaindersPaying(cost, payers, n, best, limit, seen, out)
+}
+
+// remaindersPaying appends to `out`, up to `limit` in all, the distinct
+// costs `n` payers leave of `cost` when exactly `target` of them pay a
+// coloured symbol and the others pay generic mana, in the matching's
+// order. `seen` holds the remainders already listed.
+func remaindersPaying(cost ParsedCost, payers []Card, n, target, limit int, seen map[string]bool, out []ParsedCost) []ParsedCost {
+	reqs := cost.Required
 	used := make([]bool, len(payers))
 	paid := make([]bool, len(reqs))
 	steps := 0
-	var walk func(r, n int)
-	walk = func(r, n int) {
+	var walk func(r, k int)
+	walk = func(r, k int) {
 		if len(out) >= limit || steps >= tapRemainderSteps {
 			return
 		}
 		steps++
-		// Not enough symbols left to reach the matching's count.
-		if n+len(reqs)-r < best {
+		// Not enough symbols left to reach the count sought, or past it.
+		if k+len(reqs)-r < target || k > target {
 			return
 		}
 		if r == len(reqs) {
-			if n != best {
+			if k != target {
 				return
 			}
-			kept := make([]ColorRequirement, 0, len(reqs)-n)
+			kept := make([]ColorRequirement, 0, len(reqs)-k)
 			for i, req := range reqs {
 				if !paid[i] {
 					kept = append(kept, req)
@@ -226,8 +235,9 @@ func matchedRemainders(cost ParsedCost, payers []Card, n, limit int) []ParsedCos
 			}
 			if key := requirementsKey(kept); !seen[key] {
 				seen[key] = true
-				alt := first
+				alt := cost
 				alt.Required = kept
+				alt.Generic -= max(min(n-k, alt.Generic), 0)
 				out = append(out, alt)
 			}
 			return
@@ -237,12 +247,33 @@ func matchedRemainders(cost ParsedCost, payers []Card, n, limit int) []ParsedCos
 				continue
 			}
 			used[p], paid[r] = true, true
-			walk(r+1, n+1)
+			walk(r+1, k+1)
 			used[p], paid[r] = false, false
 		}
-		walk(r+1, n)
+		walk(r+1, k)
 	}
 	walk(0, 0)
+	return out
+}
+
+// fewerColouredRemainders is tap124's answer to #9534: up to `limit`
+// distinct costs the convoking `payers` leave of `cost` (its X settled)
+// when they pay fewer coloured symbols than the matching does, most
+// coloured first. CR 702.51a lets each creature pay for {1} instead of
+// a mana of its colour, so every creature off a coloured symbol takes
+// one generic; a count that would leave a creature nothing to pay is
+// not offered.
+func fewerColouredRemainders(cost ParsedCost, payers []Card, limit int) []ParsedCost {
+	n := len(payers)
+	best := matchedCount(cost.Required, payers)
+	var out []ParsedCost
+	seen := map[string]bool{}
+	for target := best - 1; target >= 0 && len(out) < limit; target-- {
+		if n-target > max(cost.Generic, 0) {
+			break
+		}
+		out = remaindersPaying(cost, payers, n, target, limit, seen, out)
+	}
 	return out
 }
 
@@ -317,12 +348,71 @@ func (g *Game) costAfterTapsChoosingLocked(cost ParsedCost, p *Player, card Card
 	var options []ParsedCost
 	if tapCost.Empty() || tapCost.HasChain() {
 		options = rest(g.costAfterTapsLocked(cost, p, card, params))
-	} else {
-		for _, c := range tapPermanentsRemainders(cost, tapCost, g.tapPermanentsPayersLocked(params.TapIDs), params.XValue) {
+		return g.firstPayableLocked(p, options, params.TapIDs)
+	}
+	payers := g.tapPermanentsPayersLocked(params.TapIDs)
+	for _, c := range tapPermanentsRemainders(cost, tapCost, payers, params.XValue) {
+		options = append(options, rest(c)...)
+	}
+	chosen := g.firstPayableLocked(p, options, params.TapIDs)
+	if claim := params.PhyrexianLife; claim > 0 && p != nil && g.lifePayableSymbolsLocked(p, chosen) < claim &&
+		tapCost.ColorClause && tapCost.Extra == "" {
+		for _, c := range fewerColouredRemainders(cost.settledForPayment(params.XValue), payers, tapRemainderCap) {
 			options = append(options, rest(c)...)
 		}
+		if alt, ok := g.keepingLifeClaimLocked(p, options, params.TapIDs, claim); ok {
+			return alt
+		}
 	}
-	return g.firstPayableLocked(p, options, params.TapIDs)
+	return chosen
+}
+
+// lifePayableSymbolsLocked is how many of `cost`'s symbols a life claim
+// may strike: its Phyrexian symbols, and its {B} under a life-for-mana
+// grant (ADR 0131), counted as strikePhyrexianLifeLocked counts them.
+// Caller must hold g.mu.
+func (g *Game) lifePayableSymbolsLocked(p *Player, cost ParsedCost) int {
+	return g.grantLifeForManaLocked(p.ID, cost).PhyrexianSymbols()
+}
+
+// keepingLifeClaimLocked is the price of a convoke cast that announced
+// a life claim (CR 601.2b) the chosen remainder can't hold, because the
+// creatures were put on the very symbols the claim names (#9534):
+// K'rrik, Son of Yawgmoth and one other black creature convoking Lethal
+// Scheme ({2}{B}{B}) with a claim of 2 were matched to {B}{B}, which
+// left {2} and nothing for the claim to strike. Of `options`, the
+// matching's remainders and then those where the creatures pay fewer
+// coloured symbols, it is the first that leaves as many life-payable
+// symbols as the claim and whose rest, with the claim struck, `p`'s
+// mana pays; failing a payable one, the first that leaves enough
+// symbols. ok is false when none does, and the cast is priced as
+// before, so the strike refuses the claim as it always has.
+//
+// Weaker never stronger: every remainder is an assignment the rules
+// allow, and the life is still paid by the one strike-and-pay helper.
+//
+// Caller must hold g.mu.
+func (g *Game) keepingLifeClaimLocked(p *Player, options []ParsedCost, tapped []uuid.UUID, claim int) (ParsedCost, bool) {
+	excluded := make(map[uuid.UUID]bool, len(tapped))
+	for _, id := range tapped {
+		excluded[id] = true
+	}
+	var fallback ParsedCost
+	found := false
+	for _, c := range options {
+		granted := g.grantLifeForManaLocked(p.ID, c)
+		if granted.PhyrexianSymbols() < claim {
+			continue
+		}
+		struck, _ := PhyrexianLifePlan(granted, p.ManaPool, ManaSpendContext{}, claim)
+		if _, _, ok := g.autoTapTopUpMemoLocked(p.ID, struck, 0, ManaSpendContext{}, excluded, 0, true, nil, true); ok {
+			return c, true
+		}
+		if !found {
+			fallback, found = c, true
+		}
+	}
+	return fallback, found
 }
 
 // firstPayableLocked is the first of `options` that `p`'s mana pays with

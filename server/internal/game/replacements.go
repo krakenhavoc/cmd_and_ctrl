@@ -2054,6 +2054,18 @@ type ReplacementEffect struct {
 	// (cards/effects) holds every declaration to it.
 	TokensUnderControllerOnly bool
 
+	// LandEntriesOnly declares that this effect watches only zone moves
+	// (Watches is exactly EventZoneMove) and that AppliesTo is false for
+	// every event but a land being put onto the battlefield: Horizon
+	// Explorer's "lands you control enter untapped" (#9896). The
+	// trigger-order check then reads past it as a reactor for a batch
+	// whose entries are all known and can put no land onto the
+	// battlefield, under any player (landEntryReplacementSetAside).
+	// Leaving it unset is always safe and costs a prompt.
+	// TestLandEntriesOnlyDeclarations (cards/effects) holds every
+	// declaration to it.
+	LandEntriesOnly bool
+
 	// ScalesOnly declares that this effect only scales the amount of one
 	// kind of event (ScaledCounterPlacement, ScaledTokenCreation,
 	// ScaledLifeGain), or adds counters to an entry (ScaledEntryCounters,

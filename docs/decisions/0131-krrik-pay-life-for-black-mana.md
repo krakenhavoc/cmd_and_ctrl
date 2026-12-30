@@ -226,3 +226,9 @@ Each question lists the most CR-faithful option first, which was also the recomm
    - (c) PR 1 only, with the rest on a registry `Waiting` row. Fastest, but K'rrik keeps a narrower caveat.
 
    **Answered: (a), as recommended (owner decision 6).**
+
+## Amendment 2026-12-30: a claim beside convoke (#9534)
+
+Convoke (CR 702.51a) is subtracted before the claim is struck, and the convoke matching puts each creature on a coloured symbol first. With K'rrik and one other black creature convoking Lethal Scheme (`{2}{B}{B}`) with no lands and a claim of 2, both creatures took the `{B}{B}`. That left `{2}` and nothing for the claim, so the cast was refused ("phyrexian_life 2, but Lethal Scheme has 0 symbol(s) payable with life").
+
+When a cast announces a claim and the remainder `costAfterTapsChoosingLocked` chose holds fewer life-payable symbols than it names, the remainders where the creatures pay fewer coloured symbols (`fewerColouredRemainders`, `tap_cost_remainders.go`) are added after the matching's own, most coloured first, and each creature off a coloured symbol pays `{1}`. `keepingLifeClaimLocked` takes the first remainder that holds the claim and whose rest, with the claim struck, the caster's mana pays. Failing that, it takes the first that holds the claim, and failing that the price is as before. A creature always pays something: a remainder that would leave one with no generic to pay isn't offered. With no claim, or a claim the chosen remainder already holds, nothing changes. Every remainder is an assignment the rules allow, and the life is paid by the one strike-and-pay helper, so this is never stronger. A claim that now pays was refused before, so it's never weaker. Tests: `cards/effects/tests/i/krrik_convoke_claim_test.go` and `TestFewerColouredRemainders*`.
