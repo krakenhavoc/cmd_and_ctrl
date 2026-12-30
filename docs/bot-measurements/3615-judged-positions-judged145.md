@@ -96,8 +96,9 @@ and was seated as `heuristic-without:ZZSinkOverLine`.
 
 ## Measurements
 
-The judged games ran on develop `27e34fd38`. The branch is one commit on
-develop `2ace90b6f`.
+The judged games ran on develop `27e34fd38`. The fix was measured on
+develop `2ace90b6f` (roll-up 175), and the branch was then rebased onto
+develop `bdc73eec2` (roll-up 176).
 
 **The suite** (`TestStrengthSuite`, 3040 positions with this round's two):
 
@@ -141,6 +142,12 @@ the same result on both builds when it is played again alone: the pin wins
 at turn 10. The new rule never fires in it, so the difference is run-to-run
 variance on a loaded box, not this change.
 
-**Tests**: `TestSinkOverLineGoesFirst` and `TestSinkOverLineCheck` (fixed
-positions, `-count=20` clean). `go vet` is clean, and `golangci-lint
---new-from-rev origin/develop` reports 0 issues.
+**Tests**: `TestSinkOverLineGoesFirst`, `TestSinkOverLineCheck` (fixed
+positions) and `TestSinkOverLineBeforeAFixedCostCast` pass with
+`-count=20`. Six earlier counterfactual tests turn off a sink fix's switch
+and expect the logged play: Lazav's copy, Redemption Arc's exile,
+Ishkanah's drain, Pteramander's adapt, Monstrosity X and Bristly Bill's
+doubling. The new rule takes each of those sinks first by itself, which
+shows it generalizes those fixes, so each test now turns `KillSinkFirst`
+off as well. `go vet` is clean, and `golangci-lint --new-from-rev
+origin/develop` reports 0 issues.
