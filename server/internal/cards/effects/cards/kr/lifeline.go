@@ -23,6 +23,10 @@ import (
 // that return does not look at the board again. A token never reaches a
 // graveyard and is not returned.
 //
+// The row sees only a creature dying, so it declares LeaveWatch.Creature
+// (#10050): a batch that takes no creature off the battlefield can't
+// trigger it.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -30,13 +34,13 @@ func init() {
 		Name:         "Lifeline",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondBoard{
+			effects.WatchingCreaturesLeave(effects.InterveningIf(effects.CondBoard{
 				Name: "another creature is on the battlefield",
 				Test: func(ctx *effects.Context) bool { return effects.OldB730AnotherCreatureIsOnTheBattlefield(ctx.Game) },
 			}, effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, died := effects.DiedCreature(ev, g)
 				return died && effects.OldB730AnotherCreatureIsOnTheBattlefield(g)
-			}, "Lifeline — return the first card to the battlefield at the beginning of the next end step", lifelineSchedule)),
+			}, "Lifeline — return the first card to the battlefield at the beginning of the next end step", lifelineSchedule))),
 		},
 	})
 }
