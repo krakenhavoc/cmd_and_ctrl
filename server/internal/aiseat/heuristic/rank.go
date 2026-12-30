@@ -56,6 +56,14 @@ func (p *Policy) Rank(ctx context.Context, in aiseat.Input) []Candidate {
 	st := p.newState(in)
 	p.shareHasteRuns(st, in.Seat)
 	choices := allKind(in.Moves, legal.KindChoice)
+	if choices {
+		// #9703 (counter_host_memo.go): the answers share their counter
+		// host reads here as they do in decideChoice. Without them a
+		// pick of one of 595 creatures read every creature again for
+		// every answer: 19 s on seed 17171004's 636-permanent board,
+		// where Decide took 86 ms.
+		defer st.keepCounterHosts()()
+	}
 
 	out := make([]Candidate, 0, len(in.Moves))
 	for i := range in.Moves {
