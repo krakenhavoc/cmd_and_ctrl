@@ -1032,6 +1032,13 @@ type BodyConfig struct {
 	// #7619). Off
 	// (the baseline) every such host is the flat price.
 	ClampHostByGain bool
+	// ClampDeathReadsLibrary counts the cards a clamped creature's death
+	// draws (its clamps, and the bot's enter-draw engines its dies tokens
+	// fire) against the library: an equip that would let that death draw
+	// the bot out is declined, and such a creature isn't declared into a
+	// block that can kill it (clamp_death_library.go, #10232). Off, the
+	// equip and the attack read no library.
+	ClampDeathReadsLibrary bool
 	// ClampDropsSpentRows charges a clamp nothing for a trigger the creature
 	// it kills has used (AbilityRowView.Spent: cast, enters, turned face up),
 	// and caps the body of such a creature as a token's (clamp_loss.go,
@@ -1366,6 +1373,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ClampBodyBySize = true
 	// #7619: which creature a clamp goes on, kills, or is given up for.
 	c.ClampHostByGain = true
+	// #10232: a clamped host's death draws against the library.
+	c.ClampDeathReadsLibrary = true
 	c.ClampDropsSpentRows = true
 	c.ClampFodderReturns = true
 	c.ClampKeepsUseful = true
@@ -1549,6 +1558,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.ClampCapsTokens = false
 	c.ClampBodyBySize = false
 	c.ClampHostByGain = false
+	c.ClampDeathReadsLibrary = false
 	c.ClampDropsSpentRows = false
 	c.ClampFodderReturns = false
 	c.ClampKeepsUseful = false
