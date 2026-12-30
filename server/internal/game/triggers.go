@@ -266,6 +266,17 @@ type CounterWatch struct {
 	// "when the last time counter is removed from it"), whatever else the
 	// row asks.
 	OnSelf bool
+	// LastRemoved narrows OnSelf to the last counter of this kind being
+	// removed from the row's own object: vanishing's "when the last
+	// [time counter] is removed from it, sacrifice it" (CR 702.63a,
+	// #10216). The trigger-order check then sets the row aside for a
+	// batch whose only touch of the object's counters is vanishing's
+	// upkeep removal, one time counter each, when more are on it than the
+	// batch removes (lastCounterRemovedSetAside). Leaving it unset is
+	// always safe and costs a prompt.
+	// TestLastRemovedCounterRowsSeeOnlyTheLastOne (cards/effects) holds
+	// every declaration to it.
+	LastRemoved string
 }
 
 // TriggeredAbility declares one auto-fire trigger on a catalog card.

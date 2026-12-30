@@ -1,8 +1,6 @@
 package cardslu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -16,6 +14,8 @@ import (
 //
 // The target is another Dinosaur its controller controls, never the
 // Heliopterus itself, read through the layered view so a changeling counts.
+// The grant is effects.TheTargetGetsUntilEOT, which declares a footprint
+// (#10216).
 func init() {
 	const label = "Majestic Heliopterus — gains flying until end of turn"
 	effects.Register(effects.Spec{
@@ -25,9 +25,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverThisAttacks("Majestic Heliopterus — another target Dinosaur you control gains flying until end of turn",
-				effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
-					return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"flying"}, Label: label}.Apply(ctx)
-				}))),
+				effects.Do(effects.TheTargetGetsUntilEOT{Keywords: []string{"flying"}, Label: label})),
 				effects.Another(effects.TargetCreature("another target Dinosaur you control", effects.YouControl(), effects.Subtype("Dinosaur")))),
 		},
 	})

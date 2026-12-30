@@ -336,6 +336,15 @@ func (p *Policy) firstEquipShortfall(st *state, src *protocol.CardView, cp activ
 	if !slices.ContainsFunc(hosts, func(c *protocol.CardView) bool { return c.InstanceID == target.InstanceID }) {
 		hosts = append(hosts, target)
 	}
+	if p.cfg.AttachRestOnce {
+		// perf8: the host table once a state (attach_rest_memo.go).
+		if p.cfg.FirstEquipAtRest {
+			if short, ok := p.attachRestShortfallOnce(st, src, row, g, target, hosts); ok {
+				return short, true
+			}
+		}
+		return p.attachHostShortfallOnce(st, src, row, g, target, hosts), true
+	}
 	if p.cfg.FirstEquipAtRest {
 		if short, ok := p.attachRestShortfall(st, src, row, g, target, hosts); ok {
 			return short, true
@@ -367,23 +376,9 @@ const (
 // attachHostShortfall's price.
 func (p *Policy) attachRestShortfall(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, g attachGrant, target *protocol.CardView, hosts []*protocol.CardView) (float64, bool) {
 	defer st.sharePushes()()
-	again := attachRestMargin + attachRestPerMana*float64(manaValue(row.ManaCost, 0))
 	net := func(h *protocol.CardView) (float64, bool) {
-		gain := p.attachHostGain(st, g, h)
-		if st.equipRestsOn(p.cfg, src, g, h, hosts) {
-			return gain, true
-		}
-		// #9313: the body it adds goes on to the creature the move takes it
-		// to, so it is worth no more than it is there; this turn's attack
-		// and the host's triggers stay with h, as the move rule's trigger
-		// hold keeps them (Config.FirstEquipCountsTheMove).
-		if p.cfg.FirstEquipCountsTheMove {
-			if to := st.equipMovesTo(p.cfg, src, g, h, hosts); to != nil {
-				keep := p.attachStaysWithHost(st, g, h)
-				gain = keep + min(gain-keep, p.attachHostGain(st, g, to)-p.attachStaysWithHost(st, g, to))
-			}
-		}
-		return gain - again, false
+		v, _, ok := p.attachRestNet(st, src, row, g, h, hosts)
+		return v, ok
 	}
 	best, rests := 0.0, false
 	for i, h := range hosts {
@@ -398,6 +393,29 @@ func (p *Policy) attachRestShortfall(st *state, src *protocol.CardView, row *pro
 	}
 	mine, _ := net(target)
 	return max(best-mine, 0), true
+}
+
+// attachRestNet is attachRestShortfall's price of host h: what the grant
+// adds there, less the second equip when the move rule would take it off
+// again; also attachHostGain's gain on h, and whether h is a rest point.
+func (p *Policy) attachRestNet(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, g attachGrant, h *protocol.CardView, hosts []*protocol.CardView) (net, raw float64, rests bool) {
+	again := attachRestMargin + attachRestPerMana*float64(manaValue(row.ManaCost, 0))
+	gain := p.attachHostGain(st, g, h)
+	raw = gain
+	if st.equipRestsOn(p.cfg, src, g, h, hosts) {
+		return gain, raw, true
+	}
+	// #9313: the body it adds goes on to the creature the move takes it
+	// to, so it is worth no more than it is there; this turn's attack
+	// and the host's triggers stay with h, as the move rule's trigger
+	// hold keeps them (Config.FirstEquipCountsTheMove).
+	if p.cfg.FirstEquipCountsTheMove {
+		if to := st.equipMovesTo(p.cfg, src, g, h, hosts); to != nil {
+			keep := p.attachStaysWithHost(st, g, h)
+			gain = keep + min(gain-keep, p.attachHostGain(st, g, to)-p.attachStaysWithHost(st, g, to))
+		}
+	}
+	return gain - again, raw, false
 }
 
 // equipTarget is the creature an equip move points at.

@@ -1,8 +1,6 @@
 package cardsr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -23,7 +21,8 @@ import (
 // object's last-known information, captured when the ability triggered
 // (the trigger context's snapshot), so a creature that leaves or
 // changes hands in response still pings the player who controlled it
-// as it entered.
+// as it entered. The ping is DamageTheEnteringCreaturesController, a Do
+// step, so the trigger-order check reads it (#9992).
 //
 // No simplification.
 func init() {
@@ -35,18 +34,9 @@ func init() {
 		CantGainLife:    effects.PlayersCantGainLife(),
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(
-				effects.On(game.EventETB, effects.AnotherCreatureEvent, "Rampaging Ferocidon — 1 damage to that creature's controller", rampagingFerocidonPing),
+				effects.On(game.EventETB, effects.AnotherCreatureEvent, "Rampaging Ferocidon — 1 damage to that creature's controller",
+					effects.Do(effects.DamageTheEnteringCreaturesController{N: 1})),
 				game.Purpose{Fires: game.FiresOpponentCreatureEnters, EntererLosesLife: 1, EntererAnyPlayer: true}),
 		},
 	})
-}
-
-// rampagingFerocidonPing deals 1 damage to the entering creature's
-// controller as it entered.
-func rampagingFerocidonPing(g *game.Game, item *game.StackItem) error {
-	obj := effects.NewContext(g, item).Trigger().Object
-	if obj == nil || obj.Controller == uuid.Nil {
-		return nil
-	}
-	return effects.DealDamage{Source: item.SourceCardID, Target: obj.Controller, Amount: 1}.Apply(effects.NewContext(g, item))
 }

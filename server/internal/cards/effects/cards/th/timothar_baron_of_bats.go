@@ -34,7 +34,8 @@ import (
 // No simplification.
 //
 // The death row is effects.TimotharPayToExileForABat, so it declares its
-// footprint: the {1}, the exile and the Bat (#10126, #10131).
+// footprint: the {1}, the exile and the Bat (#10126, #10131). It sees only
+// a creature dying, so it declares LeaveWatch.Creature (#10050).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "82e03151-3990-451c-99cc-c7d386872df2",
@@ -50,12 +51,12 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardDiscard(1), "Timothar, Baron of Bats — ward, discard a card"),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && dead.InstanceID != source.InstanceID && !effects.IsToken(dead) &&
 					effects.LeftUnderControlOf(ev, dead) == source.Controller && effects.LeftAsSubtype(ev, dead, source.TextSubtype("Vampire"))
 			}, "Timothar, Baron of Bats — you may pay {1} and exile it; if you do, create a 1/1 Bat that returns it",
-				effects.Do(effects.TimotharPayToExileForABat{})),
+				effects.Do(effects.TimotharPayToExileForABat{}))),
 		},
 	})
 }

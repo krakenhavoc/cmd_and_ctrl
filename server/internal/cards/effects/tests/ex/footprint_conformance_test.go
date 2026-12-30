@@ -45,6 +45,10 @@ type conformanceCase struct {
 	subject bool
 	// tappedSubject taps that subject first, for an untap of it (#8538).
 	tappedSubject bool
+	// subjectControlled names the subject's controller on its snapshot, as
+	// the trigger dispatch does (Rampaging Ferocidon's "that creature's
+	// controller", #9992).
+	subjectControlled bool
 	// targetPlayer puts an opponent on the item as its one player
 	// target (TargetPlayerLosesLife).
 	targetPlayer bool
@@ -702,20 +706,21 @@ var footprintConformanceCases = map[string]conformanceCase{
 		}}},
 	"If:the triggering spell's mana value": {castCost: "{1}{W}", step: effects.If{Cond: effects.TriggeringSpellMVAtLeast{N: 2},
 		Then: []effects.Applier{effects.DrawCards{N: 1}}}},
-	"DamageTheCaster":                    {step: effects.DamageTheCaster{N: 2}, cast: true},
-	"DamageTheCasterEqualToItsPower":     {step: effects.DamageTheCasterEqualToItsPower{}, cast: true, stamped: true},
-	"TheCasterLosesLife":                 {step: effects.TheCasterLosesLife{N: 2}, cast: true},
-	"TheTargetGetsUntilEOT":              {step: effects.TheTargetGetsUntilEOT{Power: 2, Toughness: 1, Label: "probe pump"}, target: true, ptTarget: true},
-	"TheTargetGetsUntilEOT:haste":        {step: effects.TheTargetGetsUntilEOT{Power: 1, Keywords: []string{"haste"}, Label: "probe pump"}, target: true, ptTarget: true},
-	"TapChosenTarget":                    {step: effects.TapChosenTarget{}, target: true},
-	"ReturnChosenTargetToHand":           {step: effects.ReturnChosenTargetToHand{}, target: true},
-	"UntapChosenTarget":                  {step: effects.UntapChosenTarget{}, target: true, setup: conformanceTapAll},
-	"ThreatenEachTarget":                 {step: effects.ThreatenEachTarget{Name: "Conformance", Keywords: []string{"trample", "haste", "annihilator 1"}}, target: true, setup: conformanceTapAll},
-	"ThreatenAndPaintEachTarget":         {step: effects.ThreatenAndPaintEachTarget{Name: "Conformance", Subtype: "Pirate"}, target: true, setup: conformanceTapAll},
-	"TapOrUntapChosenTarget":             {step: effects.TapOrUntapChosenTarget{CardName: "Conformance"}, target: true},
-	"TheTargetLosesAllAbilitiesUntilEOT": {step: effects.TheTargetLosesAllAbilitiesUntilEOT{Toughness: 1, Label: "probe"}, target: true, ptTarget: true},
-	"TypeCounterOnTheTargets":            {step: effects.TypeCounterOnTheTargets{Kind: "everything"}, target: true},
-	"TypeCounterOnTheTargets:flood":      {step: effects.TypeCounterOnTheTargets{Kind: "flood", CardName: "Conformance"}, target: true},
+	"DamageTheCaster":                      {step: effects.DamageTheCaster{N: 2}, cast: true},
+	"DamageTheCasterEqualToItsPower":       {step: effects.DamageTheCasterEqualToItsPower{}, cast: true, stamped: true},
+	"TheCasterLosesLife":                   {step: effects.TheCasterLosesLife{N: 2}, cast: true},
+	"DamageTheEnteringCreaturesController": {step: effects.DamageTheEnteringCreaturesController{N: 2}, subject: true, subjectControlled: true},
+	"TheTargetGetsUntilEOT":                {step: effects.TheTargetGetsUntilEOT{Power: 2, Toughness: 1, Label: "probe pump"}, target: true, ptTarget: true},
+	"TheTargetGetsUntilEOT:haste":          {step: effects.TheTargetGetsUntilEOT{Power: 1, Keywords: []string{"haste"}, Label: "probe pump"}, target: true, ptTarget: true},
+	"TapChosenTarget":                      {step: effects.TapChosenTarget{}, target: true},
+	"ReturnChosenTargetToHand":             {step: effects.ReturnChosenTargetToHand{}, target: true},
+	"UntapChosenTarget":                    {step: effects.UntapChosenTarget{}, target: true, setup: conformanceTapAll},
+	"ThreatenEachTarget":                   {step: effects.ThreatenEachTarget{Name: "Conformance", Keywords: []string{"trample", "haste", "annihilator 1"}}, target: true, setup: conformanceTapAll},
+	"ThreatenAndPaintEachTarget":           {step: effects.ThreatenAndPaintEachTarget{Name: "Conformance", Subtype: "Pirate"}, target: true, setup: conformanceTapAll},
+	"TapOrUntapChosenTarget":               {step: effects.TapOrUntapChosenTarget{CardName: "Conformance"}, target: true},
+	"TheTargetLosesAllAbilitiesUntilEOT":   {step: effects.TheTargetLosesAllAbilitiesUntilEOT{Toughness: 1, Label: "probe"}, target: true, ptTarget: true},
+	"TypeCounterOnTheTargets":              {step: effects.TypeCounterOnTheTargets{Kind: "everything"}, target: true},
+	"TypeCounterOnTheTargets:flood":        {step: effects.TypeCounterOnTheTargets{Kind: "flood", CardName: "Conformance"}, target: true},
 	"UntapNonlandPermanentsYouControl": {step: effects.UntapNonlandPermanentsYouControl{}, board: func(g *game.Game, me *game.Player) {
 		effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
 		effectstest.PushBattlefieldCreature(g, g.Seats[1].ID)
@@ -797,7 +802,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	},
 	// #8537: Soaring Lightbringer's Glimmer and Combat Calligrapher's
 	// Inkling, tapped and attacking the attacked player.
-	"CreateTokensAttackingThatPlayer": {step: effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("1/1 white Glimmer enchantment"), N: 1}, attacked: true},
+	"CreateTokenAttackingEachOpponent": {step: effects.CreateTokenAttackingEachOpponent{Template: effects.RedGoblinToken()}},
+	"CreateTokensAttackingThatPlayer":  {step: effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("1/1 white Glimmer enchantment"), N: 1}, attacked: true},
 	"CreateTokensAttackingThatPlayer:attacker": {
 		step:     effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 2, ForAttacker: true},
 		attacked: true,
@@ -1363,6 +1369,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				item.Trigger = &game.TriggerContext{
 					Event:  game.Event{Kind: game.EventETB, CardID: subject, Actor: me.ID},
 					Object: &game.ObjectSnapshot{ID: subject, Epoch: epoch},
+				}
+				if c.subjectControlled {
+					item.Trigger.Object.Controller, item.Trigger.Object.Owner = me.ID, me.ID
 				}
 			}
 			if c.turnedUp {

@@ -35,7 +35,8 @@ func init() {
 			// alone fires it too, which the frequency leaves unsaid.
 			effects.TriggerWithPurpose(
 				effects.OncePerBatch(effects.On(game.EventAttack, thisOrYourCommanderAttacked,
-					"Ainok Strike Leader — a tapped and attacking Goblin for each opponent", ainokGoblins)),
+					"Ainok Strike Leader — a tapped and attacking Goblin for each opponent",
+					effects.Do(effects.CreateTokenAttackingEachOpponent{Template: effects.RedGoblinToken()}))),
 				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, PerOpponent: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
@@ -63,17 +64,4 @@ func thisOrYourCommanderAttacked(ev game.Event, source *game.Card, _ game.Charac
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
 	return ok && c.CommanderForEffect() && c.CommanderPlayer() == source.Controller
-}
-
-func ainokGoblins(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	for _, opp := range ctx.Opponents() {
-		tmpl := effects.RedGoblinToken()
-		tmpl.Tapped = true
-		tmpl.AttackingTarget = opp
-		if err := (effects.CreateToken{Controller: item.Controller, Template: tmpl, N: 1}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
 }

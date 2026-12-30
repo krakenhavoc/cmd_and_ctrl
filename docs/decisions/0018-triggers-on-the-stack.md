@@ -11327,3 +11327,80 @@ Warriors (91204 t10).
   `LandCreaturesYouControlGetSourcePowerUntilEOT`.
 
 **Back-out.** Putting the closures back on Ukkima and Jyoti brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-fifth) — Rampaging Ferocidon's ping, Overclocked Electromancer's doubling, and two seven-lands landfall rows (#9992) · Accepted · S75
+
+trig148's audit (#9992 section 2) found two closures that asked "The game can't yet compare X's trigger with the others"
+where the order couldn't change the game: Rampaging Ferocidon's entry ping beside Topography Tracker's Map and Llanowar
+Reborn's graft (seeds 248600 T8, 248606 T9 and T10), and Overclocked Electromancer's attack trigger beside Stone Idol
+Generator's energy (148502 T8, 148503 T8).
+
+- **Rampaging Ferocidon** ("whenever another creature enters, this creature deals 1 damage to that creature's
+  controller"). A new step kind, `FootprintDamageSubjectController` (`game/subject_controller_damage_footprint.go`): the
+  item's source deals N damage to the entering object's controller as it entered, read off the trigger's snapshot
+  (`TriggerContext.Object.Controller`), so the player is fixed before the batch exists. It is then
+  `FootprintDamageDrawer`'s damage for that one player: refused with no entry or no snapshot, or once that player has
+  left the game; held to `footprintDamageSourceLocked`'s damage-source questions; listed in `playerDamageSteps` and
+  `fixedDamageSteps`, and as revealing and deciding nothing. `effects.DamageTheEnteringCreaturesController` declares it.
+- **Overclocked Electromancer** ("whenever this creature attacks, double its power until end of turn") is now the
+  existing `effects.DoubleThisPower` step, which declares `FootprintDoubleSourcePower` (#7836). `DoubleThisPower` reads
+  the power through `DoubledBy`, as the closure's `DoublePowerUntilEOT` did: it recomputes stale layers and does nothing
+  for a source that isn't a creature on the battlefield any more, besides the same-object check it already had (CR
+  400.7). Devilish Valet and War-Trained Slasher use the same step.
+- **Nissa, Vastwood Seer** and **Twists and Turns** (#9992 section 1, "whenever a land you control enters, if you control
+  seven or more lands, …") declare `EntryWatch{Land, YourControl}` through a new `effects.WithEntryLand`, as
+  `effects.Landfall` does. trig149 left them for their intervening "if", but that is read only once a land has entered
+  (CR 603.4): a batch that puts no land onto the battlefield can't trigger either row, whatever it does to the lands
+  already there. `TestEntryWatchRowsMatchOnlyTheirFilter` holds both. Both are now landfall rows (`IsLandfallRow`), which
+  they are.
+
+### What still asks
+
+- Ferocidon beside any row that watches damage or life changing, which reacts to the ping.
+- The Electromancer beside a counter or pump on itself: the doubling reads its power.
+- Miirym, Ainok Strike Leader and Rose Room Treasurer stay as #9992 lists them.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ferocidon_electromancer_9992_test.go`: an opponent's Bear token entering
+  beside my Ferocidon and an entry counter doesn't ask (on develop it asked "can't yet compare Rampaging Ferocidon's
+  trigger"), and the Bear's controller takes 1; beside a damage watcher it still asks, for a reason read off the
+  footprint. The Electromancer attacking beside an each-opponent drain doesn't ask (on develop it asked) and ends at 4
+  power; beside a counter on each creature I control it still asks.
+- `effects/tests/to/trigger_independence_seven_lands_9992_test.go`: an opponent's Nissa or Twists and Turns beside my
+  Tireless Tracker's Clue and Tatyova doesn't ask (on develop each asked "… watches permanents entering the
+  battlefield"); beside Life and Limb, which can make the Clue a land, it still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: `DamageTheEnteringCreaturesController`.
+
+**Back-out.** Putting the closures back on Ferocidon and the Electromancer, or dropping `WithEntryLand` from Nissa and
+Twists and Turns, brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-sixth) — Ainok Strike Leader's Goblins attacking each opponent (#9992) · Accepted · S75
+
+trig148's audit (#9992 section 2) found Ainok Strike Leader's "for each opponent, create a 1/1 red Goblin creature token
+that's tapped and attacking that player" asking "The game can't yet compare Ainok Strike Leader's trigger with the
+others" beside Nelly Borca's suspect-and-goad, Skysovereign's 3 damage and Frontier Warmonger's menace (148203 T6, 248704
+T7, 248707 T12). It was a closure.
+
+- A new `FootprintStep.TokenAttackingEachOpponent` marks a `FootprintCreateToken` step that makes N tokens for each
+  opponent of the item's controller still in the game, tapped and attacking that opponent, created by the controller.
+  How many there are reads who the opponents are, as `FootprintCondOpponents` does (`playerReads` of each), so an item
+  that could take an opponent out of the game keeps the elimination rule asking. A step with no opponent left, or that
+  also sets `TokenAttacking`, `TokenForAttacker` or `TokenAttackPick`, is refused. The entry is attacking, so a read of
+  the attacking set sees it. The tokens weren't declared as attackers (CR 508.4), so no attack trigger sees them.
+  `foldableDiesReturnEntryStep` refuses the flag, since the number is read off the game.
+- `effects.CreateTokenAttackingEachOpponent` declares it, and Ainok Strike Leader uses it in place of its closure.
+
+### What still asks
+
+- Ainok beside an item that can take an opponent out of the game, such as a drain on an opponent at 1 life.
+- Miirym, Sentinel Wyrm and Rose Room Treasurer stay as #9992 lists them.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ainok_9992_test.go`: Ainok attacking beside an each-opponent drain doesn't ask
+  (on develop it asked "can't yet compare Ainok Strike Leader's trigger"), and makes one tapped, attacking Goblin for each
+  opponent. With the opponents at 1 life it still asks, for a reason read off the footprint.
+- `effects/tests/ex/footprint_conformance_test.go`: `CreateTokenAttackingEachOpponent`.
+
+**Back-out.** Putting the closure back on Ainok Strike Leader brings the prompt back.
