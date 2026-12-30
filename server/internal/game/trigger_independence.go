@@ -1872,6 +1872,11 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+	// permanentZoneMove is nonTokenZoneMove less the moves that start in
+	// a library: a mill, a surveil's graveyard leg and a library exile
+	// (trig199). Only it can move a permanent a fixed P/T static reads
+	// (Skullclamp's +1/-1 on its host, #8540).
+	permanentZoneMove bool
 	// graveyardSideMove is set when the item emits EventZoneMove from any
 	// step but a token's creation or a move from a library to exile (an
 	// impulse exile, Gonti's face-down exile): one that may put a card
@@ -2429,6 +2434,12 @@ func (a *triggerAccess) emitLibraryExile() {
 }
 
 func (a *triggerAccess) emit(kinds ...EventKind) {
+	fromLibrary := a.libraryExileStep
+	for _, k := range kinds {
+		if k == EventMill || k == EventSurveil {
+			fromLibrary = true
+		}
+	}
 	for _, k := range kinds {
 		a.emits[k] = true
 		if k == EventSacrifice && !a.sacrificedNotNoncreatureToken {
@@ -2436,6 +2447,7 @@ func (a *triggerAccess) emit(kinds ...EventKind) {
 		}
 		if k == EventZoneMove && !a.tokenStep {
 			a.nonTokenZoneMove = true
+			a.permanentZoneMove = a.permanentZoneMove || !fromLibrary
 			a.graveyardSideMove = a.graveyardSideMove || !a.libraryExileStep
 		}
 		if k == EventDealDamage && !a.playerDamageStep {
@@ -3705,7 +3717,7 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 		// Every such static adds a fixed amount to its source's host
 		// (FixedPT, #8540): only a change to a source or to what one is
 		// attached to can change it.
-		if a.emits[EventAttach] || a.emits[EventUnattach] || a.nonTokenZoneMove {
+		if a.emits[EventAttach] || a.emits[EventUnattach] || a.permanentZoneMove {
 			return st.ptCard, true
 		}
 		for _, id := range st.fixedSources {
@@ -7684,6 +7696,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if sacrificeWatchSetAside(t, emits, entries) {
 						continue
 					}
+					if z == g.Battlefield && tapSelfWatchSetAside(t, c.InstanceID, emits, entries) {
+						continue
+					}
 					return reactorName{card: whyCardName(*c)}, k, true
 				}
 			}
@@ -8571,6 +8586,23 @@ func inactiveReplacementSetAside(r *ReplacementEffect, c *Card, entries batchEnt
 // countersOnSelfSetAside reports whether the trigger row t of the
 // permanent self, which watches an event kind the batch causes, can be
 // set aside because it sees only counters put on self (Purpose.Fires is
+// tapSelfWatchSetAside is trig199: a row that declares TapSelfDamage
+// (City of Brass) watches only its own permanent becoming tapped. A
+// described step taps only the targets it writes (FootprintTapTargets,
+// FootprintTapOrUntapTargets), or taps sources for mana as it pays
+// (manaPaymentEvents, which always carry EventManaSpent). So a batch that
+// writes nothing of that permanent and spends no mana can't tap it, and
+// the row reacts to none of it.
+func tapSelfWatchSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, entries batchEntries) bool {
+	if t.TapSelfDamage <= 0 || len(t.Watches) != 1 || t.Watches[0] != EventTapCard {
+		return false
+	}
+	if emits[EventManaSpent] || emits[EventManaAbilityActivated] || emits[EventManaAdded] {
+		return false
+	}
+	return !entries.written[self]
+}
+
 // FiresCountersOnSelf: Exemplar of Light's "whenever you put one or more
 // +1/+1 counters on this creature"; #8208): a counter being put is the
 // only kind it watches that the batch causes, every item that puts
