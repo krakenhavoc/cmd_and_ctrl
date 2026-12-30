@@ -95,6 +95,21 @@ type AnswerConfig struct {
 	// (BaselineConfig and `heuristic-without:SweepWaitsForMyUntap`) the
 	// Rift went in the bot's own first main phase, tapping out.
 	SweepWaitsForMyUntap bool
+	// SweepHoldsMinorAttacks narrows SweepWaitsForMyUntap's combat
+	// release in an opponent's turn to a significant attack: the combat
+	// damage the sweep stops is SweepAttackLifeShare of the bot's life or
+	// more, the attack is lethal, or it would remove one of the bot's
+	// planeswalkers or battles (sweep_hold.go, the owner's #9818 decision
+	// (b)). Off, any attack by a creature the sweep takes let it go.
+	SweepHoldsMinorAttacks bool
+	// SweepAttackLifeShare is that share of the bot's life.
+	SweepAttackLifeShare float64
+	// SweepReleasesWhileCountersTapped lets a held instant sweep go in an
+	// end step while every opponent that could counter it is tapped out
+	// and the next seat to take a turn is one of them (sweep_hold.go, the
+	// owner's #9818 decision (a)). Off, it waits for the end step before
+	// the bot's turn whoever has blue open then.
+	SweepReleasesWhileCountersTapped bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -1782,6 +1797,11 @@ func answerDefaults(c *AnswerConfig) {
 	c.LeftoverKeepsWipes = true
 	// #9818: an instant sweep waits for the end step before the bot's turn.
 	c.SweepWaitsForMyUntap = true
+	// #9818, owner 12-30: a minor attack no longer lets it go, and a
+	// tapped-out counter seat does.
+	c.SweepHoldsMinorAttacks = true
+	c.SweepAttackLifeShare = sweepAttackLifeShare
+	c.SweepReleasesWhileCountersTapped = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
@@ -2097,6 +2117,9 @@ func answerBaseline(c *AnswerConfig) {
 	c.LeftoverReadsBareModes = false
 	c.LeftoverKeepsWipes = false
 	c.SweepWaitsForMyUntap = false
+	c.SweepHoldsMinorAttacks = false
+	c.SweepAttackLifeShare = sweepAttackLifeShare
+	c.SweepReleasesWhileCountersTapped = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false
