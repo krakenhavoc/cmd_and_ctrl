@@ -379,3 +379,21 @@ pip is left unpaid: that pip as its generic, less the floating mana left over (`
 after the printed form, so a board that funds the printed one (a Mountain for the `{R}`) keeps its plan. The pool
 already pays an unpaid twobrid pip as generic (`foldUnpaidTwobrid`), so the payment that follows is the one planned.
 This only stops a payable cost being refused. Tests: `tests/a/autotap_tap80_twobrid_pool_test.go`.
+
+## Amendment 2026-12-30 — lands before kept mana (own-pool, #9932)
+
+**Owner decision (Ian, 2026-12-30, on #9932): tap lands first.** §1's top-up plans only what the floating pool is missing,
+so pool mana is spent first. That stays the rule for mana that empties as the step ends. Mana a static or grant keeps
+past this step (Leyline Tyrant's red, Omnath's green, Upwelling, a "you don't lose unspent mana" grant, a mark that lasts
+until end of turn) is the exception: an auto-paid cost or activation now plans first against the pool with that mana
+left out (`keptPoolLastLocked`, `autotap_kept_pool.go`), so untapped sources pay before it. With Leyline Tyrant, two
+untapped Forests and `{R}` floating, `{1}{G}` taps both Forests and the `{R}` stays; before, the `{R}` paid the `{1}` and
+a Forest stayed untapped. What stays is read from the same step-end forecast the pool's spend order uses (#9877,
+`stepEndKeep`), and the payment that follows spends the mana that empties first (#9877, #9931), so the kept mana is what
+is left. The payers' "the pool already pays" shortcuts (`applyAutoTapLocked`, `payAbilityManaCostLocked`) no longer skip
+the plan while the pool holds kept mana.
+
+The kept mana still pays whatever the untapped sources can't: when no plan from them and the mana that empties funds the
+cost (the clone check, #2461), the ordinary top-up of the whole pool plans. Which costs can be paid doesn't change: the
+enumerator's affordability probe still asks of the whole pool. Manual payment, and a cast without auto-tap, spend the pool
+as before. Tests: `tests/a/autotap_own_pool_kept_lands_first_test.go`.
