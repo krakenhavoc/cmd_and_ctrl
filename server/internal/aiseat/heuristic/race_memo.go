@@ -86,6 +86,7 @@ func (p *Policy) raceEntry(st *state, def *SeatEval, swing, blockers []*protocol
 		}
 	}
 	st.makePairTable()
+	m.tick(swing, blockers)
 	r := &raceMemoEntry{p: p, def: *def, swing: slices.Clone(swing), blockers: slices.Clone(blockers)}
 	r.e = p.raceFirst(st, def, r.swing, r.blockers)
 	if m.races == nil {

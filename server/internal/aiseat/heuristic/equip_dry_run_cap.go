@@ -34,6 +34,20 @@ import (
 // haste move is not proven (no gain, the Equipment stays), and a split is
 // left to the other equip rules, as when no kill is in reach. The cap is a
 // count, not a clock, so a lockstep replay is the same game on any machine.
+//
+// #10267: a declaration's cost is not one number. On seed 18010002's
+// superfriends board (data180, round 18) three to eight runs of a handful of
+// declarations each still cost 11-26 s a decision, because every
+// declaration's planner made thousands of race estimates and trample
+// matchings. So the cap also counts that work, still as a count: the
+// estimates a run's planner makes afresh (raceEntry's race estimates and
+// unblockedMemo's answers, each once, on a meter that dryRunAttackMetered
+// hangs on the crack memory of each declaration's state). One decision's
+// equip runs may make equipDryRunWork of them. The base run goes first and
+// stops once it is past that, and then no move has a run; otherwise the
+// moved runs are counted at the base run's cost, and no more of them are
+// made than fit in what it leaves. On the boards the curated tables play a
+// run makes few estimates and the count binds nowhere.
 
 const (
 	// equipDryRunSteps is the declarations one decision's moved runs may
@@ -43,6 +57,10 @@ const (
 	// may make, whatever the base run costs.
 	equipDryRunMin = 3
 	equipDryRunMax = 8
+	// equipDryRunWork is the estimates one decision's equip dry runs may
+	// make afresh, the base run's among them (#10267): the planner's race
+	// estimates and unblockedPower's answers, each counted once.
+	equipDryRunWork = 150_000
 )
 
 // equipRunCap is one state's choice of the equip moves it dry-runs. A nil
@@ -92,18 +110,29 @@ func (p *Policy) pickEquipRuns(st *state) *equipRunCap {
 		seen[key] = true
 		wants = append(wants, want{key: key, power: combatPower(target)})
 	}
-	if len(wants) <= equipDryRunMin {
+	if len(wants) == 0 {
 		return &equipRunCap{}
 	}
 	// Every move that wants a run reads the base run first, so asking for it
-	// here changes nothing but when it is made.
-	n := min(max(equipDryRunSteps/(len(p.hasteBase(st))+1), equipDryRunMin), equipDryRunMax)
+	// here changes nothing but when it is made. #10267: it is made on the
+	// meter, and a base run cut by it leaves no move a run.
+	work, cut := p.meteredBase(st)
+	if cut {
+		return &equipRunCap{allowed: map[string]bool{}}
+	}
+	n := len(wants)
+	if n > equipDryRunMin {
+		n = min(max(equipDryRunSteps/(len(p.hasteBase(st))+1), equipDryRunMin), equipDryRunMax)
+	}
+	if work > 0 {
+		n = min(n, equipDryRunWork/work-1)
+	}
 	if len(wants) <= n {
 		return &equipRunCap{}
 	}
 	sort.SliceStable(wants, func(i, j int) bool { return wants[i].power > wants[j].power })
 	out := &equipRunCap{allowed: make(map[string]bool, n)}
-	for _, w := range wants[:n] {
+	for _, w := range wants[:max(n, 0)] {
 		out.allowed[w.key] = true
 	}
 	return out
