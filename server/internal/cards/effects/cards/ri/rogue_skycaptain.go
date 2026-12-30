@@ -20,7 +20,8 @@ import (
 // The counter goes on first and the cost is counted from the counters that
 // are there once it lands (the cumulative-upkeep order). Declining, or being
 // unable to pay, removes every wage counter and the controller names the
-// opponent who takes the creature for good.
+// opponent who takes the creature for good. At a team table that is one of
+// the chooser's opponents, never a teammate (CR 102.3, #8738).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e600136a-8b4f-4725-a29e-021e0cfc7d0a",
@@ -69,7 +70,9 @@ var rogueSkycaptainWages = effects.PayUnlessBranches("pay-unless/rogue-skycaptai
 		}
 		var opponents []uuid.UUID
 		for _, p := range ctx.Game.Seats {
-			if p != nil && !p.Eliminated && p.ID != r.Chooser {
+			// CR 102.3: at a team table a teammate is not an opponent
+			// (#8738), so only the chooser's opponents can be handed it.
+			if p != nil && !p.Eliminated && ctx.Game.IsOpponent(r.Chooser, p.ID) {
 				opponents = append(opponents, p.ID)
 			}
 		}
