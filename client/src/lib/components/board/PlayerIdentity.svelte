@@ -443,11 +443,15 @@
         data-star-enemies
         title={`your two enemies, the players not beside you: you win once both are out (${ownStarEnemies.filter((e) => e.out).length} of ${ownStarEnemies.length} out)`}
         >{L.starEnemiesLead}:
-        {#each ownStarEnemies as enemy, i (i)}{i > 0 ? ", " : ""}<span
-            class="foe"
-            class:out={enemy.out}
-            data-out={enemy.out ? "" : undefined}>{enemy.name}</span
-          >{/each}</span
+        <!-- #10241: one inline run, so the tag's flex gap (app.css .tag)
+             falls after the colon and never before a comma. -->
+        <span class="foes"
+          >{#each ownStarEnemies as enemy, i (i)}{i > 0 ? ", " : ""}<span
+              class="foe"
+              class:out={enemy.out}
+              data-out={enemy.out ? "" : undefined}>{enemy.name}</span
+            >{/each}</span
+        ></span
       >
     {/if}
     {#if seat.team && seat.range_of_influence}
