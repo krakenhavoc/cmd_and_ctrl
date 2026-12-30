@@ -16,6 +16,9 @@ import (
 // the only one). Three counters go on together (cmdr2B25CountersOnTarget);
 // a target gone by resolution gets none (CR 608.2b).
 //
+// The target entry declares the three counters (LastingShrink, #9594), so a
+// bot reads what they do to its own creature when no other is legal.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -23,10 +26,10 @@ func init() {
 		Name:         "Skinrender",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Skinrender — put three -1/-1 counters on target creature", effects.Cmdr2B25CountersOnTarget(3)),
 				effects.Harmful(effects.TargetCreature("target creature")),
-			),
+			), effects.ForTargets(effects.LastingShrink(0, 3))),
 		},
 	})
 }

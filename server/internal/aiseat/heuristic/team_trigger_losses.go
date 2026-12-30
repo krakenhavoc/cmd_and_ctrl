@@ -158,28 +158,11 @@ func (p *Policy) forcedOwnExileCost(st *state, c *protocol.CardView) float64 {
 			continue
 		}
 		l := strings.ToLower(r.Label)
-		if strings.Contains(l, "up to") || strings.Contains(l, "opponent") || strings.Contains(l, "don't control") {
-			continue
-		}
-		least, found := 0.0, false
-		opposing := false
-		for j := range st.view.Battlefield.Cards {
-			b := &st.view.Battlefield.Cards[j]
-			if b.InstanceID == c.InstanceID || !exileLabelTakes(l, b) {
-				continue
-			}
-			if p.opposingCard(st, b) {
-				opposing = true
-				break
-			}
-			loss := -st.opponentsChoiceValue(p.cfg, st.me, []targetRef{{Kind: "card", ID: b.InstanceID}})
-			if !found || loss < least {
-				least, found = loss, true
-			}
-		}
-		if !opposing && found && least > 0 {
-			cost += least
-		}
+		cost += p.forcedOwnPickCost(st, c, l, false,
+			func(b *protocol.CardView) bool { return exileLabelTakes(l, b) },
+			func(b *protocol.CardView) float64 {
+				return -st.opponentsChoiceValue(p.cfg, st.me, []targetRef{{Kind: "card", ID: b.InstanceID}})
+			})
 	}
 	return cost
 }
