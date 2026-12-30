@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T19:51:17Z,strength,feat/bot-r11-bot294-1@fcc69280871b,"esper-control,izzet-spellslinger,mono-blue-artifacts,group-hug",4,48,0,heuristic vs heuristic-without:EndStepDrawOneShotMana
