@@ -129,15 +129,29 @@ func TestMarwynAndRidersStillAskWhenTheOrderCanShow(t *testing.T) {
 			t.Errorf("counted %v under reactor, want 1", got)
 		}
 	})
-	t.Run("a lord's static could read what the counter changes", func(t *testing.T) {
-		// Elvish Archdruid's "other Elves you control get +1/+1" is a
-		// layer-7 static. Its output cannot change here, but the check
-		// cannot see what a static reads, so a characteristic read
-		// beside a write asks.
+	t.Run("a lord's bonus reads only the creature it gives it to", func(t *testing.T) {
+		// Elvish Archdruid's "other Elves you control get +1/+1" gives
+		// the entering Elf the same +1/+1 whatever Marwyn's counter does
+		// (StaticAbility.PerObject, #10216), so the batch doesn't ask.
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
 		marwynAndRiders(g, me.ID)
 		effectstest.PushCatalogPermanent(g, me.ID, "Elvish Archdruid", "Creature — Elf Druid", effectstest.ElvishArchdruidOracle, false)
+		effectstest.B20CastCreature(t, g, me, "Llanowar Elves", "Creature — Elf Druid", "", 1, 1)
+		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+			t.Fatalf("a lord's fixed bonus asked: %q", ch.TriggerOrderWhy)
+		}
+	})
+	t.Run("a static that counts creatures could read what the counter changes", func(t *testing.T) {
+		// Coat of Arms's "+1/+1 for each other creature on the
+		// battlefield that shares at least one creature type with it" is
+		// a layer-7 static. Its output cannot change here, but the check
+		// cannot see what such a static reads, so a characteristic read
+		// beside a write asks.
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		marwynAndRiders(g, me.ID)
+		effectstest.PushCatalogPermanent(g, me.ID, "Coat of Arms", "Artifact", effectstest.CoatOfArmsOracle, false)
 		before := promptsByReason(t, game.TriggerOrderReasonCharacteristic)
 		effectstest.B20CastCreature(t, g, me, "Llanowar Elves", "Creature — Elf Druid", "", 1, 1)
 		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {

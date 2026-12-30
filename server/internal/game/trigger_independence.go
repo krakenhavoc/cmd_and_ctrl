@@ -2237,6 +2237,13 @@ type layerStatics struct {
 	ptOpen       bool
 	ptOpenCard   string
 	fixedSources []uuid.UUID
+	// ptOpenOther is set when one of the statics behind ptOpen does not
+	// declare PerObject either, and ptOpenOtherCard names the first card
+	// behind it. Without it, every open static is a PerObject one, and
+	// perObjectSources are their sources (#10216).
+	ptOpenOther      bool
+	ptOpenOtherCard  string
+	perObjectSources []uuid.UUID
 	// ptTaxOpen is set when a static that can change power or toughness
 	// declares neither FixedPT nor ReadsCreaturesOnly: one a tax's
 	// payment, draw or countered spell could change (#8540).
@@ -2303,6 +2310,13 @@ func (g *Game) layerStaticsSkippingLocked(skip func(st *StaticAbility, c *Card) 
 						out.fixedSources = append(out.fixedSources, z.Cards[i].InstanceID)
 					case !out.ptOpen:
 						out.ptOpen, out.ptOpenCard = true, whyCardName(z.Cards[i])
+					}
+					switch {
+					case fixed:
+					case st.PerObject && st.Layer == Layer7PT && !st.RemovesAbilities:
+						out.perObjectSources = append(out.perObjectSources, z.Cards[i].InstanceID)
+					case !out.ptOpenOther:
+						out.ptOpenOther, out.ptOpenOtherCard = true, whyCardName(z.Cards[i])
 					}
 					if !fixed && !(st.ReadsCreaturesOnly && st.Layer == Layer7PT && !st.RemovesAbilities) {
 						out.ptTaxOpen = true
@@ -3599,7 +3613,10 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 	// A gain, a loss or a draw changes nothing a P/T static reads unless
 	// it declares a life total (above) or a hand or library (#8127).
 	if st.pt && !a.writesOnlyLife() && (st.cards || !a.writesOnlyLifeAndDraws()) {
-		if st.ptOpen {
+		if st.ptOpenOther {
+			return st.ptOpenOtherCard, true
+		}
+		if st.ptOpen && perObjectMayChange(a, b, st.perObjectSources) {
 			return st.ptOpenCard, true
 		}
 		// Every such static adds a fixed amount to its source's host
@@ -3615,6 +3632,34 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 		}
 	}
 	return "", false
+}
+
+// perObjectMayChange reports whether a could change what a PerObject
+// static (#10216) gives an object b reads: by writing that object or a
+// static's source, by moving any permanent onto or off the battlefield or
+// between attachments, by a change of control, or by changing the rules.
+// A write to some other creature (Clavileño making another Vampire a
+// Demon) changes nothing such a static gives b's objects.
+func perObjectMayChange(a, b *triggerAccess, sources []uuid.UUID) bool {
+	if a.rules || a.nonTokenZoneMove || len(a.entries) > 0 {
+		return true
+	}
+	for _, k := range []EventKind{EventETB, EventLTB, EventZoneMove, EventAttach, EventUnattach, EventControlChanged} {
+		if a.emits[k] {
+			return true
+		}
+	}
+	for _, id := range sources {
+		if a.writes[id] {
+			return true
+		}
+	}
+	for id := range a.writes {
+		if b.reads[id] {
+			return true
+		}
+	}
+	return false
 }
 
 // identicalBatchOrderShowsLocked is #3021: the sub-PR 8 skip (every

@@ -328,6 +328,19 @@ type StaticAbility struct {
 	// every declaration to it.
 	FixedPT bool
 
+	// PerObject declares a layer-7c static that adds the same fixed amount
+	// to each object it applies to, and applies to an object by that
+	// object's own characteristics and controller and its source's alone: a
+	// lord's "other Merfolk you control get +1/+1" (effects.TribalAnthem,
+	// #10216). Its output on one creature can change only when that creature
+	// or its source changes, or a permanent enters or leaves (a second lord,
+	// or one that changes how a token is treated), so the trigger-order
+	// check does not read a write to some other creature as one that can
+	// change it (characteristicReadConflict). Leaving it unset is always
+	// safe and costs a prompt. TestPerObjectStaticsReadOnlyTheirObject
+	// (cards/effects) holds every declaration to it.
+	PerObject bool
+
 	// ReadsCreaturesOnly declares a layer-7 static whose output, and the
 	// objects it applies to, depend only on which creatures are on the
 	// battlefield (their controllers, types and base power and toughness)
