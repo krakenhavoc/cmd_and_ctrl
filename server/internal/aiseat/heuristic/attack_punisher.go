@@ -135,6 +135,11 @@ func (p *Policy) attackPunisherGate(st *state, moves []legal.Move, d aiseat.Deci
 	if atk == nil || def == nil {
 		return d, false
 	}
+	if who := p.punisherSureCrack(st, gifts, atk, def); who != "" {
+		// #10316 (punisher_sure_crack.go): its damage puts the bot in
+		// reach of a swing it can't block.
+		return stop(fmt.Sprintf("whose damage puts me in reach of %s's unblockable swing", who))
+	}
 	secured := p.trimLethalPush(st, map[string]bool{def.ID: true})
 	if secured[def.ID] {
 		return stop("and the kill is made without it")
