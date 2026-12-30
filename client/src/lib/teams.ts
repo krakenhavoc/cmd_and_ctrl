@@ -222,24 +222,47 @@ export type StarMark = "enemy" | "ally";
 
 /**
  * starMark is `seat`'s relation to the viewer at a Star table: one of
- * the viewer's two enemies, or an ally. Null for the viewer's own seat,
- * a spectator, a player who has left, and any other table.
+ * the viewer's two enemies, or an ally. An enemy who is out keeps the
+ * mark, since crossing one off is progress (#10193). Null for the
+ * viewer's own seat, a spectator, an ally who has left, and any other
+ * table.
  */
 export function starMark(
   seats: readonly PlayerView[],
   viewerID: string | null,
   seat: PlayerView,
 ): StarMark | null {
-  if (!viewerID || seat.id === viewerID || seat.eliminated) return null;
+  if (!viewerID || seat.id === viewerID) return null;
   const me = seats.find((s) => s.id === viewerID);
   if (!me?.star_enemies?.length) return null;
-  return me.star_enemies.includes(seat.id) ? "enemy" : "ally";
+  if (me.star_enemies.includes(seat.id)) return "enemy";
+  return seat.eliminated ? null : "ally";
 }
 
 /** The names of `seat`'s two enemies at a Star table, in seat order. */
 export function starEnemyNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
   const ids = new Set(seat.star_enemies ?? []);
   return seats.filter((s) => ids.has(s.id)).map((s) => s.name);
+}
+
+/** One of a seat's two enemies at a Star table, and whether they are out. */
+export interface StarEnemy {
+  name: string;
+  out: boolean;
+}
+
+/**
+ * starEnemies is `seat`'s two enemies at a Star table, in seat order, by
+ * the names the board shows, each marked once they are out: the line on
+ * the viewer's own seat that says whom they must knock out (#10193, ADR
+ * 0252 §2). Empty at any other table.
+ */
+export function starEnemies(seats: readonly PlayerView[], seat: PlayerView): StarEnemy[] {
+  const ids = new Set(seat.star_enemies ?? []);
+  return seats
+    .filter((s) => ids.has(s.id))
+    .sort((a, b) => a.seat - b.seat)
+    .map((s) => ({ name: s.display_name ?? s.name, out: !!s.eliminated }));
 }
 
 /** The names of the players within `seat`'s range, in seat order. */

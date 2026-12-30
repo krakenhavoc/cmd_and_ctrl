@@ -53,7 +53,7 @@
   import { voiceSeatBadge, voiceSeats } from "../../voiceRoom";
   import { L } from "../../labels";
   import { formatLife } from "../../elimination";
-  import { seatTeamColor, type InfluenceMark, type StarMark } from "../../teams";
+  import { seatTeamColor, type InfluenceMark, type StarEnemy, type StarMark } from "../../teams";
   import { freeStickerCount, sheetsTitle, ticketCostText } from "../../stickers";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
@@ -114,6 +114,9 @@
     // names of this seat's own two enemies.
     star?: StarMark | null;
     starEnemies?: readonly string[];
+    // #10193: on the viewer's own seat at a Star table, their two enemies
+    // and which are out (teams.ts starEnemies). Drawn only when isSelf.
+    ownStarEnemies?: readonly StarEnemy[];
     // #9950: at a team table, whether this seat is on the viewer's team
     // (their own or a teammate's): its tag reads "Your team".
     myTeam?: boolean;
@@ -145,6 +148,7 @@
     damageMark = [],
     star = null,
     starEnemies = [],
+    ownStarEnemies = [],
     myTeam = false,
     sharedLife = false,
   }: Props = $props();
@@ -428,6 +432,22 @@
           : "sits beside you: still an opponent, but their departure doesn't win you the game") +
           (starEnemies.length > 0 ? `. Their enemies: ${starEnemies.join(" and ")}` : "")}
         >{star === "enemy" ? L.starEnemy : L.starAlly}</span
+      >
+    {/if}
+    {#if isSelf && ownStarEnemies.length > 0}
+      <!-- #10193 (ADR 0252 §2): your own goal at a Star table, the two
+           enemies you must knock out, each struck through once out. -->
+      <span
+        class="tag star-enemies"
+        data-dice-avoid
+        data-star-enemies
+        title={`your two enemies, the players not beside you: you win once both are out (${ownStarEnemies.filter((e) => e.out).length} of ${ownStarEnemies.length} out)`}
+        >{L.starEnemiesLead}:
+        {#each ownStarEnemies as enemy, i (i)}{i > 0 ? ", " : ""}<span
+            class="foe"
+            class:out={enemy.out}
+            data-out={enemy.out ? "" : undefined}>{enemy.name}</span
+          >{/each}</span
       >
     {/if}
     {#if seat.team && seat.range_of_influence}
@@ -1765,6 +1785,18 @@
   .tag.star.enemy {
     color: var(--danger);
     border-color: rgba(255, 122, 122, 0.4);
+  }
+  .tag.star-enemies {
+    margin-top: 0;
+    margin-bottom: 2px;
+    color: var(--fg-muted);
+  }
+  .tag.star-enemies .foe {
+    color: var(--danger);
+  }
+  .tag.star-enemies .foe.out {
+    color: var(--fg-muted);
+    text-decoration: line-through;
   }
   .tag.host {
     display: inline-flex;
