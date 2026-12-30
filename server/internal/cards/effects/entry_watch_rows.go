@@ -102,3 +102,16 @@ func WithEntryEnchantment(t game.TriggeredAbility) game.TriggeredAbility {
 	t.EntryWatch.YourControl = true
 	return t
 }
+
+// WithEntryLand declares that t sees only a land entering under its
+// controller's control (game.EntryWatch{Land, YourControl}): "whenever a
+// land you control enters" written as its own closure, as effects.Landfall
+// declares it. An intervening "if" on the row (Nissa, Vastwood Seer's
+// "if you control seven or more lands", #9992) is read only once a land
+// has entered (CR 603.4), so it doesn't widen the filter. The probe in
+// TestEntryWatchRowsMatchOnlyTheirFilter holds every declared row to it.
+func WithEntryLand(t game.TriggeredAbility) game.TriggeredAbility {
+	t.EntryWatch.Land = true
+	t.EntryWatch.YourControl = true
+	return t
+}

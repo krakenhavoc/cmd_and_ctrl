@@ -75,9 +75,10 @@ func Cmdr2B23DoubleThisPower(label string) Effect {
 
 // DoubleThisPower is "double this creature's power until end of turn"
 // (CR 701.10b) as a Do step: the item's source gets +X/+0 until end of
-// turn, X its power as the step runs, read through the layers. Nothing
-// when the source has left the battlefield or is a new object (CR
-// 400.7). Label is the boost's record label.
+// turn, X its power as the step runs, read through the layers
+// (DoubledBy). Nothing when the source has left the battlefield, is a
+// new object (CR 400.7) or is no longer a creature. Label is the boost's
+// record label.
 type DoubleThisPower struct {
 	Label string
 }
@@ -87,11 +88,11 @@ func (s DoubleThisPower) Apply(ctx *Context) error {
 	if !SourceIsStillThisPermanent(g, item) {
 		return nil
 	}
-	c, ok := g.LookupCardForEffect(item.SourceCardID)
+	dp, _, ok := DoubledBy(g, item.SourceCardID, false)
 	if !ok {
 		return nil
 	}
-	return BoostUntilEOT{Target: item.SourceCardID, Power: c.PowerForComparison(), Label: s.Label}.Apply(ctx)
+	return BoostUntilEOT{Target: item.SourceCardID, Power: dp, Label: s.Label}.Apply(ctx)
 }
 
 // Footprint declares game.FootprintDoubleSourcePower (#7836).

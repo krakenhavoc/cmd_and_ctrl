@@ -19,7 +19,8 @@ import (
 // The first line is the energy shape of the Thriving cycle (the payment is
 // asked as the trigger resolves, CR 118.12). The second doubles the
 // power the creature has as the trigger resolves (counters and pumps
-// included). The third reads excess damage (CR 120.10) as the damage
+// included), as the DoubleThisPower step, so the trigger-order check
+// reads it (#9992). The third reads excess damage (CR 120.10) as the damage
 // events landed: the intervening "if" holds when the damaged creature was
 // dealt any excess damage this turn, from any source, and X is the total
 // excess damage dealt to it this turn. Both are checked as the combat
@@ -35,9 +36,7 @@ func init() {
 			effects.AtBeginningOfYourCombat("Overclocked Electromancer — you may pay "+effects.EnergySymbols(3),
 				effects.MayPayEnergyThen("Overclocked Electromancer", 3, "put a +1/+1 counter on it", effects.EnergyPlusOneCounterOnThis)),
 			effects.WheneverThisAttacks("Overclocked Electromancer — double its power until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.DoublePowerUntilEOT(effects.NewContext(g, item), item.SourceCardID, "Overclocked Electromancer — double its power")
-				}),
+				effects.Do(effects.DoubleThisPower{Label: "Overclocked Electromancer — double its power"})),
 			{
 				Watches: []game.EventKind{game.EventDealDamage},
 				Key:     "Overclocked Electromancer — you get {E} equal to the excess damage",

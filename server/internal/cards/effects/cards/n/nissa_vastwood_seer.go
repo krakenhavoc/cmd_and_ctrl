@@ -59,7 +59,7 @@ func init() {
 						Reason:    "Nissa, Vastwood Seer — a basic Forest card",
 					}.Apply(ctx)
 				}),
-			effects.InterveningIfYou("you control seven or more lands",
+			effects.WithEntryLand(effects.InterveningIfYou("you control seven or more lands",
 				func(g *game.Game, you uuid.UUID) bool { return effects.B02CountLandsControlledBy(g, you) >= 7 },
 				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
@@ -67,7 +67,7 @@ func init() {
 				}, "Nissa, Vastwood Seer — exile Nissa, then return her to the battlefield transformed",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.ExileAndReturnTransformed{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-					})),
+					}))),
 		},
 	})
 	effects.Register(effects.Spec{
