@@ -56,14 +56,24 @@ func (s PumpEachCreatureYouControl) Footprint() (game.FootprintStep, bool) {
 // Its footprint is game.FootprintPumpEachCreature with Attacking. A
 // negative value has none: it can kill a creature, whose death the step
 // does not describe.
+//
+// WithKeyword narrows it to the attacking creatures with that keyword as
+// it resolves: "attacking creatures with flying get +2/+0" (Kangee, Sky
+// Warden), "all attacking creatures with flanking get +1/+1" (Telim'Tor,
+// #8852). Flying gained or lost afterwards changes nothing (CR 611.2c).
 type AttackingCreaturesGetUntilEOT struct {
 	Power, Toughness int
 	Label            string
+	WithKeyword      string
 }
 
 func (s AttackingCreaturesGetUntilEOT) Apply(ctx *Context) error {
+	match := AttackingCreature()
+	if s.WithKeyword != "" {
+		match = And(match, HasKeyword(s.WithKeyword))
+	}
 	return BoostUntilEOT{
-		Match:     AttackingCreature(),
+		Match:     match,
 		Power:     s.Power,
 		Toughness: s.Toughness,
 		Label:     s.Label,
@@ -71,7 +81,7 @@ func (s AttackingCreaturesGetUntilEOT) Apply(ctx *Context) error {
 }
 
 func (s AttackingCreaturesGetUntilEOT) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintPumpEachCreature, N: s.Power, Attacking: true}, s.Power >= 0 && s.Toughness >= 0 && s.Power+s.Toughness > 0
+	return game.FootprintStep{Kind: game.FootprintPumpEachCreature, N: s.Power, Attacking: true, WithKeyword: s.WithKeyword}, s.Power >= 0 && s.Toughness >= 0 && s.Power+s.Toughness > 0
 }
 
 // LandCreaturesYouControlGetSourcePowerUntilEOT is "land creatures you

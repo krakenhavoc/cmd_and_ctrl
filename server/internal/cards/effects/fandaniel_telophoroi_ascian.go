@@ -30,12 +30,23 @@ func init() {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			WheneverYouCast(Or(Instant(), Sorcery()), "Fandaniel — surveil 1", Do(Surveil{N: 1})),
-			AtYourEndStep("Fandaniel — each opponent sacrifices a nontoken creature or loses life", func(g *game.Game, item *game.StackItem) error {
-				ctx := NewContext(g, item)
-				return fandanielOpponentsStep(ctx, ctx.Controller(), ctx.Opponents())
-			}),
+			AtYourEndStep("Fandaniel — each opponent sacrifices a nontoken creature or loses life", Do(FandanielEndStep{})),
 		},
 	})
+}
+
+// FandanielEndStep is the end-step half: each opponent, in turn order, may
+// sacrifice a nontoken creature, and each who doesn't loses 2 life for each
+// instant and sorcery card in the controller's graveyard. Its footprint is
+// game.FootprintOpponentsSacrificeNontokenOrLose (#10126).
+type FandanielEndStep struct{}
+
+func (FandanielEndStep) Apply(ctx *Context) error {
+	return fandanielOpponentsStep(ctx, ctx.Controller(), ctx.Opponents())
+}
+
+func (FandanielEndStep) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintOpponentsSacrificeNontokenOrLose, N: 2}, true
 }
 
 // fandanielInstantsAndSorceries counts the instant and sorcery cards in

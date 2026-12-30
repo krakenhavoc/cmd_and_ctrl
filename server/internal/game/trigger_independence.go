@@ -602,6 +602,19 @@ const (
 	// is a Squirrel, instead create two tokens that are copies of it",
 	// #9883): the target's characteristics are read through the layers.
 	FootprintCreateTokenCopyOfTarget FootprintKind = "create_token_copy_of_target"
+	// FootprintCreateTokenCopyOfSubject: one token that is a copy of the
+	// permanent whose entering triggered the item (its Trigger.Object on
+	// an EventETB), made for that permanent's controller (Isle of
+	// Vesuva's "whenever a nontoken creature enters, its controller
+	// creates a token that's a copy of that creature", #8089). The copy
+	// is read exactly as FootprintCreateTokenCopyOfSource reads its own,
+	// off the subject's copiable values, and refused for the same
+	// definitions. It is described only while the subject is that object
+	// on the battlefield under the item's controller: a copy made for
+	// another player, or from a creature already gone (CR 608.2h), is
+	// refused, and so is a creature copy whose toughness is 0 or less (CR
+	// 704.5f). The subject is read, so another item that changes it ties.
+	FootprintCreateTokenCopyOfSubject FootprintKind = "create_token_copy_of_subject"
 	// FootprintPayEnergy: "you may pay N {E}. If you do, <Paid>" (#8489),
 	// asked and paid as the item resolves (CR 118.12). The controller's
 	// energy is read and removed, so an item that changes it ties with the
@@ -1281,6 +1294,15 @@ type FootprintStep struct {
 	// creatures get +1/+1", Iroh, Firebending Instructor, #8852): there a
 	// token created attacking joins it (addAttackerSetReadLocked).
 	Attacking bool
+	// WithKeyword narrows a FootprintPumpEachCreature step with Attacking
+	// to the attackers that have this keyword as it resolves ("attacking
+	// creatures with flying get +2/+0", Kangee, Sky Warden; Telim'Tor's
+	// flanking attackers, #8852). Every attacker is still declared read
+	// and pumped, which can only ask more. The step reads a keyword, so it
+	// is no keyword tie (keywordTieSteps): a grant of keywords beside it
+	// asks. It is refused while a static could change a keyword
+	// (keywordStaticOnBoardLocked).
+	WithKeyword string
 	// LandCreatures narrows a FootprintPumpEachCreature step to the land
 	// creatures the item's controller controls ("land creatures you
 	// control get +X/+X", Jyoti, Moag Ancient, #9903): the set that can
@@ -1589,6 +1611,19 @@ type triggerAccess struct {
 	// untaps every land under the item's controller as it resolves
 	// (#8346): a land entering before it is untapped, one after is not.
 	landSetReads bool
+	// anyLandSetReads is set when a FootprintUntapUpToLands step picks
+	// among every land on the battlefield as it resolves (#10049): a land
+	// another item puts onto the battlefield, under any player, joins it.
+	anyLandSetReads bool
+	// opponentNontokenSetReads is set when a
+	// FootprintOpponentsSacrificeNontokenOrLose step lets each opponent
+	// choose among the nontoken creatures they control as it resolves
+	// (#10126): one another item puts under them, or gives them, joins it.
+	opponentNontokenSetReads bool
+	// spellCountReads is set when the item counts the instant and sorcery
+	// cards in its controller's graveyard as it resolves (#10126): an item
+	// that can change a graveyard (graveyardMayChange) can change the count.
+	spellCountReads bool
 	// counteredUntapReads is set when a FootprintUntapCounteredYouControl
 	// step untaps every permanent with a counter under the item's
 	// controller as it resolves (#8741).
@@ -2939,6 +2974,16 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.artifactCreatureSetReads || b.landSetReads || b.landReads || b.artifactValueReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
+	// b picks among every land on the battlefield as it resolves (#10049),
+	// and a can put a land onto the battlefield under anyone.
+	if b.anyLandSetReads && g.landMayEnterLocked(a) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+	}
+	// b lets each opponent choose a nontoken creature of theirs as it
+	// resolves (#10126), and a can give one of them another.
+	if b.opponentNontokenSetReads && g.opponentNontokenSetGrowsLocked(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+	}
 	// b untaps its controller's permanents with counters on them (#8741),
 	// and a can add one to them.
 	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) || b.nonlandUntapReads && entersTappedUnder(a, b.controller) {
@@ -3041,7 +3086,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if playerConditionSees(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	if (b.graveyardReads && graveyardConditionSees(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
+	if (b.graveyardReads && graveyardConditionSees(a)) || (b.spellCountReads && graveyardMayChange(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
@@ -3106,7 +3151,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.spellCountReads || b.graveyardGrowOnly || b.counterSetReads ||
 			b.landReads || b.artifactValueReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -4079,8 +4124,10 @@ func footprintReveals(steps []FootprintStep) bool {
 			// Counters on, damage to or an untap of the entering object
 			// (#8439, #8487, #8538), a destroyed target,
 			// or the source sacrificed (#8617): it reveals nothing.
-		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl:
-			// All three act on permanents everyone sees (#8572).
+		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl, FootprintUntapUpToLands,
+			FootprintOpponentsSacrificeNontokenOrLose:
+			// All five act on permanents and life totals everyone sees
+			// (#8572, #10049, #10126).
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
@@ -4093,7 +4140,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed,
+			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintCreateTokenCopyOfSubject, FootprintAddPhases, FootprintIncreaseSpeed,
 			FootprintLeaverOpponentsGainLife:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
@@ -4166,7 +4213,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases,
+			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintCreateTokenCopyOfSubject, FootprintAddPhases,
 			FootprintIncreaseSpeed, FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
 		case FootprintNextSpellPromise:
 			// Nothing is picked as it resolves (#8746).
@@ -5536,6 +5583,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// Nothing to record: see the kind.
 	case FootprintSacrificeAnyDrawAndLose:
 		return g.addSacrificeAnyDrawAndLoseLocked(a, t)
+	case FootprintUntapUpToLands:
+		return g.addUntapUpToLandsLocked(a, t)
+	case FootprintOpponentsSacrificeNontokenOrLose:
+		return g.addOpponentsSacrificeNontokenOrLoseLocked(a, t, s)
 	case FootprintReturnTargetByExperience:
 		return g.addReturnTargetByExperienceStepLocked(a, you, targets)
 	case FootprintDamagedPlayerExilesTop:
@@ -5777,6 +5828,25 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 	case FootprintCreateTokenCopyOfSource:
 		if !g.addTokenCopyOfLocked(a, t, t.SourceCardID, false) {
+			return false
+		}
+	case FootprintCreateTokenCopyOfSubject:
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		subject := t.Trigger.Object
+		a.reads[subject.ID] = true
+		c, ok := g.LookupCardForEffect(subject.ID)
+		if !ok || c.ObjectEpoch != subject.Epoch || c.Controller != you {
+			return false
+		}
+		if z := g.findCardZoneLocked(subject.ID); z == nil || z.Kind != ZoneBattlefield {
+			return false
+		}
+		if src, ok := g.TokenCopySourceForEffect(subject.ID); !ok || src.IsCreature() && src.Toughness <= 0 {
+			return false
+		}
+		if !g.addTokenCopyOfLocked(a, t, subject.ID, false) {
 			return false
 		}
 	case FootprintCreateTokenCopyOfTarget:

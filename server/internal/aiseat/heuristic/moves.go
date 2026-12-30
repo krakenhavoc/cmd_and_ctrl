@@ -2015,6 +2015,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced && !helpsEnchantedPlayer(card, targets) {
 		// #3309: an Aura that declares a buff or a curse (aura_host.go).
 		targetV = st.auraTargetsValue(p.cfg, a, targets)
+		// #9304: a Pacifism on a creature that can't attack or block
+		// already; #9336: priced by what it takes (restriction_aura.go).
+		if rv, idle, ok := st.restrictionAuraTargetsValue(p.cfg, card, targets); idle {
+			return restrictedAuraDeclined, "cast declined: its restrictions take nothing the host does"
+		} else if ok {
+			targetV = rv
+		}
 		// #7205: a buff Aura is charged what the best of the bot's
 		// creatures would gain over its target (attach_host.go).
 		if hs, ok := p.buffAuraShortfall(st, card, targets); ok {
@@ -2057,6 +2064,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		ps.targetsPriced = targetsPriced
 		// #8300 (extra_combat_one_target.go): Seize the Day's one untap.
 		ps.untapTarget = oneUntapTarget(ps, targets)
+		// #10117: Call the Coppercoats' Soldiers, counted from its
+		// target opponents (target_opponent_tokens.go).
+		ps = st.withTargetOpponentTokens(p.cfg, ps, targets)
 		// #7461: a creature the bot's own entering damage kills as it
 		// enters keeps no body (doomed_cast_body.go).
 		// #7617: nor one that its own state trigger sacrifices as it

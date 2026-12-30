@@ -550,15 +550,17 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			// it at the latest), at its best pick, and the set that
 			// keeps its mana leaves out every other cast at that pick.
 			if p.cfg.HoldRemovalMana && vals[i] > p.cfg.PassThreshold {
+				// #10296 (held_removal_oneshot.go): less what a Treasure pays.
+				kept := p.heldRemovalHoldCost(st, cost)
 				if pick := removalHoldPick(card, cp); pick != "" {
-					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: pick})
+					add(holdCard{card: card, cost: kept, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: pick})
 				} else if picks := p.removalHoldPicks(card, cp); len(picks) > 1 {
 					// #8045 (hold_removal_picks.go): every pick of a
 					// cast with several.
-					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: picks[0], morePicks: picks[1:]})
+					add(holdCard{card: card, cost: kept, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: picks[0], morePicks: picks[1:]})
 				} else if untargetedRemovalHold(card, cp) {
 					// #10228 (held_wipe_hold.go): a wipe, at no pick.
-					add(heldWipeCard(card, cost, vals[i]))
+					add(heldWipeCard(card, kept, vals[i]))
 				}
 			}
 		case vals[i] > p.cfg.PassThreshold && p.holdsFuel(st, moves, m, vals[i]):

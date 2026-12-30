@@ -317,7 +317,7 @@ func footprintSparesGraveyard(a *triggerAccess) bool {
 	for _, s := range a.steps {
 		switch s.Kind {
 		case FootprintGainLife, FootprintLoseLife, FootprintDraw, FootprintDrawEachPlayer, FootprintScry, FootprintCreateToken,
-			FootprintInvestigate, FootprintPutLandFromHand, FootprintReturnLandYouControl,
+			FootprintInvestigate, FootprintPutLandFromHand, FootprintReturnLandYouControl, FootprintUntapUpToLands,
 			FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
 		default:
 			return false

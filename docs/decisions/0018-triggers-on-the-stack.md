@@ -11999,3 +11999,152 @@ counted it for every batch that moved a card, though it applies only to a destru
 
 **Back-out.** Taking the umbra armor check out of `footprintDestroyableLocked` and the reactor rule brings the prompt
 back.
+
+## Amendment 2026-12-30 (hundred and sixty-fourth) — Kangee and Telim'Tor's attackers with a keyword (#8852) · Accepted · S75
+
+#8852's group 2 (the hundred and forty-second amendment, trig173) left two rows asking "The game can't yet compare X's
+trigger with the others" beside every trigger in their batch: Kangee, Sky Warden's "whenever Kangee attacks, attacking
+creatures with flying get +2/+0" and Telim'Tor's "whenever Telim'Tor attacks, all attacking creatures with flanking get
++1/+1". Their set is the attackers narrowed by a keyword, and the keyword-grant check read every team pump as reading no
+keyword, so the plain `Attacking` step would have let a grant of flying beside Kangee through.
+
+`FootprintStep.WithKeyword` narrows a `FootprintPumpEachCreature` step with `Attacking` to the attackers with that
+keyword as the item resolves (the set is locked then, CR 611.2c). The step's read is `Attacking`'s: every attacker,
+whoever controls it, is declared read and pumped, which can only ask more, and a token created attacking joins the set
+(CR 506.3). Two things are new, because the step reads a keyword:
+
+- It is no keyword tie and not keyword blind (`keywordTieSteps`), so any item of the keyword write class beside it
+  (a grant of keywords to creatures, a token copy's static grant) keeps the batch asking.
+- It is refused while the board has a continuous effect that could change a keyword partway through the batch
+  (`keywordStaticOnBoardLocked`): a static of a permanent, an emblem, a plane or a card in another zone in layers 1 to 6,
+  or a scoped record with a duration other than the turn, the combat, the next turn or for good. A scoped record from a
+  resolved spell applies to the objects it locked in. Printed keywords and keyword counters are on the attacker itself,
+  which another item changes only by writing it, and the step reads each attacker.
+
+`effects.AttackingCreaturesGetUntilEOT{WithKeyword}` declares it; Kangee's attack trigger and Telim'Tor's use it, with
+their labels kept. A pump that lowers a value still declares nothing.
+
+### What still asks
+
+- Kangee's block trigger ("blocking creatures with flying get +0/+2") is still a plain `BoostUntilEOT`. No step reads
+  the set of blockers yet.
+- Kangee or Telim'Tor beside a keyword grant, under a static in layers 1 to 6 (Levitation), or beside a token created
+  attacking (Satya's copy).
+
+### Tests
+
+- `effects/tests/to/trigger_independence_keyword_attacker_pump_8852_test.go`: Kangee, Telim'Tor and Iroh attacking
+  together don't ask (on develop `e017c40f1` it asked "can't yet compare Kangee's trigger") and end at 6, 4 and 3 power.
+  Beside Satya's attacking copy of Kangee it still asks, for a reason read off the footprint; beside Salvation Colossus's
+  grant and under Levitation it still asks.
+- `game/trigger_keyword_grant_9903_test.go`: a `WithKeyword` step is neither a keyword tie nor keyword blind.
+- `effects/tests/ex/footprint_conformance_test.go`: `AttackingCreaturesGetUntilEOT:flying`.
+
+**Back-out.** Putting `BoostUntilEOT` back on the two rows brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-fifth) — Isle of Vesuva's copy and The Golden City of Orazca's combat row (#8089) · Accepted · S75
+
+Two planar rows trig51 saw asking (P2 5151200 T7–T8, P3 5151306 T6) were closures, so any batch that held one asked
+"can't yet compare".
+
+**Isle of Vesuva.** "Whenever a nontoken creature enters, its controller creates a token that's a copy of that
+creature" is `effects.CopyTheEnteredForItsController`, declared as the new `FootprintCreateTokenCopyOfSubject`: one token
+copy of the trigger's subject (the `EventETB` object), read through `addTokenCopyOfLocked` exactly as offspring's copy
+of its source is, so the copy's own enters rows are folded in and the same definitions are refused. It is described
+only while the subject is that object on the battlefield under the item's controller. The token is made for the
+creature's controller, so a creature another player controls, or one already gone (its copy then comes from last-known
+values, CR 608.2h), is refused. A creature copy whose toughness is 0 or less is refused too (CR 704.5f). The subject is
+read, so an item that changes it ties.
+
+**The Golden City of Orazca.** "Create a Treasure token. Then draw a card if you have the city's blessing" ends in a
+declared `If{CondCitysBlessing}` now, not a closure. The condition was already a `FootprintCondition`
+(`FootprintCondCitysBlessing`, Deadeye Brawler's). The check accepts it only once the blessing is held, since the
+blessing is never lost (CR 702.131c). Before then the Treasure, or another item's permanent, can give it (CR
+702.131b), so the batch still asks.
+
+### What still asks
+
+- Isle of Vesuva beside an item that reads the set of creatures its controller controls (Cathars' Crusade's counter on
+  each, which the copy can receive), and any copy made for a player other than the planar controller.
+- The Golden City of Orazca before its controller has the city's blessing.
+- Isle of Vesuva's, Takenuma's, The Golden City of Orazca's, Lorwyn Arena's, Agyrem's and Undercity Reaches's chaos rows,
+  and Lorwyn Arena's clash rows: still closures.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_isle_of_vesuva_8089_test.go`: Elvish Visionary entering under Isle of Vesuva
+  doesn't ask (on develop it asked "can't yet compare Isle of Vesuva's trigger"), with two Visionaries and two draws.
+  Beside Cathars' Crusade it asks for a reason other than "can't yet compare". An opponent's creature entering beside
+  the planar controller's Soul Warden still asks.
+- `effects/tests/to/trigger_independence_golden_city_8089_test.go`: with the blessing held, Golden City's Treasure
+  and draw beside Ongoing Investigation's Clue don't ask (on develop it asked); without the blessing it still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: `CopyTheEnteredForItsController`.
+
+**Back-out.** Putting the closures back on either row brings its prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-sixth) — "untap up to N lands" is a pick (#10049) · Accepted · S75
+
+trig154's audit (seed 154001 T7) found Peregrine Drake's "When this creature enters, untap up to five lands" asking
+"The game can't yet compare Peregrine Drake's trigger": `effects.UntapUpToLands` declared no footprint, so every batch
+with Peregrine Drake, Palinchron or Great Whale asked.
+
+`FootprintUntapUpToLands` (`untap_up_to_lands_footprint.go`) is that step. The controller picks, as it resolves, up
+to N lands on the battlefield, any player's (the clause says neither "target" nor "you control", CR 608.2d). Every
+land is read through the layers, and every tapped one is written; an untapped one isn't, since untapping it does
+nothing (CR 701.26b). The set is read too (`triggerAccess.anyLandSetReads`): an item that may put a land onto the
+battlefield under any player asks, with the reactor sentence. The item is optional and picks, as
+`FootprintSacrificeAnyDrawAndLose`'s is, so `optionalOrderShows` reads it. It shows nothing hidden.
+
+### What still asks
+
+- The Drake beside a draw of its controller's, such as the audit's Solemn Simulacrum: draw first and the player has
+  seen a card before picking the lands (#8572's rule for a pick made as it resolves). The prompt now gives the
+  `decision` sentence.
+- Beside an item that taps, untaps, destroys or moves a land, or puts one onto the battlefield.
+
+### Tests
+
+- `game/untap_up_to_lands_footprint_10049_test.go`: the reads and writes, the pair conflicts (a land token and a tap or
+  destroy of a land ask; a gain, a Treasure and a tap of a creature don't), and the decision beside a draw.
+- `effects/tests/to/trigger_independence_untap_up_to_lands_10049_test.go`: Peregrine Drake beside Soul Warden doesn't
+  ask (on develop it asked "can't yet compare Peregrine Drake's trigger"), and the lands picked untap, an opponent's
+  among them. Beside Garruk's Uprising's draw it still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: `UntapUpToLands`.
+
+**Back-out.** Removing `UntapUpToLands.Footprint` brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-seventh) — Fandaniel's end step (#10126) · Accepted · S75
+
+trig161's audit (FFA 161172 T7, T8) found Fandaniel, Telophoroi Ascian's end step ("each opponent may sacrifice a
+nontoken creature of their choice. Each opponent who doesn't loses 2 life for each instant and sorcery card in your
+graveyard") asking "can't yet compare Fandaniel's trigger": the row was a closure.
+
+`effects.FandanielEndStep` runs the same chain (its keyed tails, `option-pick/fandaniel-telophoroi-ascian-sacrifice-or-lose-life`
+and `then/fandaniel-telophoroi-ascian-next-opponent`, are on-disk identities and stay as they were) and declares
+`FootprintOpponentsSacrificeNontokenOrLose` with N = 2 (`opponents_sacrifice_or_lose_footprint_10126.go`):
+
+- Each opponent decides as it resolves (CR 701.21a), so the item is optional (`optionalOrderShows`).
+- Every nontoken creature an opponent controls is written and named as a leaver (`stepLeavers`, #10216); every
+  nontoken permanent of theirs is read, since one made a creature joins the choice. A control change, an entry the
+  footprint doesn't describe, or a nontoken entering under an opponent asks (`opponentNontokenSetGrowsLocked`,
+  `triggerAccess.opponentNontokenSetReads`). A token can't be chosen, so a token entering under anyone is set aside.
+  A static that could change card types refuses the step.
+- The instant and sorcery count in the controller's graveyard is read now (`triggerAccess.spellCountReads`): an item
+  that can change a graveyard (`graveyardMayChange`, which sets a token's own entry aside) asks. Each opponent is
+  declared to lose N for each card, the worst case, for the elimination rules.
+
+### What still asks
+
+- Beside a draw, such as the monarch's: it shows a hidden card before the opponents decide (#7821).
+- Beside an item that moves a card into or out of a graveyard, or that touches an opponent's nontoken permanent.
+
+### Tests
+
+- `game/opponents_sacrifice_or_lose_footprint_10126_test.go`: the reads, writes and losses, the pair conflicts, and the
+  set growth.
+- `effects/tests/to/trigger_independence_fandaniel_10126_test.go`: Fandaniel beside Murmuration's end-step Storm Crows
+  doesn't ask (on develop it asked "can't yet compare Fandaniel, Telophoroi Ascian's trigger"); the next seat
+  sacrifices its Bear and the others lose 4. Beside the monarch's draw it still asks, with the `decision` sentence.
+- `effects/tests/ex/footprint_conformance_test.go`: `FandanielEndStep`.
+
+**Back-out.** Putting the closure back on Fandaniel's end-step row brings the prompt back.

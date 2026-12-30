@@ -444,6 +444,24 @@ var footprintConformanceCases = map[string]conformanceCase{
 				}
 			})
 		}},
+	// #8852: Kangee, Sky Warden's "attacking creatures with flying get
+	// +2/+0": of two attackers, only the one with flying grows.
+	"AttackingCreaturesGetUntilEOT:flying": {step: effects.AttackingCreaturesGetUntilEOT{Power: 2, WithKeyword: "flying", Label: "probe pump"}, pumpsOther: true,
+		board: func(g *game.Game, _ *game.Player) {
+			flier := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bird", "", 2, 2)
+			walker := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Walker", "Creature — Bear", "", 2, 2)
+			g.WithWriteLock(func() {
+				for i := range g.Battlefield.Cards {
+					c := &g.Battlefield.Cards[i]
+					if c.InstanceID == flier || c.InstanceID == walker {
+						c.AttackingTarget = g.Seats[0].ID
+					}
+					if c.InstanceID == flier {
+						c.Keywords = append(c.Keywords, "flying")
+					}
+				}
+			})
+		}},
 	// #8508: Pyrogoyf's "that creature deals damage equal to its power to
 	// any target", at a player, at a creature that dies and at one that
 	// lives.
@@ -674,6 +692,32 @@ var footprintConformanceCases = map[string]conformanceCase{
 				}
 			}
 		}},
+	// #10126: Fandaniel's end step, an opponent with a nontoken creature
+	// and two instants in my graveyard; the probe's answerer declines the
+	// sacrifice, so the opponents lose 4 each.
+	"FandanielEndStep": {step: effects.FandanielEndStep{},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear", "Creature — Bear", "", 2, 2)
+			for i := 0; i < 2; i++ {
+				me.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Spell", TypeLine: "Instant", Owner: me.ID, Controller: me.ID})
+			}
+		}},
+	// #10049: Peregrine Drake's "untap up to five lands", an opponent's
+	// land among the tapped ones offered.
+	"UntapUpToLands": {step: effects.UntapUpToLands{N: 5, Question: "probe untap"},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.PushLand(g, me.ID, "Conformance Island A")
+			effectstest.PushLand(g, g.Seats[1].ID, "Conformance Island B")
+		},
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
+			for _, c := range g.Battlefield.Cards {
+				if c.IsLand() {
+					if err := g.TapTargetForEffect(c.InstanceID); err != nil {
+						t.Fatalf("tapping %s: %v", c.Name, err)
+					}
+				}
+			}
+		}},
 	"DamageChosenTargets": {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
 	// #8838, #8833: the same on a creature, which dies of it or doesn't,
 	// and on a planeswalker.
@@ -823,6 +867,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheAttackingOpponentGainsLife":     {step: effects.TheAttackingOpponentGainsLife{N: 2}, attackedByOpp: true},
 	"TheAttackingOpponentCreates":       {step: effects.TheAttackingOpponentCreates{Template: effects.GoldToken(), N: 1}, attackedByOpp: true},
 	"TheAttackingOpponentUntapsNonland": {step: effects.TheAttackingOpponentUntapsNonland{}, attackedByOpp: true, setup: conformanceTappedOppArtifact},
+	// #8089: Isle of Vesuva's copy of the entered creature, for its
+	// controller.
+	"CopyTheEnteredForItsController": {step: effects.CopyTheEnteredForItsController{}, subject: true, subjectControlled: true},
 	// #8498: Octomancer's copy of its target, attacking nothing.
 	"CopyTheChosenToken": {step: effects.CopyTheChosenToken{}, target: true},
 	// #9883: Hazel of the Rootbloom's copy, two when the target has the
