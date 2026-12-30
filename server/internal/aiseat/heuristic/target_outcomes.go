@@ -156,7 +156,9 @@ const elephantPower, elephantToughness = 3, 3
 
 // destroyForTokenValue prices a destroy whose controller gets a 3/3 for
 // the permanent: an opponent's pick is the removal less the token, the
-// bot's own noncreature permanent the token less the permanent. An
+// bot's own noncreature permanent (or, with
+// Config.DestroyForTokenSparesTeammate, its teammate's) the token less
+// the permanent. An
 // indestructible pick is not destroyed and gives no token.
 func (p *Policy) destroyForTokenValue(st *state, targets []targetRef) (float64, bool) {
 	var v float64
@@ -170,7 +172,9 @@ func (p *Policy) destroyForTokenValue(st *state, targets []targetRef) (float64, 
 		}
 		token := protocol.CardView{Power: elephantPower, Toughness: elephantToughness, IsToken: true, Controller: c.Controller, TypeLine: "Token Creature — Elephant"}
 		tv := st.w.CreatureValue(&token)
-		if c.Controller == st.me {
+		// #10313: a teammate's permanent and its Elephant stay on the
+		// bot's team, so it is priced as the bot's own.
+		if c.Controller == st.me || (p.cfg.DestroyForTokenSparesTeammate && st.mate(c.Controller)) {
 			v += tv - st.permanentValue(c)
 			continue
 		}

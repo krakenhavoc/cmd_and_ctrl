@@ -620,6 +620,15 @@ type PermanentConfig struct {
 	// Karlov's Nadier's Nightblade went to an edict over the two Spirit
 	// tokens it drains for (seed 2600301, round 5).
 	EdictKeepsDeathPayoff bool
+	// KeepSweptPayoff charges a sacrifice of the bot's own death payoff,
+	// while a sweep on the stack kills it, Config.DeathPayoff for each of
+	// its death_payoff rows for each other creature the same sweep kills
+	// that the row sees die (swept_payoff_keep.go, #10323): a swept
+	// payoff still sees them (CR 603.10a). Off (the baseline and
+	// `heuristic-without:KeepSweptPayoff`) Syr Konrad went to Carrion
+	// Feeder in answer to the bot's own Damnation, priced "its deaths
+	// drain 36 for lethal", and the wipe drained nothing (seed 18620403).
+	KeepSweptPayoff bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -827,6 +836,8 @@ func permanentDefaults(c *PermanentConfig) {
 	// #9118: a death payoff is not an outlet's fodder.
 	c.KeepDeathPayoff = true
 	c.EdictKeepsDeathPayoff = true
+	// #10323: and a swept payoff keeps the sweep's other deaths.
+	c.KeepSweptPayoff = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -935,6 +946,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.EdictKeepsLastOutlet = false
 	c.KeepDeathPayoff = false
 	c.EdictKeepsDeathPayoff = false
+	c.KeepSweptPayoff = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false

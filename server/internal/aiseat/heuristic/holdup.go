@@ -505,7 +505,7 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 	// Casts on offer now: a draw instant, held removal, a shield.
 	for i := range moves {
 		m := moves[i]
-		if m.Kind != legal.KindCast || !planEligible(m) {
+		if m.Kind != legal.KindCast || !planEligible(m) && !p.sideCostHold(st, m, vals[i]) {
 			continue
 		}
 		cp := decode[castParams](m.Params)

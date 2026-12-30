@@ -168,9 +168,11 @@ func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved fl
 
 // shieldPricesStackLife is #10231's reading: a shield of damage to the
 // bot alone stops the stack's damage, and short of lethal is worth the
-// life it saves. It reads Config.ShieldReadsStackDamage for now; the
-// dedicated switch is posted on #10231 for the lane that holds config_*.
-func (p *Policy) shieldPricesStackLife() bool { return p.cfg.ShieldReadsStackDamage }
+// life it saves (Config.ShieldPricesStackLife, under
+// ShieldReadsStackDamage).
+func (p *Policy) shieldPricesStackLife() bool {
+	return p.cfg.ShieldReadsStackDamage && p.cfg.ShieldPricesStackLife
+}
 
 // stopsStackDamage reports whether a shield's `prevent` stops damage on
 // the stack aimed at its controller: Teferi's Protection

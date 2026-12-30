@@ -77,3 +77,21 @@ func (st *state) handGoneBeforeHold(m legal.Move, cp castParams) bool {
 	}
 	return st.stackTakesHands()
 }
+
+// wheelTakesCard reports whether a cast from the bot's hand spends a card
+// the hand loses anyway (Config.WheelFreesHandCard, #10303): a spell that
+// takes every hand will resolve after it. Seed 37910302, round 5, seq
+// 889-897: with an opponent's Windfall on the stack the bot priced Deadly
+// Dispute at -0.25, charged the card the Windfall then discarded, and
+// passed. A cast from the command zone, the graveyard or exile is not in
+// the hand the wheel takes.
+func (p *Policy) wheelTakesCard(st *state, cp castParams) bool {
+	return p.cfg.WheelFreesHandCard && (cp.FromZone == "" || cp.FromZone == "hand") && st.stackTakesHands()
+}
+
+// wheelCastNow reports whether m is such a cast (heuristic.go's bar):
+// it clears PassThreshold, since the card has no later window to wait
+// for, as a cast the cleanup would discard (cleanup_release.go) has none.
+func (p *Policy) wheelCastNow(st *state, m legal.Move) bool {
+	return m.Kind == legal.KindCast && p.wheelTakesCard(st, decode[castParams](m.Params))
+}

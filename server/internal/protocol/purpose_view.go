@@ -745,6 +745,14 @@ type PurposeView struct {
 	// Pump is what the row gives its own source until end of turn
 	// (ADR 0130's amendment of 2026-10-07).
 	Pump *PumpView `json:"pump,omitempty"`
+	// AttackerPump is what a host_attacks trigger gives the equipped
+	// creature that attacked, until end of turn (#10293): Razorfield
+	// Ripper's +X/+X. Pump is the row's own source.
+	AttackerPump *PumpView `json:"attacker_pump,omitempty"`
+	// AttackerPumpPerEnergy: AttackerPump's power and toughness also get
+	// its controller's energy as the trigger resolves, after the row's own
+	// energy (#10293).
+	AttackerPumpPerEnergy bool `json:"attacker_pump_per_energy,omitempty"`
 	// ExtraCombat is the additional combat phases it adds.
 	ExtraCombat int `json:"extra_combat,omitempty"`
 	// ExtraCombatAttackers is who attacks in them (#8287): "attacked"
@@ -2544,6 +2552,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 		v.Pump.CantBlock = pm.CantBlock // #4977
 		v.Pump.OneOf = append([]string(nil), pm.OneOf...)
+	}
+	if pm := p.AttackerPump; pm != nil {
+		v.AttackerPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
+		v.AttackerPumpPerEnergy = p.AttackerPumpPerEnergy
 	}
 	if e := p.EntryPowerDamage; e != nil {
 		v.EntryPowerDamage = &EntryPowerDamageView{Subtype: e.Subtype, Others: e.Others}

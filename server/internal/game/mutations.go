@@ -710,6 +710,15 @@ type CastSpellParams struct {
 	// player wants kept available. Added in S15 sub-PR 5.
 	LockedSources []uuid.UUID
 
+	// FloatFor is the card the caller casts next (own-pool, #10161,
+	// legal.Options.FloatSpareFor): the auto-tapper may tap a source
+	// that makes more than this cast needs (Sol Ring's second {C}) and
+	// leave the spare floating for it. Only consulted when AutoTap is
+	// true, and only an order: the held-card judge weighs that card
+	// alone (autotap_float_for.go). uuid.Nil, the default, weighs every
+	// held card as before.
+	FloatFor uuid.UUID
+
 	// commanderAnswers are the CR 903.9 answers the owners of the
 	// commanders this cast's costs move gave before the payment began
 	// (#1397, cost_commander_choice.go). Unexported: only the parked
@@ -3543,7 +3552,9 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// takes the same shortcut; this one keeps the exclusion list from
 	// being built for a cast that needs no plan.
 	spendCtx := g.withPoolKeepsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
-	if p.ManaPool.CanPayFor(cost, params.XValue, spendCtx) {
+	// own-pool (#9932): not when the pool holds mana a static keeps past
+	// this step, which untapped sources pay before (autotap_kept_pool.go).
+	if p.ManaPool.CanPayFor(cost, params.XValue, spendCtx) && !g.poolHoldsKeptLocked(p) {
 		return nil
 	}
 	// The lock-tap reservations, and everything this announcement has
@@ -3583,6 +3594,9 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// tap105 (#9973): and the sources the caller locked, which a held card
 	// could still pay with (autotap_held_locked.go).
 	planCtx.locked = params.LockedSources
+	// own-pool (#10161): and the card cast next, whose cost the plan's
+	// spare mana may float for (autotap_float_for.go).
+	planCtx.floatFor = params.FloatFor
 	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, planCtx, excluded, WantedManaSourcesFor(card))
 	if !ok {
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}

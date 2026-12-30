@@ -54,6 +54,12 @@ type Decision struct {
 	// enumerator offers no such cast, the move as it was offered
 	// (plan_keep.go, #8821).
 	KeepPrices map[string]float64 `json:",omitempty"`
+	// FloatFor, set only on a cast, is the card (by instance ID) the
+	// policy casts next (own-pool, #10161): the runner makes the same cast
+	// with legal.Options.FloatSpareFor naming it, so the engine's
+	// auto-tapper may float this cast's spare mana for it, which no lock
+	// in KeepPrices can (a lock keeps a source whole). Empty for none.
+	FloatFor string `json:",omitempty"`
 }
 
 // Decline is the Decision.Index a policy returns to mean "I do not

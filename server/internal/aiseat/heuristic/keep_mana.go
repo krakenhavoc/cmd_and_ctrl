@@ -126,6 +126,10 @@ type keepHeld struct {
 	id      string
 	cost    manaCost
 	instant bool
+	// alts are its alternative mana costs, cheapest first, a reserve
+	// takes when the cast cannot spare cost (Config.KeepHeldAltCost,
+	// keep_mana_alt.go, #10278).
+	alts []manaCost
 }
 
 // manaKeep is one window's prices, with each spell's reserve computed
@@ -212,7 +216,7 @@ func (st *state) newManaKeep(mm manaModel) *manaKeep {
 			if cost.total() == 0 {
 				continue
 			}
-			k.held = append(k.held, keepHeld{id: c.InstanceID, cost: cost, instant: instant})
+			k.held = append(k.held, keepHeld{id: c.InstanceID, cost: cost, instant: instant, alts: st.heldAltCosts(c, cost)})
 		}
 	}
 	// Instants before the rest, and cheapest first within each.
@@ -272,7 +276,7 @@ func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
 		if h.id == spell || ramped[h.id] || planned[h.id] {
 			continue
 		}
-		pick, ok := k.sparePick(h.cost, cast, castColours, taken)
+		pick, ok := k.sparePickAlt(h, cast, castColours, taken)
 		if !ok {
 			continue
 		}

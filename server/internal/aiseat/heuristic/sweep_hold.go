@@ -28,7 +28,13 @@ import (
 //
 //   - the window is the end step before the bot's turn (ADR 0126 §5),
 //     the bot's upkeep or draw step (WaitForMain), or a step of the bot's
-//     own combat after its attackers are declared;
+//     own combat after its attackers are declared. Since #10320
+//     (Config.SweepOwnCombatNeedsBlocker) that last is only the
+//     declare-attackers step, and only when the sweep takes an untapped
+//     creature that could block one of the bot's attackers; later steps
+//     go by the combat clause below. Seed 44440302 overloaded a Rift in
+//     its own combat at a seat with no untapped creature, tapping 7
+//     mana beside Counterspell, Negate and Swan Song;
 //   - an opponent's spell or ability on the stack targets a permanent it
 //     removes (stack_hold.go, as HoldRemovalThroughStack has it for held
 //     removal; with that switch off, any opponent's item on the stack):
@@ -57,7 +63,8 @@ import (
 // end step before the bot's turn (Config.SweepWaitsForMyUntap). fights
 // says which permanents are in combat with the bot.
 func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id string) bool) bool {
-	if !p.cfg.SweepWaitsForMyUntap || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain || (st.myTurn && ownCombatStep(st.step)) {
+	ownCombat := st.myTurn && ownCombatStep(st.step)
+	if !p.cfg.SweepWaitsForMyUntap || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain || (ownCombat && !p.cfg.SweepOwnCombatNeedsBlocker) {
 		return false
 	}
 	cp := decode[castParams](m.Params)
@@ -81,6 +88,10 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 			swept[c.InstanceID] = true
 			if c.Controller != st.me {
 				if p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, c.InstanceID) {
+					return false
+				}
+				if ownCombat && st.step == "declare_attackers" && st.couldBlockMyAttack(c) {
+					// #10320: a blocker it clears before blocks.
 					return false
 				}
 				if fights(c.InstanceID) {
@@ -108,6 +119,34 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 		return false
 	}
 	return !(st.myTurn && attackAhead(st.step) && st.sweepOpensKill(swept))
+}
+
+// couldBlockMyAttack reports whether c is an untapped creature that could
+// block one of the bot's declared attackers: one attacking c's controller,
+// or a permanent c's controller controls or protects
+// (Config.SweepOwnCombatNeedsBlocker, #10320).
+func (st *state) couldBlockMyAttack(c *protocol.CardView) bool {
+	if c.Tapped || !isCreature(c) {
+		return false
+	}
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		a := &cards[i]
+		if a.Controller != st.me || a.AttackingTarget == "" || st.leavesCombat(a.InstanceID) {
+			continue
+		}
+		def := a.AttackingTarget
+		if t := st.bf[def]; t != nil {
+			def = t.Controller
+			if t.ProtectorPlayer != "" {
+				def = t.ProtectorPlayer
+			}
+		}
+		if def == c.Controller && couldBlock(st, c.Controller, a, c) {
+			return true
+		}
+	}
+	return false
 }
 
 // sweepStopsBigAttack reports whether the attack at the bot that the

@@ -908,6 +908,8 @@ func generalBaseline(c *GeneralConfig) {
 	// ADR 0188 Decision 10: extra and skipped turns, priced at nothing.
 	c.Weights.Turn = 0
 	c.Weights.BlockOnlyBody = 0
+	// #9938: no memory of who attacked the bot.
+	c.Weights.Retaliation = 0
 	// #6665: every loyalty counter was worth the same.
 	c.Weights.SpareLoyalty = 0
 	c.FaceCastReadsPurpose = false

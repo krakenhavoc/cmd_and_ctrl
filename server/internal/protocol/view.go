@@ -12397,11 +12397,14 @@ func stampManaIdentity(g *game.Game, card *game.Card, controller uuid.UUID, view
 		// output (#3615, perf3): ManaAbilityAddsNoMana,
 		// ManaAbilityColorOptions and, beside a non-empty list,
 		// ManaAbilityAddsDifferentColors.
-		views[i].AddsNoMana, views[i].ColorOptions, views[i].DifferentColors =
-			game.ManaAbilityIdentity(g, controller, card.InstanceID, raw[i])
-		// #7249: a computed output, as the activation would add it now.
+		// #7249: and a computed output, as the activation would add it
+		// now, when the row has no fixed one and adds mana. #10299
+		// (perf12): from the same reading as the three answers above.
+		var produces string
+		views[i].AddsNoMana, views[i].ColorOptions, views[i].DifferentColors, produces =
+			game.ManaAbilityIdentityProduces(g, controller, card.InstanceID, raw[i], views[i].Produced)
 		if views[i].Produced == "" && !views[i].AddsNoMana {
-			views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[i])
+			views[i].ProducesNow = produces
 		}
 	}
 }

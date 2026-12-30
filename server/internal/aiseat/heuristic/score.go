@@ -189,6 +189,14 @@ type Weights struct {
 	// which is the heuristic before the ADR.
 	Turn float64
 
+	// Retaliation is the bonus on an opponent's threat, as a fraction of
+	// it, when the aggression rotation picks its attack focus and that
+	// opponent attacked the bot within the last round; it fades to
+	// nothing over the round after (retaliation.go, #9938, owner
+	// decision 2026-12-30). Modest on purpose: the threat read still
+	// dominates. Zero (the baseline) is off.
+	Retaliation float64
+
 	// Table is the shared multiplayer threat model's tuning
 	// (table_threat.go, #3615).
 	Table TableWeights
@@ -253,6 +261,8 @@ func DefaultWeights() Weights {
 		Energy: 0.30,
 
 		Turn: 6.00,
+
+		Retaliation: 0.25,
 
 		Table: DefaultTableWeights(),
 	}

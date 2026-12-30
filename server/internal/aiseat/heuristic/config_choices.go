@@ -242,6 +242,13 @@ type ChoiceConfig struct {
 	// and `heuristic-without:CurseSparesTeammate`), the teammate is priced
 	// as an opponent.
 	CurseSparesTeammate bool
+	// DestroyForTokenSparesTeammate, with TeamAware, prices a
+	// destroy-for-a-token pick of the teammate's permanent (Terastodon's
+	// Elephants) as the bot's own: the token less the permanent, since both
+	// stay on one team (target_outcomes.go, #10313). Off (the baseline and
+	// `heuristic-without:DestroyForTokenSparesTeammate`) it is priced as an
+	// opponent's, as removal.
+	DestroyForTokenSparesTeammate bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -379,6 +386,13 @@ type ChoiceConfig struct {
 	// baseline and `heuristic-without:BounceTriggerSparesOwn`) every own
 	// pick is the flat OwnPermanentTarget and the first listed goes.
 	BounceTriggerSparesOwn bool
+	// DeclineOwnSpellCounter declines a "you may ... If you do, counter
+	// target spell" trigger whose every target is the bot's own spell or
+	// its teammate's (own_spell_counter_confirm.go, #10307): Ulamog's
+	// Nullifier's copy under Ulalek can only target the original. Off (the
+	// baseline and `heuristic-without:DeclineOwnSpellCounter`) the confirm
+	// takes the offer.
+	DeclineOwnSpellCounter bool
 	// VoteSparesTeammate, with TeamAware, reads a player ballot at a team
 	// table (Mob Verdict) by teams (vote_team.go, #9966): a seat on the
 	// ballot controller's team reads the controller's hints, and a seat on
@@ -458,6 +472,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.DeclaredCursePicksLastingSeat = true
 	// #10040: and not on the teammate.
 	c.CurseSparesTeammate = true
+	// #10313: and no Terastodon at the teammate's permanent for an Elephant.
+	c.DestroyForTokenSparesTeammate = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -494,6 +510,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	// #8313: Ripples of Potential phases out what is threatened.
 	c.PricePhaseOutPicks = true
 	c.BounceTriggerSparesOwn = true
+	// #10307: no counter at our own spell.
+	c.DeclineOwnSpellCounter = true
 	// #9966: a team table's ballot is read by teams.
 	c.VoteSparesTeammate = true
 }
@@ -536,6 +554,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.GiftsPickWhoGains = false
 	c.DeclaredCursePicksLastingSeat = false
 	c.CurseSparesTeammate = false
+	c.DestroyForTokenSparesTeammate = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false
@@ -554,4 +573,5 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.RiotPricesHaste = false
 	c.PricePhaseOutPicks = false
 	c.BounceTriggerSparesOwn = false
+	c.DeclineOwnSpellCounter = false
 }

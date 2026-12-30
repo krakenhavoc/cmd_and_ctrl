@@ -100,6 +100,9 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		// would still feed.
 		lost += p.lastOutletKeep(st, c, ids)
 		v += keep * lost
+		// #10323 (swept_payoff_keep.go): a swept payoff still sees the
+		// sweep's other deaths.
+		v += p.sweptPayoffKeep(st, c, ids)
 		if p.cfg.DeathPayoff != 0 && isCreature(c) {
 			if payoffs < 0 {
 				payoffs = st.deathPayoffRows(ids)

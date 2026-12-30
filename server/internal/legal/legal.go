@@ -841,6 +841,19 @@ type Options struct {
 	// the same are locked together or not at all (a held card's reserve).
 	KeepManaSources ManaKeepOrder
 
+	// FloatSpareFor names the card the seat casts next (own-pool,
+	// #10161, owner decision of 2026-12-30): every cast move of another
+	// card carries it as `float_for`, and the engine's auto-tapper may tap
+	// a source that makes more than that cast needs (Sol Ring's second
+	// {C}) and leave the spare floating for it. KeepManaSources locks a
+	// source whole, so it can't say "tap Sol Ring now and keep half of
+	// it"; this can. An order only: the moves offered, and whether each
+	// is affordable, are unchanged.
+	//
+	// uuid.Nil, the default and what every non-bot caller passes, names
+	// nothing, and the auto-tapper weighs every held card as before.
+	FloatSpareFor uuid.UUID
+
 	// OfferX names more X values to announce for a cast whose X is paid
 	// in life and whose mana cost has no {X} (#6711: Toxic Deluge), or
 	// paid in mana alone, a kicker's {X} included (#8259: Thieving

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T18:50:59Z,strength,feat/bot-r11-strength52-1@95d5010420a7,"m3c-tricky-terrain,m3c-graveyard-overdrive,m3c-eldrazi-incursion,m3c-creative-energy",4,8,0,heuristic vs heuristic-pinned

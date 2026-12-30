@@ -131,10 +131,10 @@ func (st *state) ownLoyaltyOutbids(moves []legal.Move, vals []float64, i int) bo
 }
 
 // loyaltyBeforePermanentCast reports whether a self-contained plus goes
-// before a permanent spell too (#9994). It reads LoyaltyBeforeCast; a
-// switch of its own is posted on #9994 for the config lane.
+// before a permanent spell too (#9994): LoyaltyBeforePermanentCast, on
+// top of LoyaltyBeforeCast.
 func (p *Policy) loyaltyBeforePermanentCast() bool {
-	return p.cfg.LoyaltyBeforeCast
+	return p.cfg.LoyaltyBeforeCast && p.cfg.LoyaltyBeforePermanentCast
 }
 
 // opponentHoldsOpenMana reports whether a live opponent (not a

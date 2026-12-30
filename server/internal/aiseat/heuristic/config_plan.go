@@ -66,9 +66,17 @@ type PlanConfig struct {
 	// LoyaltyBeforeCast activates the best free plus loyalty ability
 	// before an instant or a sorcery that declares no sweep in the bot's
 	// own sorcery-speed window (loyalty_before_cast.go, #7088): Elspeth's
-	// +1 before Despark. On in DefaultConfig; off in BaselineConfig and
-	// the arena's `heuristic-loyaltyaftercast`.
+	// +1 before Despark, and, with an opponent's mana open, before a
+	// permanent spell when the plus is self-contained (#9994,
+	// LoyaltyBeforePermanentCast). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-loyaltyaftercast`.
 	LoyaltyBeforeCast bool
+	// LoyaltyBeforePermanentCast extends LoyaltyBeforeCast to a permanent
+	// spell when an opponent holds open mana and the plus is
+	// self-contained (loyalty_before_cast.go, #9994): Ugin, Eye of the
+	// Storms's +2 before Liliana, Dreadhorde General. On in DefaultConfig;
+	// off in BaselineConfig.
+	LoyaltyBeforePermanentCast bool
 	// PriceFirstMainRows reads a row that fires at the beginning of its
 	// controller's first main phase (Black Market Connections) as an engine
 	// row, less the life it costs (first_main_rows.go, #7654). On in
@@ -176,6 +184,13 @@ type PlanConfig struct {
 	// names, instead of the plain {C} row that nets as much. Off (the
 	// zero value) models the land as its {C} row, as PR 4 shipped.
 	PlanFilterLands bool
+	// PlanFilterFedLikeForLike feeds a filter's generic input (a
+	// Signet's {1}) in the plan's mana model with a unit of a colour the
+	// filter makes, when one ties for the auto-tapper's order, so running
+	// the filter loses no colour (filter_fed_like.go, #10309). Off (the
+	// zero value) the first tied unit feeds it: Izzet Signet ate the only
+	// Plains, and Stroke of Midnight read as uncastable on four mana.
+	PlanFilterFedLikeForLike bool
 	// PlanRestrictedMana counts a mana ability whose mana may be spent
 	// only on some spells (Cavern of Souls' chosen type, Delighted
 	// Halfling's legendary spells) toward the casts its restriction
@@ -387,6 +402,7 @@ func planDefaults(c *PlanConfig) {
 	c.PlanMaxCards = 10
 	c.PlanLandDropsAsRamp = true
 	c.PlanFilterLands = true
+	c.PlanFilterFedLikeForLike = true
 	c.PlanRestrictedMana = true
 	// #6767: Frantic Search's three lands pay for the next spell.
 	c.PlanLandRefunds = true
@@ -430,6 +446,8 @@ func planDefaults(c *PlanConfig) {
 	c.FreeBeforeHold = true
 	// #7088: a free plus ability before a cast.
 	c.LoyaltyBeforeCast = true
+	// #9994: and before a permanent spell, with an opponent's mana open.
+	c.LoyaltyBeforePermanentCast = true
 	c.PriceFirstMainRows = true
 	// #7634: the rest of the hand before Windfall.
 	c.PlanHandDiscardsLast = true
@@ -479,6 +497,7 @@ func planBaseline(c *PlanConfig) {
 	c.PlanMaxCards = 0
 	c.PlanLandDropsAsRamp = false
 	c.PlanFilterLands = false
+	c.PlanFilterFedLikeForLike = false
 	c.PlanRestrictedMana = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
@@ -504,6 +523,7 @@ func planBaseline(c *PlanConfig) {
 	c.PlanSweepsPaidFirst = false
 	c.FreeBeforeHold = false
 	c.LoyaltyBeforeCast = false
+	c.LoyaltyBeforePermanentCast = false
 	c.PriceFirstMainRows = false
 	c.PlanHandDiscardsLast = false
 	c.PlanStormLast = false

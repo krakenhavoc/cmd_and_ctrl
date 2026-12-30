@@ -2436,7 +2436,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if (cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command") && !(p.cfg.PriceOneShotCasts && p.oneShotCast(card)) {
 		// #6666 (one_shot_cast.go): a one-shot permanent's card does
 		// nothing in hand, and cast it keeps its use.
-		v -= st.w.Hand
+		if !p.wheelTakesCard(st, cp) {
+			// #10303 (wheel_on_stack.go): unless a wheel on the stack
+			// takes it from the hand anyway.
+			v -= st.w.Hand
+		}
 		if cp.FromZone != "command" {
 			// #6639 (hand_flashback.go): the card it leaves in the
 			// graveyard is still a cast.
@@ -3100,6 +3104,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.grantedManaRemoval(cfg, c)
 		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
 		base = max(base, st.rockRemovalFloor(cfg, c))
+		// #10318 (hand_mill_answer.go): a Folio that decks the bot soon.
+		base = max(base, st.handMillThreat(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to
 		// spend on.
 		base *= st.manaDenialShare(cfg, c)

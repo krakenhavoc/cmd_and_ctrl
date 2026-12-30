@@ -162,6 +162,11 @@ func TestSelfContainedPlusBeforeAPermanentCast9994(t *testing.T) {
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got != castLabel {
 		t.Errorf("with LoyaltyBeforeCast off the heuristic chose %q; the test no longer shows the difference", got)
 	}
+	c = heuristic.DefaultConfig()
+	c.LoyaltyBeforePermanentCast = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got != castLabel {
+		t.Errorf("with LoyaltyBeforePermanentCast off the heuristic chose %q, want the cast first as before #9994", got)
+	}
 	in, _ = build(false, draw, uginPlus)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != castLabel {
 		t.Errorf("with the opponent tapped out the heuristic chose %q, want the ranking's cast", got)

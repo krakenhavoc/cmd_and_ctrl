@@ -106,6 +106,14 @@ type TimingConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdsonceoffered`.
 	OnceOfferedCastsSkipHolds bool
+	// WheelFreesHandCard prices a cast from the bot's hand while a spell
+	// that takes every hand will resolve (wheel_on_stack.go, #10303):
+	// the card is not charged Weights.Hand, since it leaves the hand at
+	// that resolution anyway, and the cast clears PassThreshold rather
+	// than InstantThreshold, because waiting keeps no option open. Deadly
+	// Dispute held through an opponent's Windfall and discarded. On in
+	// DefaultConfig; off in BaselineConfig.
+	WheelFreesHandCard bool
 	// TurnGrantsSkipHolds keeps held removal, the held end-step draw and
 	// the held flash card off a cast the bot may make only this turn
 	// (its grant's `exile_play.until` is end of turn), on the bot's own
@@ -338,6 +346,14 @@ type TimingConfig struct {
 	// activation in the bot's own combat left a held Ancient Stone Idol
 	// uncastable for five rounds.
 	TakeKeepsFlashMana bool
+	// TakeCheaperKeepsFlash extends TakeKeepsFlashMana to an opponent's
+	// turn when the take is a cast with a cheaper payment on offer: the
+	// same card at the same targets for less mana (a pitch), which keeps
+	// the held flash creature castable. That cast is taken instead, or
+	// the take waits (flash_hold_take.go, #10298: Force of Negation
+	// hard-cast while its pitch was free, stranding Hullbreaker Horror).
+	// On in DefaultConfig; off in BaselineConfig.
+	TakeCheaperKeepsFlash bool
 	// FlashHoldKeepsOtherCasts makes a cast of the flash card the window
 	// holds, at another price worth less than the held cast (an emerge
 	// cost that sacrifices a creature), wait with it
@@ -402,6 +418,14 @@ type TimingConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:CastWaitsBesideOwnSpell`.
 	CastWaitsBesideOwnSpell bool
+	// CastWaitsForOwnPlan widens it to a cast that would leave the turn
+	// plan's next member unpayable while the plan's own spell is on the
+	// stack, unless the cast is priced above that member (#10269,
+	// own_plan_stack.go): Suffer the Past X=2 (+1.50) on the bot's own
+	// Night's Whisper took the only black source Disa the Restless (+9.01)
+	// needed. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:CastWaitsForOwnPlan`.
+	CastWaitsForOwnPlan bool
 	// CastWaitsForOwnPayoffSpell widens it to the bot's own permanent
 	// spell that pays on the cast (Electrostatic Field under Lightning
 	// Bolt) or a creature spell the cast's team pump reaches (Craterhoof
@@ -672,6 +696,9 @@ func timingDefaults(c *TimingConfig) {
 	c.PriceEndStepDiscover = true
 	// #7269: a cast offered once is never held.
 	c.OnceOfferedCastsSkipHolds = true
+	// #10303: and a card a wheel takes anyway costs no card and clears
+	// the pass bar.
+	c.WheelFreesHandCard = true
 	// #8253: nor one whose grant ends this turn, on the bot's own turn.
 	c.TurnGrantsSkipHolds = true
 	// #10007: nor one whose pick's hexproof returns at its untap.
@@ -737,6 +764,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HeldRemovalBeforeSacrifice = true
 	// #8268: and the mana of a held flash creature.
 	c.TakeKeepsFlashMana = true
+	// #10298: on an opponent's turn, a cheaper payment that keeps it.
+	c.TakeCheaperKeepsFlash = true
 	// #9887: and a cheaper cast of the held flash card waits with it.
 	c.FlashHoldKeepsOtherCasts = true
 	// #10111: and a cheaper cast of a held removal card waits with it.
@@ -756,6 +785,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnRamp = true
 	// #10162: and beside its own spell while an opponent could tax it.
 	c.CastWaitsBesideOwnSpell = true
+	// #10269: and while it would strand the plan's next member.
+	c.CastWaitsForOwnPlan = true
 	// #9284: and for its own payoff permanent spell.
 	c.CastWaitsForOwnPayoffSpell = true
 	// #6700: an activation that costs mana waits for the main phase.
@@ -833,6 +864,7 @@ func timingBaseline(c *TimingConfig) {
 	c.PriceEndStepTokens = false
 	c.PriceEndStepDiscover = false
 	c.OnceOfferedCastsSkipHolds = false
+	c.WheelFreesHandCard = false
 	c.TurnGrantsSkipHolds = false
 	c.UntapHexproofReleasesHold = false
 	c.LethalPickOverHexproof = false
@@ -865,6 +897,7 @@ func timingBaseline(c *TimingConfig) {
 	c.InstantKeepsHeldMana = false
 	c.HeldRemovalBeforeSacrifice = false
 	c.TakeKeepsFlashMana = false
+	c.TakeCheaperKeepsFlash = false
 	c.FlashHoldKeepsOtherCasts = false
 	c.HeldRemovalKeepsOtherCasts = false
 	c.InstantKeepsHeldX = false
@@ -875,6 +908,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
 	c.CastWaitsBesideOwnSpell = false
+	c.CastWaitsForOwnPlan = false
 	c.CastWaitsForOwnPayoffSpell = false
 	c.ActivationsWaitForMain = false
 	c.FaceUpWaitsForMain = false

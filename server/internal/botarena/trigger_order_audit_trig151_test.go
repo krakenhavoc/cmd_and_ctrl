@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/oracletext"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/decks"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -24,6 +26,10 @@ import (
 // unless CMDCTRL_TRIG_AUDIT_OUT names a JSONL file; it needs
 // CMDCTRL_SCRYFALL_DUMP. CMDCTRL_TRIG_AUDIT_GAMES is the games per table
 // (default 5, so 30 games), CMDCTRL_TRIG_AUDIT_SEED the seed base.
+// CMDCTRL_TRIG_AUDIT_TABLES replaces the precon tables with explicit
+// lineups, decks comma-separated and tables separated by ';' (trig199's
+// trigger-heavy tables are trig199AuditTables, so #10319 and #10321 can
+// be measured again).
 
 // trigAuditRecord is one asked prompt ("asked") or one batch the game
 // ordered itself ("auto").
@@ -66,6 +72,9 @@ func TestTriggerOrderAuditTrig151(t *testing.T) {
 	oracletext.SetSource(oracletext.FromIndex(idx))
 	t.Cleanup(func() { oracletext.SetSource(nil) })
 	tables := PreconStrengthTables
+	if spec := os.Getenv("CMDCTRL_TRIG_AUDIT_TABLES"); spec != "" {
+		tables = trigAuditTables(spec)
+	}
 
 	f, err := os.Create(out)
 	if err != nil {
@@ -191,4 +200,55 @@ func (s *trigAuditState) observe(ev aiseat.DecisionEvent) []trigAuditRecord {
 	}
 	s.waiting = keep
 	return out
+}
+
+// trig199AuditTables are trig199's trigger-heavy tables (tokens,
+// aristocrats, landfall, enters-the-battlefield value and Panharmonicon),
+// as a CMDCTRL_TRIG_AUDIT_TABLES value. Its seed base was 199000.
+const trig199AuditTables = "selesnya-tokens,jund-landfall,orzhov-aristocrats,m3c-creative-energy;" +
+	"mono-black-aristocrats,otc-desert-bloom,m3c-tricky-terrain,dsc-death-toll;" +
+	"blc-animated-army,lcc-veloci-ramp-tor,golgari-reanimator,blc-family-matters;" +
+	"mkc-revenant-recon,lcc-blood-rites,blc-peace-offering,mardu-vampires"
+
+// trigAuditTables reads CMDCTRL_TRIG_AUDIT_TABLES: "trig199" for
+// trig199AuditTables, or explicit lineups.
+func trigAuditTables(spec string) [][]string {
+	if spec == "trig199" {
+		spec = trig199AuditTables
+	}
+	var tables [][]string
+	for _, line := range strings.Split(spec, ";") {
+		var decks []string
+		for _, d := range strings.Split(line, ",") {
+			if d = strings.TrimSpace(d); d != "" {
+				decks = append(decks, d)
+			}
+		}
+		if len(decks) > 0 {
+			tables = append(tables, decks)
+		}
+	}
+	return tables
+}
+
+// The trig199 tables are four seats each, and every deck is one the
+// arena knows.
+func TestTrig199AuditTablesAreKnownDecks(t *testing.T) {
+	tables := trigAuditTables("trig199")
+	if len(tables) != 4 {
+		t.Fatalf("%d tables, want 4", len(tables))
+	}
+	for i, tb := range tables {
+		if len(tb) != 4 {
+			t.Errorf("table %d has %d decks, want 4", i, len(tb))
+		}
+		for _, d := range tb {
+			_, wide := wideDeck(d)
+			_, precon := preconDeck(d)
+			_, curated := decks.Lookup(d)
+			if !wide && !precon && !curated {
+				t.Errorf("table %d: %s is no deck the arena knows", i, d)
+			}
+		}
+	}
 }
