@@ -204,9 +204,11 @@ func TestDamageRewardRowsReadWhatTheyKnow8848(t *testing.T) {
 }
 
 // The Crasher's token is as big as the damage: Garruk's Uprising, a watcher
-// of power 4 or greater, is set aside for 3 and asked about for 4.
+// of power 4 or greater, is set aside for 3. For 4 it triggers, and its
+// draw is read as one more item of the batch (#10321): it commutes with
+// Slith Strider's counter, so neither asks.
 func TestTheCrashersTokenIsSizedByTheDamage8848(t *testing.T) {
-	for damage, asks := range map[int]bool{3: false, 4: true} {
+	for damage, asks := range map[int]bool{3: false, 4: false} {
 		t.Run(fmt.Sprint(damage), func(t *testing.T) {
 			g, me := t8742Table{attackers: []string{t8848Crasher, "Slith Strider"}, damage: damage, mine: []string{"Garruk's Uprising"}}.start(t, game.TriggerOrderWhenItMatters)
 			if got := t8742Settle(t, g, false) != nil; got != asks {

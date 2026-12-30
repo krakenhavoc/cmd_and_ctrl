@@ -8673,6 +8673,11 @@ func (g *Game) boardTypeChangesLocked() boardTypeChange {
 				if st.SelfOnly {
 					continue
 				}
+				// One that needs a counter the entering object can't
+				// carry never reaches it either (#10321).
+				if st.OnlyWithCounter != "" && !g.boardMayAddEntryCounterLocked(st.OnlyWithCounter) {
+					continue
+				}
 				switch {
 				case st.Layer == Layer4Type && st.SubtypesOnly:
 					tc.subtypes = true
@@ -8684,6 +8689,30 @@ func (g *Game) boardTypeChangesLocked() boardTypeChange {
 		}
 	}
 	return tc
+}
+
+// boardMayAddEntryCounterLocked reports whether a replacement on the
+// battlefield could make a permanent enter with a counter of this kind
+// (CR 614.1c, #10321): one that declares no modification, or one that
+// makes an entry enter with that kind of counter, other than an
+// entry-only one, which changes only its own object's entry.
+//
+// Caller must hold g.mu.
+func (g *Game) boardMayAddEntryCounterLocked(kind string) bool {
+	if g.Battlefield == nil || CatalogReplacements == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if r.EntryOnly {
+				continue
+			}
+			if !r.Modification.Declared() || (r.Modification.entersWithCounters() && r.Modification.counter == kind) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // writtenObjectsRippleLocked reports whether changing one of the
