@@ -7179,6 +7179,36 @@
       :global(.panel.opponent > .rail) {
       padding-left: 2px;
     }
+    /* #10261: the top row's rails are short on a phone (about 255px at
+       390×844) and the other team's plate is drawn over their foot, where
+       the piles are: an opponent's graveyard was under the plate and the
+       exile pile below the rail's fold. Here the rail ends above the
+       plate, the portrait is smaller, and the three piles are one row of
+       small thumbs, as they are beside the avatar from 600px up (their
+       labels are already gone on a flipped rail; each tile's title and
+       aria-label still name it). */
+    .board[data-team-table] .slot[data-team-edge="bottom"] :global(.panel.opponent) {
+      --avatar-size-base: 56px;
+    }
+    .board[data-team-table] .slot[data-team-edge="bottom"] :global(.panel.opponent > .rail) {
+      gap: 4px;
+      padding-bottom: 22px;
+    }
+    /* An Emperor seat's line is three lines in that width (the name, the
+       role and your range to it), so its portrait is smaller still. */
+    .board[data-team-table][data-opp-count="5"]
+      .slot[data-team-edge="bottom"]
+      :global(.panel.opponent) {
+      --avatar-size-base: 48px;
+    }
+    .board[data-team-table]
+      .slot[data-team-edge="bottom"]
+      :global(.panel.opponent > .rail > .pile-bar) {
+      --thumb-w: 26px;
+      --thumb-h: 36px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+    }
   }
 
   /* Top-row opponents are laid out flipped (hand at the top edge,
