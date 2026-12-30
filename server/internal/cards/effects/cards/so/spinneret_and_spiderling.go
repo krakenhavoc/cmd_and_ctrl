@@ -53,9 +53,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WithAtBatchEnd(effects.On(game.EventAttack, attackedWithASpider, spinneretCounterLabel,
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})), effects.ThatManyEventsAtLeast(2)),
-			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, spinneretDealtDamage, spinneretDamageLabel,
+			effects.WithDamageBySelf(effects.WithAtBatchEnd(effects.On(game.EventDealDamage, spinneretDealtDamage, spinneretDamageLabel,
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error { return effects.ExileTopNUntilYourNextTurn(ctx, 1) }))),
-				effects.ThatMuchDamageDealtAtLeast(4)),
+				effects.ThatMuchDamageDealtAtLeast(4))),
 		},
 	})
 }

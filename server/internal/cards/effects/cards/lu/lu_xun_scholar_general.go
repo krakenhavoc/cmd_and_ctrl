@@ -15,9 +15,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"horsemanship"},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithDamageBySelf(effects.OptionalDraw(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Source == source.InstanceID && ev.Amount > 0 && g.IsOpponent(source.Controller, ev.Target) && g.PlayerByIDForEffect(ev.Target) != nil
-			}, "Lu Xun, Scholar General — draw a card", effects.Do(effects.DrawCards{N: 1})), "Lu Xun, Scholar General — draw a card?", 1),
+			}, "Lu Xun, Scholar General — draw a card", effects.Do(effects.DrawCards{N: 1})), "Lu Xun, Scholar General — draw a card?", 1)),
 		},
 	})
 }

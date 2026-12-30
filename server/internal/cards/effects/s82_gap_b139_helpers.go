@@ -15,8 +15,9 @@ func GapB139WheneverThisDealsDamageYouGainThatMuchLife(name string) game.Trigger
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.Amount > 0 && ev.Source == source.InstanceID
 		},
-		Key:        name + " — you gain that much life",
-		AtBatchEnd: ThatMuchDamageDealtAtLeast(1),
+		Key:         name + " — you gain that much life",
+		DamageWatch: game.DamageWatch{BySelf: true},
+		AtBatchEnd:  ThatMuchDamageDealtAtLeast(1),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			return GainLife{Player: ctx.Controller(), Amount: item.Trigger.Event.Amount}.Apply(ctx)
