@@ -924,7 +924,7 @@ export const LABEL_SPECS = {
     name: "Emperor",
     kind: "text",
     role: "generic",
-    owners: ["lib/teams.ts", `${BOARD}PlayerIdentity.svelte`],
+    owners: ["lib/teams.ts", "lib/components/SeatTile.svelte", `${BOARD}PlayerIdentity.svelte`],
     doc: "the tag on an emperor's seat at an Emperor table (CR 809.2, ADR 0250): the middle seat of a team, whose loss is the team's",
   }),
   generalRole: label({
@@ -1003,8 +1003,12 @@ export const LABEL_SPECS = {
     name: "Your team",
     kind: "text",
     role: "generic",
-    owners: [`${BOARD}PlayerIdentity.svelte`, `${BOARD}TeamPlate.svelte`],
-    doc: "#9950: the team tag on the viewer's own seat and their teammates' at a team table (Two-Headed Giant, Emperor), and the viewer's team plate on the board, in place of the team's number",
+    owners: [
+      "lib/components/SeatTile.svelte",
+      `${BOARD}PlayerIdentity.svelte`,
+      `${BOARD}TeamPlate.svelte`,
+    ],
+    doc: "#9950: the team tag on the viewer's own seat and their teammates' at a team table (Two-Headed Giant, Emperor), and the viewer's team plate on the board, in place of the team's number; #10197: the same tag on the viewer's team's lobby seat tiles",
   }),
   teamPlate: dynamicLabel({
     stem: "Team ",

@@ -138,6 +138,7 @@
   import MoreMenu, { type MoreItem } from "../lib/components/MoreMenu.svelte";
   import ContextMenu from "../lib/components/ContextMenu.svelte";
   import SeatTile from "../lib/components/SeatTile.svelte";
+  import { lobbyTeamLayout, onMyLobbyTeam, startsLobbyTeam } from "../lib/lobbyTeams";
   import { contextMenuTrigger, type MenuPoint } from "../lib/menuTrigger";
   import RemovedNotice from "../lib/components/RemovedNotice.svelte";
   import {
@@ -2187,7 +2188,12 @@
 
               {#if lobby}
                 <!-- §1: the seats are the hero, four tiles at every width. -->
-                <ul class="tiles" aria-label="seats">
+                <ul
+                  class="tiles"
+                  class:pairs={lobbyTeamLayout(g) === "pairs"}
+                  class:trios={lobbyTeamLayout(g) === "trios"}
+                  aria-label="seats"
+                >
                   {#each lobbySlots(g) as p, i (p?.player_id ?? `open-${i}`)}
                     {#if p}
                       {@const own = !p.is_bot && isOwnSeat(p, { isAdmin, mySeat: seat })}
@@ -2206,6 +2212,8 @@
                         botChip={p.is_bot ? botChipText(p, botOptions?.tiers ?? []) : ""}
                         moment={shown ? { landed: shown.landed === p.seat } : undefined}
                         team={teamOfTableSeat(g, p.seat)}
+                        teamMine={onMyLobbyTeam(g, p.seat, myNo)}
+                        teamStart={startsLobbyTeam(g, p.seat)}
                         role={roleOfTableSeat(g, p.seat)}
                         swap={canArrangeTeams(g, { isAdmin, mySeat: mySeat(g) })
                           ? {
@@ -2246,6 +2254,8 @@
                         seat={i}
                         p={null}
                         team={teamOfTableSeat(g, i)}
+                        teamMine={onMyLobbyTeam(g, i, myNo)}
+                        teamStart={startsLobbyTeam(g, i)}
                         role={roleOfTableSeat(g, i)}
                         held={isHeld ? heldText(g) : ""}
                         oninvite={invitesPlayers(g) && !isHeld
@@ -3159,6 +3169,19 @@
   }
   .tiles {
     gap: 12px;
+  }
+  /* A team table's tiles grouped by team (#10197): at Two-Headed Giant a
+     wider gap between the two pairs, a spacer column the second team's
+     first tile steps over; at Emperor a row per team of three. */
+  .tiles.pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 8px repeat(2, minmax(0, 1fr));
+  }
+  .tiles.pairs > :global(.team-start) {
+    grid-column-start: 4;
+  }
+  .tiles.trios {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 20px;
   }
   .seat {
     display: flex;
