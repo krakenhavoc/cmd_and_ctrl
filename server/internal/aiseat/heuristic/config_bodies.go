@@ -529,6 +529,12 @@ type BodyConfig struct {
 	// the pick is priced as a plain target, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCopyRetargets bool
+	// CopySkipsStackKills prices a copy's pick at nothing when the damage
+	// the stack already holds for it kills it on its own (#10234): a
+	// storm copy of Grapeshot re-picked the 1-loyalty Elspeth its
+	// original already kills, and the original was countered for want of
+	// a target. Off, such a pick kept its full removal price.
+	CopySkipsStackKills bool
 	// CopyPaymentReadsTargets declines a may-pay of the bot's own that
 	// makes its source a copy of another creature it controls (Aurora
 	// Shifter's {E}{E}) when no candidate is worth more than the source
@@ -1190,6 +1196,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.BeneficialSkipsHeldCounters = true
 	// #7099: a copy's new target by what the copy does.
 	c.PriceCopyRetargets = true
+	// #10234: a copy's pick the stack already kills is worth nothing.
+	c.CopySkipsStackKills = true
 	// #8195: a grown commander's counters don't come back.
 	c.CommanderCapCounters = true
 	// #7532: no copy payment with nothing worth copying.
@@ -1439,6 +1447,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialSkipsHeldCounters = false
 	c.PriceCopyRetargets = false
+	c.CopySkipsStackKills = false
 	c.CommanderCapCounters = false
 	c.CopyPaymentReadsTargets = false
 	c.EnergyBuysUsableJumpStart = false
