@@ -189,10 +189,36 @@ func TestVolcanoHellionNumberPromptIsARestorePoint(t *testing.T) {
 // restored answer pays it and draws that many cards.
 func TestNecrodominanceLifePromptIsARestorePoint(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	me := g.Seats[g.Turn.ActiveSeat]
-	effectstest.PushDiesCreatureForTest(g, me.ID, "Necrodominance", "4d2d49a6-4f2c-4d4f-9a4a-4a5b1e0b1c01", "Enchantment", 0, 0)
-	_ = me
-	t.Skip("replaced below")
+	me := g.Seats[0]
+	effectstest.PushPermanentForTest(g, me.ID, "Necrodominance", effectstest.CnNecrodominance, "Legendary Enchantment")
+	me.Life = 30
+	for len(me.Hand.Cards) > 2 {
+		if _, err := game.MoveCard(me.Hand, me.Library, me.Hand.Cards[0].InstanceID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	effectstest.AdvanceToEndStepOf(t, g, 0)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.PayAmountPrompt(g, me.ID) == nil {
+		t.Fatal("no end-step life prompt")
+	}
+
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	me = g.Seats[0]
+	c := effectstest.PayAmountPrompt(g, me.ID)
+	if c == nil {
+		t.Fatal("the life prompt did not survive the restore")
+	}
+	if pa := c.PayAmount; pa.ResourceOrEnergy() != game.PayResourceLife || pa.Max != 30 {
+		t.Fatalf("restored prompt = %+v, want life up to 30", *pa)
+	}
+	if err := g.ResolvePayAmount(c.ID, me.ID, 4); err != nil {
+		t.Fatalf("pay 4: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Life != 26 || len(me.Hand.Cards) != 6 {
+		t.Errorf("life %d, hand %d; want 26 and 6", me.Life, len(me.Hand.Cards))
+	}
 }
 
 // Glissa Sunslayer's counters chain is the whole place in it: restored

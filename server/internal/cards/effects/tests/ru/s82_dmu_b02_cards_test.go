@@ -417,17 +417,19 @@ func TestDmuB02ErtaisScornCostsLessAfterAnOpponentCastsTwoSpells(t *testing.T) {
 				}
 				g.SpellsCastThisTurn[opp.ID] = game.CastTally{Total: tc.cast}
 			})
-			// A spell to counter, on the stack.
+			// A spell to counter, on the stack. It is the caster's own, so
+			// it adds nothing to the opponent's count. (The opponent can't
+			// cast a sorcery on this turn, which skipped every row before.)
 			victim := uuid.New()
 			g.WithWriteLock(func() {
-				opp.Hand.PushTop(game.Card{InstanceID: victim, Name: "Victim", TypeLine: "Sorcery", ManaCost: "{0}", Owner: opp.ID, Controller: opp.ID})
+				me.Hand.PushTop(game.Card{InstanceID: victim, Name: "Victim", TypeLine: "Sorcery", ManaCost: "{0}", Owner: me.ID, Controller: me.ID})
 			})
 			id := uuid.New()
 			g.WithWriteLock(func() {
 				me.Hand.PushTop(game.Card{InstanceID: id, Name: "Ertai's Scorn", TypeLine: "Instant", ManaCost: "{1}{U}{U}", OracleID: dmuB02Scorn, Owner: me.ID, Controller: me.ID})
 			})
-			if err := g.CastSpell(opp.ID, victim, game.CastSpellParams{}); err != nil {
-				t.Skipf("cannot cast the placeholder spell as the opponent here: %v", err)
+			if err := g.CastSpell(me.ID, victim, game.CastSpellParams{}); err != nil {
+				t.Fatalf("cast the spell to counter: %v", err)
 			}
 			effectstest.DcMana(t, g, me.ID, tc.mana)
 			err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true, Targets: []game.TargetRef{{Kind: game.TargetCard, ID: victim}}})

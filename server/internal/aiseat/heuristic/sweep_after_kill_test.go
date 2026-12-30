@@ -13,9 +13,14 @@ import (
 // own attackers waits for the second main phase when the swing kills a
 // seat now.
 
+// sweepFirst turns off both rules that hold a sweep for the swing:
+// SwingBeforeSweep (#8117) holds this Wrath too, so with SweepAfterKill
+// alone off the baseline still waited and TestSwingBeforeTheWrath
+// skipped on every run.
 func sweepFirst() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.SweepAfterKill = false
+	cfg.SwingBeforeSweep = false
 	return heuristic.NewWithConfig(cfg)
 }
 
@@ -45,7 +50,7 @@ func TestSwingBeforeTheWrath(t *testing.T) {
 		withBattlefield(board...), withTurn(9, 0, "precombat_main"))
 	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Wrath of God")}
 	if i, why := decideOn(t, sweepFirst(), v, moves...); i != 1 {
-		t.Skipf("the scorer does not pick the Wrath here (%s); nothing to keep for later", why)
+		t.Fatalf("with both switches off chose %q (%s), want the Wrath; the test no longer shows the difference", moves[i].Label, why)
 	}
 	i, why := decideOn(t, heuristic.New(), v, moves...)
 	if i != 0 || !strings.Contains(why, "second main phase") {
