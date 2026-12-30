@@ -174,6 +174,11 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		}
 	}
 	devs := p.eligibleCasts(st, moves, vals)
+	// #10202 (tutor_hold.go): a tutor that waits a turn finds the same
+	// card, so for a hold worth more than it, its find is worth only what
+	// waiting loses.
+	waitFor := p.bestHoldValue(st, base, holds)
+	devs, _ = p.withTutorsWaiting(st, devs, waitFor)
 	// #6770 (holdup_tapped_sources.go): the line pays from the mana its
 	// activations' tap costs leave.
 	lineBase := base
@@ -202,7 +207,8 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 	if best.cands == nil {
 		return d, false
 	}
-	full := max(lineVal, p.fullSetValue(ctx, st, devs, base))
+	_, lineOff := p.withTutorsWaiting(st, lineCands, waitFor)
+	full := max(lineVal-lineOff, p.fullSetValue(ctx, st, devs, base))
 	// #6770 (holdup_turn.go): the margin is charged once a turn.
 	if best.value <= full+p.holdUpMargin(st, best.hold) {
 		return d, false
