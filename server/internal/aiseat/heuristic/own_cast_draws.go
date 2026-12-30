@@ -53,7 +53,7 @@ func (st *state) castTriggerDrawsEach(c *protocol.CardView) int {
 	}
 	spell := isType(c, "instant") || isType(c, "sorcery")
 	n, extra := 0, -1
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}
@@ -84,7 +84,7 @@ func (st *state) wizardExtra(b *protocol.CardView) int {
 		return 0
 	}
 	n := 0
-	for _, d := range st.bf {
+	for _, d := range st.bfCards() {
 		if d.Controller == st.me && d.Purpose != nil && d.Purpose.WizardExtraTriggers > 0 && (shaman || d.InstanceID != b.InstanceID) {
 			n += d.Purpose.WizardExtraTriggers
 		}
@@ -127,7 +127,7 @@ func (st *state) castCopiesOf(cfg Config, c *protocol.CardView) int {
 	n := 0
 	if cfg.PriceCastCopyEngines && st.seat != nil {
 		per, earlier := 0, -1
-		for _, b := range st.bf {
+		for _, b := range st.bfCards() {
 			if b.Controller != st.me || b.Unimplemented {
 				continue
 			}
