@@ -19,7 +19,10 @@ export interface FormatInfo {
   id: FormatID;
   /** The display name, from the labels registry. */
   name: string;
-  /** One line under the name in the new-table form's picker. */
+  /**
+   * The line under the name in the new-table form's picker, after the
+   * players (formatBlurb), which depend on the variants offered (#10196).
+   */
   blurb: string;
   /** Seats at a table of the format. */
   seats: number;
@@ -36,7 +39,7 @@ export interface FormatInfo {
 const COMMANDER: FormatInfo = {
   id: "commander",
   name: L.formatCommander,
-  blurb: "up to 4 players, 40 life, 100-card decks with a commander",
+  blurb: "40 life, 100-card decks with a commander",
   seats: 4,
   startingLife: 40,
   hasCommander: true,
@@ -49,7 +52,7 @@ const COMMANDER: FormatInfo = {
 const STANDARD: FormatInfo = {
   id: "standard",
   name: L.formatStandard,
-  blurb: "2 players, 20 life, 60-card decks, one game or best of three",
+  blurb: "20 life, 60-card decks, one game or best of three",
   seats: 2,
   startingLife: 20,
   hasCommander: false,
@@ -64,7 +67,7 @@ const STANDARD: FormatInfo = {
 const OATHBREAKER: FormatInfo = {
   id: "oathbreaker",
   name: L.formatOathbreaker,
-  blurb: "up to 4 players, 20 life, 60-card decks led by a planeswalker and its signature spell",
+  blurb: "20 life, 60-card decks led by a planeswalker and its signature spell",
   seats: 4,
   startingLife: 20,
   hasCommander: true,
@@ -81,7 +84,7 @@ const OATHBREAKER: FormatInfo = {
 const LIMITED: FormatInfo = {
   id: "limited",
   name: L.formatLimited,
-  blurb: "2 players, 20 life, 40-card decks built from a draft",
+  blurb: "20 life, 40-card decks built from a draft",
   seats: 2,
   startingLife: 20,
   hasCommander: false,
@@ -89,6 +92,30 @@ const LIMITED: FormatInfo = {
     "A limited deck is built inside its draft: at least 40 cards from the cards you drafted, plus any number of basic lands.",
   pastePlaceholder: "",
 };
+
+/** The variants this server offers that seat more than a format's four (#10196). */
+export interface LargerTables {
+  star?: boolean;
+  emperor?: boolean;
+}
+
+/**
+ * formatBlurb is the picker's whole line for a format: how many play,
+ * then its blurb. A format that seats four names the five- and six-seat
+ * variants it can also be played as, where the server offers them
+ * (#10196), so the line never says "up to 4" beside a six-seat option.
+ */
+export function formatBlurb(f: FormatInfo, larger: LargerTables = {}): string {
+  if (f.seats < 4) return `${f.seats} players, ${f.blurb}`;
+  const more = [
+    larger.star ? `5 with the ${L.starSetting}` : "",
+    larger.emperor ? `6 with the ${L.emperorSetting}` : "",
+  ].filter(Boolean);
+  const players = more.length
+    ? `up to ${f.seats} players (${more.join(", ")})`
+    : `up to ${f.seats} players`;
+  return `${players}, ${f.blurb}`;
+}
 
 /** Every format a table can be made in, in the order the picker lists them: Commander first. */
 export const FORMATS: readonly FormatInfo[] = [COMMANDER, STANDARD, OATHBREAKER];
