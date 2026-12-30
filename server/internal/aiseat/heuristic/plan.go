@@ -1030,6 +1030,19 @@ func colorMask(letter string) manaUnit {
 // each untapped permanent it controls with a repeatable mana ability it
 // can activate, filters already run, read under mm (manaSourceOf).
 func (st *state) manaAvailable(mm manaModel) []manaUnit {
+	units := st.poolUnits(mm)
+	var filters []manaSource
+	for i := range st.view.Battlefield.Cards {
+		units, filters = st.addManaOf(mm, &st.view.Battlefield.Cards[i], units, filters)
+	}
+	for _, f := range filters {
+		units = addSource(units, f, nil)
+	}
+	return units
+}
+
+// poolUnits is manaAvailable's reading of the bot's mana pool.
+func (st *state) poolUnits(mm manaModel) []manaUnit {
 	var units []manaUnit
 	if st.seat != nil {
 		for _, run := range st.seat.ManaPool {
@@ -1060,26 +1073,24 @@ func (st *state) manaAvailable(mm manaModel) []manaUnit {
 			}
 		}
 	}
-	var filters []manaSource
-	for i := range st.view.Battlefield.Cards {
-		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.Tapped || (isCreature(c) && (c.ActivationSick() || mm.noCreatures)) || mm.skip[c.InstanceID] {
-			continue
-		}
-		src, ok := manaSourceOf(c, mm)
-		if !ok {
-			continue
-		}
-		if src.input > 0 {
-			filters = append(filters, src)
-			continue
-		}
-		units = append(units, mm.tagLand(c, src).units...)
-	}
-	for _, f := range filters {
-		units = addSource(units, f, nil)
-	}
 	return units
+}
+
+// addManaOf is manaAvailable's reading of one permanent: c's units added
+// to units, or its filter to filters, when c is the bot's, untapped and
+// able to tap for mana under mm.
+func (st *state) addManaOf(mm manaModel, c *protocol.CardView, units []manaUnit, filters []manaSource) ([]manaUnit, []manaSource) {
+	if c.Controller != st.me || c.Tapped || (isCreature(c) && (c.ActivationSick() || mm.noCreatures)) || mm.skip[c.InstanceID] {
+		return units, filters
+	}
+	src, ok := manaSourceOf(c, mm)
+	if !ok {
+		return units, filters
+	}
+	if src.input > 0 {
+		return units, append(filters, src)
+	}
+	return append(units, mm.tagLand(c, src).units...), filters
 }
 
 // manaSourceOf is c's best repeatable mana ability as a source (§2):

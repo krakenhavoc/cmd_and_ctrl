@@ -196,7 +196,7 @@ func (p *Policy) payoffFirstSpend(st *state, moves []legal.Move, m legal.Move, l
 	before := st.manaAvailable(mm)
 	after := before
 	if untapped {
-		after = st.withUntappedLand(land).manaAvailable(mm)
+		after = st.manaAfterLands(mm, false, land)
 	}
 	// The land's landfall mana: the board's (Nissa, Resurgent Animist)
 	// whichever goes first, and the payoff's own (Lotus Cobra) only when

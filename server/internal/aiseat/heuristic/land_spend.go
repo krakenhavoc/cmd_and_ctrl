@@ -54,7 +54,7 @@ func (p *Policy) landRaisesSpend(st *state, land *protocol.CardView) (more bool)
 		return false
 	}
 	mm := p.landSpendModel(st)
-	after := st.withUntappedLand(land).manaAvailable(mm)
+	after := st.manaAfterLands(mm, false, land)
 	costs := p.spendCandidates(st, after, mm)
 	if len(costs) < 2 {
 		// One spell: landUnlocksSpell already answered it.

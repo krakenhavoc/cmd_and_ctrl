@@ -96,9 +96,9 @@ func (p *Policy) landNextTurnScore(st *state, land *protocol.CardView) nextTurnS
 	}
 	mm := p.landSpendModel(st)
 	cards := p.spendCards(st, mm)
-	now, set := maxSpendSet(st.withUntappedLand(land).manaAvailable(mm), cards, 0, true)
+	now, set := maxSpendSet(st.manaAfterLands(mm, false, land), cards, 0, true)
 	score := func(next *protocol.CardView) nextTurnScore {
-		n, set2 := maxSpendSet(withCastSources(st.nextTurnWith(land, next).manaAvailable(mm), cards, set), cards, set, false)
+		n, set2 := maxSpendSet(withCastSources(st.manaAfterLands(mm, true, land, next), cards, set), cards, set, false)
 		return nextTurnScore{commander: commanderTurn(cards, set, set2), spend: now + n}
 	}
 	best := score(nil)

@@ -124,7 +124,7 @@ func (p *Policy) biggerXIsWorse(st *state, m legal.Move, land *protocol.CardView
 		return false
 	}
 	mm := p.manaModel(st)
-	return p.biggerXIsWorseBy(st, m, len(st.withUntappedLand(land).manaAvailable(mm))-len(st.manaAvailable(mm)))
+	return p.biggerXIsWorseBy(st, m, len(st.manaAfterLands(mm, false, land))-len(st.manaAvailable(mm)))
 }
 
 // biggerXIsWorseBy is biggerXIsWorse for gain more mana, at least one,
