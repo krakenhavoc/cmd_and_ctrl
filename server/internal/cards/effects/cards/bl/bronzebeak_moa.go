@@ -21,11 +21,9 @@ func init() {
 		Name:         "Bronzebeak Moa",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
+			// #8724: declared, so the order prompt can compare it.
 			effects.WheneverAnotherCreatureEntersUnderYourControl("Bronzebeak Moa — +3/+3 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.BoostUntilEOT{Target: ctx.Source(), Power: 3, Toughness: 3, Label: "Bronzebeak Moa — +3/+3"}.Apply(ctx)
-				}),
+				effects.Do(effects.ThisGetsUntilEOT{Power: 3, Toughness: 3, Label: "Bronzebeak Moa — +3/+3"})),
 		},
 	})
 }

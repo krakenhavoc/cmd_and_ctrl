@@ -1050,6 +1050,7 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 	// seat with both a tax and a pump row is rare, and the trim comes
 	// first so the pumps never pump an attacker that cannot go.
 	attackers = p.payableSwing(st, def.ID, attackers, p.spareMana(st))
+	unpumped := attackers
 	// #7058: the activated team pumps its open mana pays for
 	// (activated_pumps_kill.go).
 	attackers = st.withActivatedPumps(attackers)
@@ -1099,6 +1100,10 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 		if through := dealt(sw); through >= def.Life && !p.pushGainShort(st, def, sw, through, dealt) {
 			return true
 		}
+	}
+	// look42 (push_pings.go): and with the pings the open mana pays for.
+	if p.pushPingsKill(st, def, unpumped, elsewhere, blockers) {
+		return true
 	}
 	// look25 (lifelink_starve.go): the kill without the attackers that
 	// hand a lifelink blocker its block.

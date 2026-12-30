@@ -68,6 +68,12 @@ func (u UntapUpToLands) Apply(ctx *Context) error {
 	return nil
 }
 
+// Footprint is game.FootprintUntapUpToLands (#10049): the controller picks,
+// as it resolves, among every tapped land at the table.
+func (u UntapUpToLands) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintUntapUpToLands, N: u.N}, true
+}
+
 // untapLandsChosen untaps each land picked that is still on the battlefield:
 // UntapUpToLands' keyed answer (#4253). The asking item rides the prompt as
 // data.

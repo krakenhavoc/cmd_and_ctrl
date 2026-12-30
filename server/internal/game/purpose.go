@@ -2089,6 +2089,13 @@ type Purpose struct {
 	// price. effects.Register refuses it off the card.
 	Aura AuraPurpose
 
+	// AuraRestricts is what a harm Aura whose every static only restricts
+	// its host stops that host doing (#9336): Pacifism's CantAttackOrBlock,
+	// Arrest's activations too. Derived by CardPurposeOf from
+	// StaticAbility.AttachedRestricts, never declared on a card. Zero for
+	// an Aura with any other static (a -X/-X, a control change).
+	AuraRestricts Restriction
+
 	// EnchantedPlayerDraws is how many cards an Aura on a player gives that
 	// player on each of their turns, its controller drawing as many (#9072):
 	// Tenuous Truce's "at the beginning of enchanted opponent's end step,
@@ -4218,6 +4225,9 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	}
 	p.TopOfLibraryPlay = topOfLibraryPlayOf(d)
 	p.GraveyardCount = graveyardCountOf(d)
+	if p.Aura == AuraHarm {
+		p.AuraRestricts = auraRestrictsOf(d)
+	}
 	for i := range d.Activated {
 		if a := &d.Activated[i]; a.Equip && p.EquipCost == "" {
 			p.EquipCost = a.Cost.Mana
@@ -4718,3 +4728,17 @@ const (
 	// declares "attacked" instead.
 	ExtraCombatAttacking ExtraCombatAttackers = "attacking"
 )
+
+// auraRestrictsOf is Purpose.AuraRestricts for d: the restrictions its
+// statics put on its host, or zero unless d has a static and every one of
+// them only restricts (StaticAbility.AttachedRestricts).
+func auraRestrictsOf(d *CardDef) Restriction {
+	var r Restriction
+	for i := range d.Static {
+		if d.Static[i].AttachedRestricts == 0 {
+			return 0
+		}
+		r |= d.Static[i].AttachedRestricts
+	}
+	return r
+}

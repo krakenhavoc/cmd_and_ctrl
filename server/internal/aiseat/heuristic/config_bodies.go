@@ -143,6 +143,14 @@ type BodyConfig struct {
 	// #9304). Off, that host is priced as removal like any other. On in
 	// DefaultConfig; off in BaselineConfig.
 	RestrictionAuraSkipsRestricted bool
+	// RestrictionAuraPricesWhatItTakes prices such an Aura on an opponent's
+	// creature by the share of the creature's worth its restrictions take
+	// (restriction_aura.go, #9336): its attacks, its blocks while the bot has
+	// an attacker the host could block, and its activated and mana abilities
+	// when the Aura stops those too. Its triggers and statics stay. Off, the
+	// host is priced as removal of the whole creature. On in DefaultConfig;
+	// off in BaselineConfig.
+	RestrictionAuraPricesWhatItTakes bool
 	// AuraSkipsDoomedHosts prices a buff Aura on one of the bot's own
 	// permanents that the stack already removes (stack_doom.go) at
 	// nothing, cast or put onto the battlefield (aura_host.go, #9328).
@@ -713,6 +721,14 @@ type BodyConfig struct {
 	// `heuristic-without:PriceXTokens`) the cast is priced as before the
 	// tokens were declared.
 	PriceXTokens bool
+	// PriceTargetOpponentTokens prices the creature tokens a spell makes
+	// one of for each creature its target opponents control
+	// (Purpose.TokensCounted "target_opponents_creatures",
+	// target_opponent_tokens.go, #10117): Call the Coppercoats' 1/1
+	// Soldiers, counted from the opponents the cast names. Off
+	// (BaselineConfig and `heuristic-without:PriceTargetOpponentTokens`)
+	// the cast keeps the flat price of a card that declares no tokens.
+	PriceTargetOpponentTokens bool
 	// EarlyDeathGrowth keeps a blocker's sacrifice before combat damage
 	// off sacrifice.go's "dying anyway" bar when an opposing team-counter
 	// death payoff (Cordial Vampire) would grow the unblocked attackers
@@ -1126,6 +1142,7 @@ func bodyDefaults(c *BodyConfig) {
 	// #10136: and a curse spares the teammate's permanents too.
 	c.HarmAuraSparesTeammate = true
 	c.RestrictionAuraSkipsRestricted = true
+	c.RestrictionAuraPricesWhatItTakes = true
 	c.AuraSkipsDoomedHosts = true
 	c.TokenWeight = 0.50
 	c.BestowShare = 0.25
@@ -1263,6 +1280,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ChargeGrantedSacrifice = true
 	// #8015: "create X tokens" by its X.
 	c.PriceXTokens = true
+	// #10117: Call the Coppercoats by the creatures its targets control.
+	c.PriceTargetOpponentTokens = true
 	// #6700: a blocker sacrificed before damage pumps the attackers.
 	c.EarlyDeathGrowth = true
 	// #6595, round 6: Bristly Bill's doubling and the deaths of the
@@ -1409,6 +1428,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceAuraPurpose = false
 	c.HarmAuraSparesTeammate = false
 	c.RestrictionAuraSkipsRestricted = false
+	c.RestrictionAuraPricesWhatItTakes = false
 	c.AuraSkipsDoomedHosts = false
 	c.ShareAuraBenefit = false
 	c.AuraRemovalRisk = false
@@ -1501,6 +1521,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.MonstrousIdleEveryWindow = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceXTokens = false
+	c.PriceTargetOpponentTokens = false
 	c.EarlyDeathGrowth = false
 	c.PriceTeamCounters = false
 	c.CounterTeamPumps = false

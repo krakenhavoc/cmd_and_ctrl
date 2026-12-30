@@ -80,3 +80,19 @@ func TestKeywordTieStepsTapsAndPayments(t *testing.T) {
 		t.Error("mana counted off attackers reads no keyword")
 	}
 }
+
+// #8852: a team pump narrowed to the attackers with a keyword (Kangee, Sky
+// Warden's flying attackers) reads that keyword, so it is no tie with a
+// keyword grant and not keyword blind.
+func TestKeywordNarrowedAttackerPumpReadsAKeyword(t *testing.T) {
+	s := []FootprintStep{{Kind: FootprintPumpEachCreature, N: 2, Attacking: true, WithKeyword: "flying"}}
+	if keywordTieSteps(s) {
+		t.Error("a pump of the attackers with flying ties with a keyword grant")
+	}
+	if keywordBlindSteps(s) {
+		t.Error("a pump of the attackers with flying reads no keyword")
+	}
+	if !keywordTieSteps([]FootprintStep{{Kind: FootprintPumpEachCreature, N: 2, Attacking: true}}) {
+		t.Error("a pump of every attacker no longer ties")
+	}
+}

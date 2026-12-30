@@ -933,7 +933,9 @@ type AnswerConfig struct {
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
 	// at nothing (wasted_targets.go, #3615): Krosan Grip at Purphoros,
-	// and Mystic Confluence returning one creature three times. On in
+	// and Mystic Confluence returning one creature three times. So is a
+	// tapped opposing creature picked by a tap-only spell that draws
+	// nothing, with PriceTapSpells off (#9479: Downpour). On in
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nowastedtargets`.
 	PriceWastedTargets bool

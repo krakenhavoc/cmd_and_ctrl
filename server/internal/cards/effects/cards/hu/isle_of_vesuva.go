@@ -18,7 +18,9 @@ import (
 // player's; the token is made for that creature's controller and copies its
 // copiable values (CR 707.2), as the creature last existed on the
 // battlefield if it has left (CR 608.2h). A token copy that enters does not
-// trigger it, being a token. The chaos ability (CR 311.7) reads the target's
+// trigger it, being a token. The copy is a declared step
+// (CopyTheEnteredForItsController), so the trigger-order check can read it
+// (#8089). The chaos ability (CR 311.7) reads the target's
 // name as it resolves and destroys it and every other creature on the
 // battlefield with that name, whoever controls them; an indestructible one
 // survives.
@@ -34,24 +36,7 @@ func init() {
 				_, ok := effects.B26NontokenCreatureEntered(ev, g)
 				return ok
 			}, "Isle of Vesuva — its controller creates a token that's a copy of that creature",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					entered, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-					if !ok {
-						return nil
-					}
-					tmpl, ok := effects.TokenCopyTemplate(g, entered.InstanceID)
-					if !ok {
-						return nil
-					}
-					return g.CreateTokensKeyedForEffect(game.TokenCreation{
-						Controller: entered.Controller,
-						Source:     item.SourceCardID,
-						Groups:     []game.TokenGroup{{Template: effects.CopiedToken(tmpl), Count: 1}},
-					}, game.KeyedTail{})
-				}),
+				effects.Do(effects.CopyTheEnteredForItsController{})),
 				game.Purpose{Tokens: 1, CreatureTokens: 1}),
 			effects.Targeting(effects.TriggerWithPurpose(effects.WheneverChaosEnsues("Isle of Vesuva — destroy target creature and all other creatures with the same name as that creature",
 				func(g *game.Game, item *game.StackItem) error {

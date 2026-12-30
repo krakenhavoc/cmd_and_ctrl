@@ -39,6 +39,12 @@ func (p *Policy) oneShotMana(st *state, cands []*planCandidate) []manaUnit {
 	if !refunds {
 		return nil
 	}
+	return p.oneShotUnits(st)
+}
+
+// oneShotUnits is oneShotMana's mana, whatever the candidates: one unit
+// for each mana a permanent sacrificed at no other cost makes.
+func (p *Policy) oneShotUnits(st *state) []manaUnit {
 	mm := p.manaModel(st)
 	var out []manaUnit
 	for i := range st.view.Battlefield.Cards {
