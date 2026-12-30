@@ -4362,6 +4362,19 @@ type CardView struct {
 	// IsCommander, and cleared with it for a viewer who may not see the
 	// card.
 	IsSignatureSpell bool `json:"is_signature_spell,omitempty"`
+	// SignatureFor is a partner Oathbreaker deck's signature spell's own
+	// Oathbreaker, by instance ID (#10199, ADR 0249 §8): the one that
+	// must be on the battlefield for the spell to be cast. Set only on
+	// the spell in its owner's command zone, and only where the engine
+	// paired it (Player.SignatureSpellOathbreakers); absent for a deck
+	// with one Oathbreaker. Public like IsSignatureSpell.
+	SignatureFor string `json:"signature_for,omitempty"`
+	// SignatureForName is that Oathbreaker's name, beside SignatureFor,
+	// while it sits face up in a public zone (the command zone, the
+	// battlefield, a graveyard, exile, the stack), so an opponent's
+	// board can say which Oathbreaker the spell waits for after it has
+	// left the command zone. Absent otherwise.
+	SignatureForName string `json:"signature_for_name,omitempty"`
 	// AttractionLights are the numbers lit up on an Attraction (CR
 	// 717.1, ADR 0207 §6): a die result that matches one visits it.
 	// Printing data, so redacted with the rest of a hidden card's
@@ -14610,7 +14623,47 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	}
 	// #3016: how many trigger orders the seat remembered, for its menu.
 	pv.TriggerOrderMemoryCount = g.TriggerOrderMemoryCountLocked(p.ID)
+	stampSignatureFor(g, pv.Command.Cards, p.Command, p.SignatureSpellOathbreakers, ids)
 	return pv
+}
+
+// oathbreakerPublicName is a card's name while it sits face up in a public
+// zone, and "" anywhere else (a hand, a library, face down).
+func oathbreakerPublicName(g *game.Game, id uuid.UUID) string {
+	z := g.FindCardZoneForEffect(id)
+	if z == nil {
+		return ""
+	}
+	switch z.Kind {
+	case game.ZoneCommand, game.ZoneBattlefield, game.ZoneGraveyard, game.ZoneExile, game.ZoneStack:
+	default:
+		return ""
+	}
+	c, ok := g.LookupCardPtrForEffect(id)
+	if !ok || c.FaceDown {
+		return ""
+	}
+	return c.Name
+}
+
+// stampSignatureFor names each partner signature spell's own Oathbreaker
+// on its command-zone card (#10199, ADR 0249 §8), so the board can pair
+// the two and say which Oathbreaker each spell waits for. A no-op for a
+// player with one Oathbreaker, whose pairing is nil.
+// cards is viewOfZone(zone), one view per card in the same order.
+func stampSignatureFor(g *game.Game, cards []CardView, zone *game.Zone, pairing map[uuid.UUID]uuid.UUID, ids *idStrings) {
+	if len(pairing) == 0 || zone == nil || len(zone.Cards) != len(cards) {
+		return
+	}
+	for i := range zone.Cards {
+		if !zone.Cards[i].IsSignatureSpell {
+			continue
+		}
+		if walker, ok := pairing[zone.Cards[i].InstanceID]; ok {
+			cards[i].SignatureFor = ids.of(walker)
+			cards[i].SignatureForName = oathbreakerPublicName(g, walker)
+		}
+	}
 }
 
 // viewOfCounterShields projects a seat's live "can't be countered"
@@ -16161,6 +16214,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.IsCommander = false
 	out.IsCompanion = false
 	out.IsSignatureSpell = false
+	out.SignatureFor = ""
+	out.SignatureForName = ""
 	out.AttractionLights = nil
 	out.Sprocket = 0
 	out.Stickers = nil

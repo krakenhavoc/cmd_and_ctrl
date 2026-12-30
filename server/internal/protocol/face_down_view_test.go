@@ -277,6 +277,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		IsCommander:           true,
 		IsCompanion:           true,
 		IsSignatureSpell:      true,
+		SignatureFor:          "8d9c0a8e-0000-4000-8000-000000000001",
+		SignatureForName:      "Rowan Kenrith",
 		AttractionLights:      []int{2, 6},
 		Sprocket:              2,
 		Stickers:              []StickerView{{Kind: "ability", Text: "Menace", TicketCost: 2, Sheet: "Night Brushwagg Ringmaster"}},

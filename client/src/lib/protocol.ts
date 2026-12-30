@@ -7071,6 +7071,12 @@ export interface CardView extends CastSurfaceView {
   // #8522: an Oathbreaker deck's signature spell. Public; drives the
   // "Signature spell" tag in the command zone.
   is_signature_spell?: boolean;
+  // #10199 (ADR 0249 §8): a partner Oathbreaker deck's signature spell's
+  // own Oathbreaker, by instance ID, on the spell in its owner's command
+  // zone. Absent for a deck with one Oathbreaker. Public.
+  signature_for?: string;
+  // That Oathbreaker's name, while it sits face up in a public zone.
+  signature_for_name?: string;
   // ADR 0207: the numbers lit up on an Attraction (CR 717.1), ascending.
   // A roll to visit that matches one visits it. Absent on every other card.
   attraction_lights?: number[];
