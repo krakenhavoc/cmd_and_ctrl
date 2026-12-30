@@ -40,7 +40,6 @@ func TestParseCostTable(t *testing.T) {
 		{"{r}", want{required: []ColorRequirement{{Options: []string{"R"}}}}},
 
 		// Mixed generic + colored — classic Lightning Bolt / Bolt-alike costs.
-		{"{R}", want{required: []ColorRequirement{{Options: []string{"R"}}}}},
 		{"{1}{R}", want{generic: 1, required: []ColorRequirement{{Options: []string{"R"}}}}},
 		{"{2}{W}{W}", want{generic: 2, required: []ColorRequirement{
 			{Options: []string{"W"}}, {Options: []string{"W"}},
