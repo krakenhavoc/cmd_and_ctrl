@@ -109,8 +109,8 @@ import (
 //     own or a triggered row (#5083, #7141, #7477, judged58);
 //   - a CastPayoff anywhere but a triggered row, one that pays nothing,
 //     or one that names an unknown kind of spell (#6610);
-//   - InstantSorceryExtraTriggers anywhere but the card, or on a card
-//     with no TriggerDoubler (#6610);
+//   - InstantSorceryExtraTriggers or WizardExtraTriggers anywhere but the
+//     card, or on a card with no TriggerDoubler (#6610, #10226);
 //   - ControlPassesEachUpkeep anywhere but the card (#6924);
 //   - CopiesOwnAbilities anywhere but a triggered row (#6999);
 //   - EntryPowerDamage anywhere but a triggered row without Fires, and
@@ -288,7 +288,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.Draws < 0 || p.ControllerLosesLife < 0 || p.Discards < 0 || p.Lands < 0 ||
 		p.Tutors < 0 || p.SelfMillTutor < 0 || p.Tokens < 0 || p.Energy < 0 || p.Sweep.Amount < 0 ||
 		p.ExtraCombat < 0 || p.ExtraTurns < 0 || p.SkipsTurns < 0 || p.DamageToCreature < 0 || p.DamageEachOpponent < 0 || p.LifeGain < 0 ||
-		p.AwakenLand < 0 || p.ExtraLandDrops < 0 || p.LandfallExtraTriggers < 0 || p.InstantSorceryExtraTriggers < 0 || p.DeathExtraTriggers < 0 || p.LoseLifeEachOpponent < 0 || p.ExtraLoyaltyActivations < 0 || p.LandsUntapped < 0 || p.RefundsLands < 0 || p.Impulse < 0 || p.CreatureTokens < 0 || p.SourceCounters < 0 {
+		p.AwakenLand < 0 || p.ExtraLandDrops < 0 || p.LandfallExtraTriggers < 0 || p.InstantSorceryExtraTriggers < 0 || p.WizardExtraTriggers < 0 || p.DeathExtraTriggers < 0 || p.LoseLifeEachOpponent < 0 || p.ExtraLoyaltyActivations < 0 || p.LandsUntapped < 0 || p.RefundsLands < 0 || p.Impulse < 0 || p.CreatureTokens < 0 || p.SourceCounters < 0 {
 		fail("has a negative amount")
 	}
 	if p.PileSplit < 0 {
@@ -322,8 +322,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}
-	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter && c != game.DrawCountOpponentsLostLife && c != game.DrawCountSubtypeYouControl {
-		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power, creatures_with_plus_one_counter, opponents_lost_life or subtype_you_control (#6593, #6790, #6655, #7620, #8385)")
+	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter && c != game.DrawCountOpponentsLostLife && c != game.DrawCountSubtypeYouControl && c != game.DrawCountOneAndOtherInstantsSorceries {
+		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power, creatures_with_plus_one_counter, opponents_lost_life, subtype_you_control or one_and_other_instants_sorceries (#6593, #6790, #6655, #7620, #8385, #10226)")
 	}
 	if (p.DrawsCounted == game.DrawCountSubtypeYouControl) != (p.DrawCountSubtype != "") {
 		fail("sets DrawCountSubtype without DrawsCounted subtype_you_control, or that count without a subtype (#8385)")
@@ -412,6 +412,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.InstantSorceryExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets InstantSorceryExtraTriggers off the card — a cast-trigger doubler is the card's own static (#6610)")
+	}
+	if p.WizardExtraTriggers != 0 && slot != PurposeOnCard {
+		fail("sets WizardExtraTriggers off the card — a trigger doubler is the card's own static (#10226)")
 	}
 	if p.ControlPassesEachUpkeep && slot != PurposeOnCard {
 		fail("sets ControlPassesEachUpkeep off the card — who holds the permanent is the card's own fact (#6924)")
@@ -1736,6 +1739,9 @@ func CheckSpecPurposes(spec Spec) {
 	if spec.Purpose.InstantSorceryExtraTriggers != 0 && len(spec.TriggerDoublers) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares InstantSorceryExtraTriggers but has no TriggerDoubler: the purpose says what the static does (#6610)", name))
 	}
+	if spec.Purpose.WizardExtraTriggers != 0 && len(spec.TriggerDoublers) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares WizardExtraTriggers but has no TriggerDoubler: the purpose says what the static does (#10226)", name))
+	}
 	if spec.Purpose.DeathExtraTriggers != 0 && len(spec.TriggerDoublers) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DeathExtraTriggers but has no TriggerDoubler: the purpose says what the static does (#6610)", name))
 	}
@@ -1848,7 +1854,7 @@ func CheckConditionalPurposes(spec Spec) {
 			fail("nests Kicked or FaceUp")
 		case p.Targets != nil:
 			fail("declares Targets — a conditional purpose has no clause list of its own")
-		case p.Aura != "" || p.ExtraLandDrops != 0 || p.LandfallExtraTriggers != 0 || p.InstantSorceryExtraTriggers != 0 || p.DeathExtraTriggers != 0 || p.UntapsTappedEntries != "" || p.FlashCleanupSacrifice:
+		case p.Aura != "" || p.ExtraLandDrops != 0 || p.LandfallExtraTriggers != 0 || p.InstantSorceryExtraTriggers != 0 || p.WizardExtraTriggers != 0 || p.DeathExtraTriggers != 0 || p.UntapsTappedEntries != "" || p.FlashCleanupSacrifice:
 			fail("declares Aura, ExtraLandDrops, LandfallExtraTriggers, UntapsTappedEntries or FlashCleanupSacrifice, which are the card's own")
 		case p.DamagesUntargetedPlayer:
 			// #7313: nothing reads it here, like the answers below.

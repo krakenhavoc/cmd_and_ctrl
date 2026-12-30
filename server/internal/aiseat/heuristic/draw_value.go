@@ -80,6 +80,11 @@ func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 		// #8385 (subtype_draws.go): Champion of Dusk's Vampires.
 		n += float64(st.permanentsOfSubtype(ps.drawCountSubtype))
 	}
+	if ps.drawsCounted == drawsOneAndOtherSpells {
+		// #10226 (own_cast_draws.go): Lock and Load's one card and one
+		// for each instant and sorcery the bot cast before it this turn.
+		n += float64(1 + st.ownInstantsSorceriesCast(nil))
+	}
 	if ps.drawsCounted == drawsOpponentsLostLife {
 		// #7620 (after_combat_rows.go): Kaito, Bane of Nightmares' 0.
 		n += st.lifeLossDraws()

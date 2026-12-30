@@ -1671,6 +1671,13 @@ type Purpose struct {
 	// card whose Spec has a TriggerDoubler, as LandfallExtraTriggers;
 	// the heuristic multiplies the bot's cast payoffs by it.
 	InstantSorceryExtraTriggers int
+	// WizardExtraTriggers is how many additional times a triggered
+	// ability of a Shaman or of another Wizard its controller controls
+	// triggers (#10226): Harmonic Prodigy 1. Declared on the card slot
+	// only, of a card whose Spec has a TriggerDoubler, as
+	// InstantSorceryExtraTriggers; the heuristic counts the draws of its
+	// controller's Wizards' cast triggers by it.
+	WizardExtraTriggers int
 
 	// DeathExtraTriggers is how many additional times a triggered
 	// ability of a permanent its controller controls triggers when a
@@ -2522,6 +2529,11 @@ const (
 	// "where X is the number of Vampires you control", itself among them
 	// once it has entered).
 	DrawCountSubtypeYouControl DrawCount = "subtype_you_control"
+	// DrawCountOneAndOtherInstantsSorceries is one card plus one for each
+	// other instant and sorcery spell its controller has cast this turn
+	// (#10226: Lock and Load). A reader counts the casts as the spell
+	// resolves, so one still on the stack grows with every later cast.
+	DrawCountOneAndOtherInstantsSorceries DrawCount = "one_and_other_instants_sorceries"
 )
 
 // MillCount is Purpose.EachOpponentMillsCounted: what a counted mill of
@@ -4384,6 +4396,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExtraLandDrops:              p.ExtraLandDrops + o.ExtraLandDrops,
 		LandfallExtraTriggers:       p.LandfallExtraTriggers + o.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers + o.InstantSorceryExtraTriggers,
+		WizardExtraTriggers:         p.WizardExtraTriggers + o.WizardExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers + o.DeathExtraTriggers,
 		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep || o.ControlPassesEachUpkeep,
 		LoseLifeEachOpponent:        p.LoseLifeEachOpponent + o.LoseLifeEachOpponent,
