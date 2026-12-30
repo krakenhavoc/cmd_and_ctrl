@@ -299,7 +299,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 	// #4684: and a "Blight N" cost is one row per creature the seat
 	// could blight, since that creature is the activation's price.
 	for _, er := range e.expandBlightPicks(e.expandUnattachPicks(source.InstanceID, expandCostBranches(abilities))) {
-		row, ab, costBranch, unattach, blight := er.row, er.ab, er.branch, er.unattach, er.blight
+		row, ab, costBranch, unattach, blight := er.row, *er.ab, er.branch, er.unattach, er.blight
 		// #6148, CR 606.5: the loyalty cost as the engine charges it,
 		// combined with every addition on the board (Carth the Lion).
 		ab.Cost = g.LoyaltyAdjustedCostForEffect(e.seat, *source, ab.Cost)
