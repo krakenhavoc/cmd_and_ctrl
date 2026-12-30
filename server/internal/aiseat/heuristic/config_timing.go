@@ -301,6 +301,14 @@ type TimingConfig struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// HoldUpWeighsEveryAnchor keeps weighing holdUp's other reserves when
+	// the decision's line keeps one hold card's mana open, so a line that
+	// keeps a cheap hold but strands a dearer one is priced against the
+	// dearer one's hold set (holdup_kept_anchor.go, #10328). Off, the first
+	// reserve the line keeps ends the weighing. On in DefaultConfig; off
+	// in BaselineConfig and the arena's
+	// `heuristic-without:HoldUpWeighsEveryAnchor`.
+	HoldUpWeighsEveryAnchor bool
 	// HoldUpChargesTappedSources charges an activation whose cost taps
 	// a mana creature (station, crew, waterbend) for that creature's
 	// mana, when holdUp and ActivationsKeepAnswer ask whether it leaves
@@ -754,6 +762,8 @@ func timingDefaults(c *TimingConfig) {
 	// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 	c.HoldUpChargesRows = true
 	c.HoldUpChargesTappedSources = true
+	// #10328: and a line that keeps one hold is weighed against the rest.
+	c.HoldUpWeighsEveryAnchor = true
 	// #6770: and a hold chosen earlier this turn pays its margin once.
 	c.HoldUpKeepsTurn = true
 	// #8517: off; in neither direction did it change a game.
@@ -892,6 +902,7 @@ func timingBaseline(c *TimingConfig) {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.HoldUpChargesTappedSources = false
+	c.HoldUpWeighsEveryAnchor = false
 	c.HoldUpKeepsTurn = false
 	c.HoldCounterReadsGas = false
 	c.InstantKeepsHeldMana = false

@@ -67,7 +67,12 @@ func TestAChipAttackLetsNoHeldRemovalGo(t *testing.T) {
 			tc.table(&v)
 			const label = "Mortify the Raider"
 			in := input(0, v, passMove(0), castMove(t, 0, mine, label, cardTarget(atk.InstanceID)))
-			off := heuristic.DefaultConfig()
+			// #10335's HeldAttackerKeepsRemoval holds Mortify at a Raider the
+			// Wall blocks and survives: off in both, so this measures the
+			// chip rule alone.
+			on := heuristic.DefaultConfig()
+			on.HeldAttackerKeepsRemoval = false
+			off := on
 			off.HoldThroughChip = false
 			if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != label {
 				t.Fatalf("with the switch off the heuristic chose %q, want %q: the test shows nothing", got, label)
@@ -76,7 +81,7 @@ func TestAChipAttackLetsNoHeldRemovalGo(t *testing.T) {
 			if tc.hold {
 				want = "Pass priority"
 			}
-			if d := decide(t, heuristic.New(), in); chose(t, in, d) != want {
+			if d := decide(t, heuristic.NewWithConfig(on), in); chose(t, in, d) != want {
 				t.Errorf("chose %q (%q), want %q", chose(t, in, d), d.Reason, want)
 			}
 		})

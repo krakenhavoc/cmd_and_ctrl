@@ -895,6 +895,14 @@ type AnswerConfig struct {
 	// `heuristic-without:KeepAnswersForCommanders`) every answer held
 	// lowers the bar.
 	KeepAnswersForCommanders bool
+	// KeepAnswersForLethalCommander sets one instant answer aside while
+	// a live opponent's commander in the command zone would deal the bot
+	// lethal commander damage with its next hit, and with only that one
+	// in hand casts it only at a target priced LethalBonus or more
+	// (keep_answers_commanders.go, #10322). Off (the baseline and
+	// `heuristic-without:KeepAnswersForLethalCommander`) a commander
+	// already cast holds no answer back.
+	KeepAnswersForLethalCommander bool
 	// KeepAnswersReadBareModes reads a chosen mode that declares no
 	// purpose of its own with the card's purpose when keepsAnswer asks
 	// whether a pick is removal (keep_answers_modes.go), as
@@ -1153,6 +1161,14 @@ type AnswerConfig struct {
 	// Squirrel Mob beat 2 to Squirrel Sovereign and 3 to Mob, which
 	// kills both. On in DefaultConfig; off in BaselineConfig.
 	DamageLordShrink bool
+	// DamageReflectBack charges, in DamageByKills's price, the damage an
+	// opponent's ReflectsDamageOf row (Wrathful Raptors, Wrathful Red
+	// Dragon) hands back to the bot for what a division deals its
+	// creatures of that subtype, and refuses a division whose reflection
+	// takes the bot's last life (damage_reflect_back.go, #10330). Off,
+	// the arena's `heuristic-without:DamageReflectBack`, that damage is
+	// free, as before. On in DefaultConfig; off in BaselineConfig.
+	DamageReflectBack bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -1557,6 +1573,16 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:CombatOverHoldsRemoval`)
 	// an attacker still releases it after it has dealt its damage.
 	CombatOverHoldsRemoval bool
+	// HeldAttackerKeepsRemoval keeps HoldInstantRemoval's combat release
+	// from letting the removal go at an attacker the bot's own creature
+	// holds: on an opponent's turn, an attacker at the bot that an
+	// untapped creature of the bot can block and survive (before blocks),
+	// or that only the bot's surviving blockers block (after them), each
+	// blocker counted against one attacker (held_attacker_hold.go,
+	// #10335). Off (the baseline and the arena's
+	// `heuristic-without:HeldAttackerKeepsRemoval`) any attacker at the
+	// bot lets it go, as before.
+	HeldAttackerKeepsRemoval bool
 	// PriceVoteSweeps prices a sweep the votes decide (Mob Verdict,
 	// game.Sweep.ByVote) by the votes it expects: each opponent's chance
 	// of each number of votes, the creatures and the life that many
@@ -1667,6 +1693,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswersThroughStack = true
 	// #8399: nor does one the uncast commanders will want.
 	c.KeepAnswersForCommanders = true
+	// #10322: and so does a cast one whose next hit kills.
+	c.KeepAnswersForLethalCommander = true
 	// A kept answer's bare mode reads the card's "remove".
 	c.KeepAnswersReadBareModes = true
 	// #6793: a Descent that kills the bot first is worth answering.
@@ -1738,6 +1766,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalSeesLeaving = true
 	// #8073: a lord's death shrinks a damaged blocker into lethal.
 	c.DamageLordShrink = true
+	// #10330: an opponent's Wrathful Raptors hands the damage back.
+	c.DamageReflectBack = true
 	// #6699: no destroy at an indestructible permanent.
 	c.PriceDestroyIndestructible = true
 	// #8669: and what a destroy row's pick's controller keeps.
@@ -1983,6 +2013,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #7627: removal while its pick makes it cheap.
 	c.DiscountReleasesRemoval = true
 	c.CombatOverHoldsRemoval = true
+	// #10335: nor at an attacker the bot's own creature holds.
+	c.HeldAttackerKeepsRemoval = true
 	// #7777: Mob Verdict is priced by the votes it expects.
 	c.PriceVoteSweeps = true
 	// #7682: a sweep is priced net of what it gives back.
@@ -2060,6 +2092,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.KeepAnswersSkipsCounters = false
 	c.KeepAnswersThroughStack = false
 	c.KeepAnswersForCommanders = false
+	c.KeepAnswersForLethalCommander = false
 	c.KeepAnswersReadBareModes = false
 	c.AnswerSymmetricDamage = false
 	c.AnswerHandMill = false
@@ -2097,6 +2130,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceCombatDoom = false
 	c.RemovalSeesLeaving = false
 	c.DamageLordShrink = false
+	c.DamageReflectBack = false
 	c.PriceDestroyIndestructible = false
 	c.DestroyRowsSeeKeptPicks = false
 	c.PriceVictimDies = false
@@ -2212,6 +2246,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.StunReadsModeBullet = false
 	c.DiscountReleasesRemoval = false
 	c.CombatOverHoldsRemoval = false
+	c.HeldAttackerKeepsRemoval = false
 	c.PriceVoteSweeps = false
 	c.PriceSweepReturns = false
 	c.PriceKickedEach = false
