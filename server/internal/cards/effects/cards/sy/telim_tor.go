@@ -20,7 +20,8 @@ import (
 // (CR 611.2c), so only creatures that are attacking and have flanking
 // then get +1/+1, Telim'Tor among them, and flanking gained or lost later
 // changes nothing. "Attacking creatures" is every attacker, not only
-// yours.
+// yours. It is AttackingCreaturesGetUntilEOT narrowed to flanking, so the
+// trigger-order check can read it (#8852).
 //
 // No simplification.
 func init() {
@@ -32,7 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.RetiredFlankingRow("Telim'Tor"),
 			effects.WheneverThisAttacks("Telim'Tor — all attacking creatures with flanking get +1/+1 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.AttackingCreature(), effects.HasKeyword(game.KeywordFlanking)), Power: 1, Toughness: 1,
+				effects.Do(effects.AttackingCreaturesGetUntilEOT{WithKeyword: game.KeywordFlanking, Power: 1, Toughness: 1,
 					Label: "Telim'Tor — attacking creatures with flanking get +1/+1"})),
 		},
 	})

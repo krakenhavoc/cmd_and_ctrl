@@ -1281,6 +1281,15 @@ type FootprintStep struct {
 	// creatures get +1/+1", Iroh, Firebending Instructor, #8852): there a
 	// token created attacking joins it (addAttackerSetReadLocked).
 	Attacking bool
+	// WithKeyword narrows a FootprintPumpEachCreature step with Attacking
+	// to the attackers that have this keyword as it resolves ("attacking
+	// creatures with flying get +2/+0", Kangee, Sky Warden; Telim'Tor's
+	// flanking attackers, #8852). Every attacker is still declared read
+	// and pumped, which can only ask more. The step reads a keyword, so it
+	// is no keyword tie (keywordTieSteps): a grant of keywords beside it
+	// asks. It is refused while a static could change a keyword
+	// (keywordStaticOnBoardLocked).
+	WithKeyword string
 	// LandCreatures narrows a FootprintPumpEachCreature step to the land
 	// creatures the item's controller controls ("land creatures you
 	// control get +X/+X", Jyoti, Moag Ancient, #9903): the set that can

@@ -23,6 +23,10 @@ import (
 // many creatures it blocks (CR 509.3a, selfBlocksOnce), and "blocking
 // creatures" is every blocker, not only yours.
 //
+// The attack trigger is AttackingCreaturesGetUntilEOT narrowed to flying,
+// so the trigger-order check can read it (#8852). The block trigger is
+// still a plain BoostUntilEOT, which the check doesn't describe.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -32,7 +36,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Kangee, Sky Warden — attacking creatures with flying get +2/+0 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.AttackingCreature(), effects.HasKeyword("flying")), Power: 2,
+				effects.Do(effects.AttackingCreaturesGetUntilEOT{WithKeyword: "flying", Power: 2,
 					Label: "Kangee, Sky Warden — attacking creatures with flying get +2/+0"})),
 			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SelfBlocksOnce(ev, source)

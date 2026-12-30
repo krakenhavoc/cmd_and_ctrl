@@ -11999,3 +11999,45 @@ counted it for every batch that moved a card, though it applies only to a destru
 
 **Back-out.** Taking the umbra armor check out of `footprintDestroyableLocked` and the reactor rule brings the prompt
 back.
+
+## Amendment 2026-12-30 (hundred and sixty-fourth) — Kangee and Telim'Tor's attackers with a keyword (#8852) · Accepted · S75
+
+#8852's group 2 (the hundred and forty-second amendment, trig173) left two rows asking "The game can't yet compare X's
+trigger with the others" beside every trigger in their batch: Kangee, Sky Warden's "whenever Kangee attacks, attacking
+creatures with flying get +2/+0" and Telim'Tor's "whenever Telim'Tor attacks, all attacking creatures with flanking get
++1/+1". Their set is the attackers narrowed by a keyword, and the keyword-grant check read every team pump as reading no
+keyword, so the plain `Attacking` step would have let a grant of flying beside Kangee through.
+
+`FootprintStep.WithKeyword` narrows a `FootprintPumpEachCreature` step with `Attacking` to the attackers with that
+keyword as the item resolves (the set is locked then, CR 611.2c). The step's read is `Attacking`'s: every attacker,
+whoever controls it, is declared read and pumped, which can only ask more, and a token created attacking joins the set
+(CR 506.3). Two things are new, because the step reads a keyword:
+
+- It is no keyword tie and not keyword blind (`keywordTieSteps`), so any item of the keyword write class beside it
+  (a grant of keywords to creatures, a token copy's static grant) keeps the batch asking.
+- It is refused while the board has a continuous effect that could change a keyword partway through the batch
+  (`keywordStaticOnBoardLocked`): a static of a permanent, an emblem, a plane or a card in another zone in layers 1 to 6,
+  or a scoped record with a duration other than the turn, the combat, the next turn or for good. A scoped record from a
+  resolved spell applies to the objects it locked in. Printed keywords and keyword counters are on the attacker itself,
+  which another item changes only by writing it, and the step reads each attacker.
+
+`effects.AttackingCreaturesGetUntilEOT{WithKeyword}` declares it; Kangee's attack trigger and Telim'Tor's use it, with
+their labels kept. A pump that lowers a value still declares nothing.
+
+### What still asks
+
+- Kangee's block trigger ("blocking creatures with flying get +0/+2") is still a plain `BoostUntilEOT`. No step reads
+  the set of blockers yet.
+- Kangee or Telim'Tor beside a keyword grant, under a static in layers 1 to 6 (Levitation), or beside a token created
+  attacking (Satya's copy).
+
+### Tests
+
+- `effects/tests/to/trigger_independence_keyword_attacker_pump_8852_test.go`: Kangee, Telim'Tor and Iroh attacking
+  together don't ask (on develop `e017c40f1` it asked "can't yet compare Kangee's trigger") and end at 6, 4 and 3 power.
+  Beside Satya's attacking copy of Kangee it still asks, for a reason read off the footprint; beside Salvation Colossus's
+  grant and under Levitation it still asks.
+- `game/trigger_keyword_grant_9903_test.go`: a `WithKeyword` step is neither a keyword tie nor keyword blind.
+- `effects/tests/ex/footprint_conformance_test.go`: `AttackingCreaturesGetUntilEOT:flying`.
+
+**Back-out.** Putting `BoostUntilEOT` back on the two rows brings the prompt back.

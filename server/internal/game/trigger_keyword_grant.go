@@ -130,8 +130,10 @@ func keywordTieSteps(steps []FootprintStep) bool {
 		case FootprintPumpEachCreature:
 			// A team pump declares a footprint only when it lowers
 			// nothing (PumpEachCreatureYouControl, Salvation Colossus
-			// beside Aetherstorm Roc's counter, #9903).
-			if s.N < 0 {
+			// beside Aetherstorm Roc's counter, #9903). One narrowed to
+			// the attackers with a keyword reads that keyword (Kangee,
+			// Sky Warden, #8852), so a grant changes what it pumps.
+			if s.N < 0 || s.WithKeyword != "" {
 				return false
 			}
 		case FootprintKeywordsOnYourCreatures:

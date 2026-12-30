@@ -37,7 +37,12 @@ const FootprintPumpEachCreature FootprintKind = "pump_each_creature"
 // the set is the land creatures: every land and creature of the
 // controller's is read, and a land entering joins it (landSetReads).
 // AmountFromSourcePower sizes the pump by the source's power, read as
-// footprintSourcePowerLocked reads it.
+// footprintSourcePowerLocked reads it. With Attacking, WithKeyword narrows
+// the set to the attackers that have a keyword as the item resolves
+// (Kangee, Sky Warden's flying attackers; Telim'Tor's flanking ones,
+// #8852): the read is the same, every attacker declared pumped, and the
+// step reads that keyword, so it is no keyword tie (keywordTieSteps) and
+// is refused while a static on the board could change a keyword.
 //
 // Caller must hold g.mu.
 func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
@@ -58,9 +63,15 @@ func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem, s Footp
 		if s.Subtype != "" || s.LandCreatures {
 			return false
 		}
+		if s.WithKeyword != "" && g.keywordStaticOnBoardLocked() {
+			// Which attackers have the keyword could change partway
+			// through the batch with what a static grants or takes
+			// away, which no step declares (#8852).
+			return false
+		}
 		return g.addAttackerSetPumpLocked(a, t, false)
 	}
-	if s.Subtype != "" && s.LandCreatures {
+	if s.Subtype != "" && s.LandCreatures || s.WithKeyword != "" {
 		return false
 	}
 	you := t.Controller
@@ -92,4 +103,43 @@ func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem, s Footp
 	}
 	a.creatureSetReads = true
 	return true
+}
+
+// keywordStaticOnBoardLocked reports a continuous effect that could change
+// which permanents have a keyword while a batch resolves (#8852): a static
+// of a permanent, an emblem, a plane or a card in another zone in layers 1
+// to 6 (a copy, a control change, a text or type change that takes an
+// ability away, or a grant or removal of abilities), whoever it applies
+// to, since its condition or its affected set can change with what
+// another item does. A scoped record from a resolved spell or ability
+// applies to the objects it locked in (CR 611.2c) and stays as it is
+// until its duration ends, so it is read past unless it lasts for some
+// other span than the turn, the combat or the next turn, or for good.
+// Printed keywords, and counters that grant one, are on the permanent
+// itself: another item changes them only by writing it, which the step's
+// read of each attacker sees. An effect type this does not list counts.
+//
+// Caller must hold g.mu.
+func (g *Game) keywordStaticOnBoardLocked() bool {
+	for i := range g.ScopedEffects {
+		switch g.ScopedEffects[i].Duration.Kind {
+		case UntilEndOfTurn, UntilYourNextTurn, UntilEndOfCombat, Indefinite:
+		default:
+			return true
+		}
+	}
+	scoped := len(g.scopedContinuousEffectsLocked())
+	for _, eff := range g.activeStaticAbilitiesLocked()[scoped:] {
+		switch e := eff.(type) {
+		case keywordCounterEffect, suspectedEffect, honeCounterEffect, basePTCounterEffect:
+			// Each a fixed change to the one permanent it names.
+		case staticContinuousEffect:
+			if e.ability.Layer <= Layer6Ability {
+				return true
+			}
+		default:
+			return true
+		}
+	}
+	return false
 }
