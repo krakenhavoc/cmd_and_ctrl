@@ -19,7 +19,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // bound to choose under. The amount is read off the triggering event
 // (item.Trigger.Event.Amount, ADR 0041 P9), fixed as of the moment the
 // trigger fired, so a pump or shrink after damage doesn't change it:
-// "that many" is the damage that was dealt.
+// "that many" is the damage that was dealt. It is an effects.Do of
+// DrawThatMany, so the row declares its draw to the trigger-order check
+// (#8680).
 //
 // No simplification.
 func init() {
@@ -34,9 +36,7 @@ func init() {
 				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo:   ThisDealtCombatDamageToAPlayer,
 				Key:         "Cold-Eyed Selkie — draw that many cards",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return DrawCards{Player: item.Controller, N: item.Trigger.Event.Amount}.Apply(NewContext(g, item))
-				},
+				Effect:      Do(DrawThatMany{}),
 			}, "Cold-Eyed Selkie — draw that many cards?", ColdEyedSelkieDraws),
 		},
 	})

@@ -248,8 +248,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// and you gain X life", X the power it left with.
 	"ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch": {step: effects.ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch{}, diedSource: true, targetPlayer: true},
 	"TheSubjectDealsDamageEqualToItsPowerToEachOpponent":  {step: effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{}, subject: true},
-	"DrawCards": {step: effects.DrawCards{N: 2}},
-	"MillCards": {step: effects.MillCards{N: 2}},
+	"DrawCards":    {step: effects.DrawCards{N: 2}},
+	"DrawThatMany": {step: effects.DrawThatMany{}, damaged: true},
+	"MillCards":    {step: effects.MillCards{N: 2}},
 	// #8129: Stella Lee's impulse draw, both windows.
 	"ExileTopYouMayPlay":                 {step: effects.ExileTopYouMayPlay{N: 2}},
 	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
