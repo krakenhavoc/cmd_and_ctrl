@@ -113,6 +113,11 @@ type castParams struct {
 	// worth keeping, each only while the cast stays affordable without it
 	// (keepLocks). Omitted without the hook.
 	LockedSources []string `json:"locked_sources,omitempty"`
+	// FloatFor is the card the seat casts next (own-pool, #10161): what
+	// Options.FloatSpareFor names, on every cast of another card. The
+	// auto-tapper may float this cast's spare mana for it. Omitted
+	// without the option.
+	FloatFor string `json:"float_for,omitempty"`
 	// Face is the printed face being cast or played (ADR 0034).
 	// Omitted — the front — for every single-faced card.
 	Face int `json:"face,omitempty"`
@@ -2439,6 +2444,7 @@ func (e *enumerator) castMoveEmitter(
 				Strict:             true,
 				AutoTap:            true,
 				LockedSources:      idStrings(locks),
+				FloatFor:           e.floatForWire(card.InstanceID),
 				// ADR 0034: `card` has already had SetFace applied by
 				// the caller, so ActiveFace IS the face this move casts.
 				Face: card.ActiveFace,

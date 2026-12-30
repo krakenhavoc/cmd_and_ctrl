@@ -72263,6 +72263,7 @@ pendingChoices[].assist.announce.params.ExileIDs[]	custom(uuid.UUID)
 pendingChoices[].assist.announce.params.ExilePermanentIDs	array
 pendingChoices[].assist.announce.params.ExilePermanentIDs[]	custom(uuid.UUID)
 pendingChoices[].assist.announce.params.Face	number:int
+pendingChoices[].assist.announce.params.FloatFor	custom(uuid.UUID)
 pendingChoices[].assist.announce.params.ForceCast	bool
 pendingChoices[].assist.announce.params.FromZone	string
 pendingChoices[].assist.announce.params.Fuse	bool
@@ -86838,6 +86839,7 @@ pendingChoices[].parked.cast.params.ExileIDs[]	custom(uuid.UUID)
 pendingChoices[].parked.cast.params.ExilePermanentIDs	array
 pendingChoices[].parked.cast.params.ExilePermanentIDs[]	custom(uuid.UUID)
 pendingChoices[].parked.cast.params.Face	number:int
+pendingChoices[].parked.cast.params.FloatFor	custom(uuid.UUID)
 pendingChoices[].parked.cast.params.ForceCast	bool
 pendingChoices[].parked.cast.params.FromZone	string
 pendingChoices[].parked.cast.params.Fuse	bool

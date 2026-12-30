@@ -884,6 +884,10 @@ func dispatch(g *game.Game, a Action) error {
 			// list (permanents the player has reserved).
 			AutoTap       bool     `json:"auto_tap,omitempty"`
 			LockedSources []string `json:"locked_sources,omitempty"`
+			// own-pool (#10161): the card cast next, which the
+			// auto-tapper may float this cast's spare mana for
+			// (game.CastSpellParams.FloatFor). Ordering only.
+			FloatFor string `json:"float_for,omitempty"`
 			// S21 sub-PR 5 — cards paid to an additional cost of the
 			// form "As an additional cost to cast this spell,
 			// discard a card". Empty for every card without one.
@@ -1194,6 +1198,13 @@ func dispatch(g *game.Game, a Action) error {
 				}
 				params.LockedSources = append(params.LockedSources, id)
 			}
+		}
+		if p.FloatFor != "" {
+			id, err := uuid.Parse(p.FloatFor)
+			if err != nil {
+				return fmt.Errorf("cast_spell float_for: %w", err)
+			}
+			params.FloatFor = id
 		}
 		if len(p.Targets) > 0 {
 			params.Targets = make([]game.TargetRef, 0, len(p.Targets))
