@@ -11493,7 +11493,7 @@ may draw that many cards" was a closure.
 **Back-out.** Putting the closure back on the two cards brings the prompt back; reverting `sameOptionalDraw`'s count
 check lets unequal "draw that many" pairs through.
 
-## Amendment 2026-12-30 (hundred and forty-ninth) — Norn's Wellspring's scry and Selhoff Occultist's mill (#8726) · Accepted · S75
+## Amendment 2026-12-30 (hundred and fiftieth) — Norn's Wellspring's scry and Selhoff Occultist's mill (#8726) · Accepted · S75
 
 #8726's library, hand and graveyard group: two death payoffs whose bodies were closures, so beside Blood Artist the
 batch asked "The game can't yet compare X's trigger with the others".
