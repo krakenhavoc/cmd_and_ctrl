@@ -42,3 +42,35 @@ func TestJumpStartDiscardIsPricedAsADiscard(t *testing.T) {
 		t.Errorf("the jump-start is %.2f with AltDiscardByCard and %.2f without: want above and below passing", on, off)
 	}
 }
+
+// TestJumpStartTakesTheEndStepLeftoverBar pins
+// Config.LeftoverAltDiscardCasts (#7983, leftover_alt_discard.go): moved
+// to the end step before the bot's turn, judged65's jump-start pitching a
+// spare land takes LeftoverThreshold, as Thrill of Possibility's discard
+// does (#6756), and is cast. Without the switch its land discard keeps it
+// at InstantThreshold, and the bot passes into its own turn.
+func TestJumpStartTakesTheEndStepLeftoverBar(t *testing.T) {
+	in := issue7652Position(t, "judged-438da013-1639-s1").Input
+	me := in.View.Turn.PriorityHolder
+	if in.View.Turn.NextSeat == nil || *in.View.Turn.NextSeat != me {
+		t.Fatal("the bot is not next to take a turn; the test needs the turn before its own")
+	}
+	in.View.Turn.Step = "end"
+	in.View.Turn.Phase = "ending"
+	in.View.Turn.Upcoming = nil
+	jumped := func(pol *heuristic.Policy) bool {
+		d, err := pol.Decide(context.Background(), in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d.Index >= 0 && strings.HasPrefix(in.Moves[d.Index].Label, "Cast Radical Idea from graveyard")
+	}
+	if !jumped(heuristic.New()) {
+		t.Errorf("end step before the bot's turn: passed; want the jump-start pitching a land")
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.LeftoverAltDiscardCasts = false
+	if jumped(heuristic.NewWithConfig(cfg)) {
+		t.Errorf("switch off: jump-started; the test no longer shows the old pass")
+	}
+}
