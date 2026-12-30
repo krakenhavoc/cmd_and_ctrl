@@ -501,6 +501,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// counters the ability, so its pick is no pick (ward_targets.go).
 		if p.cfg.PriceUnpaidWard {
 			targets = st.dropUnpaidWard(targets, p.cfg.FaceDownWard)
+			// #10224 (ward_trigger_answer.go): nor one whose ward's life
+			// the confirm would then decline.
+			targets = p.dropDeclinedWard(st, ch, targets)
 			// A suspect or goad by the whole body it turns away.
 			if ch != nil && ch.PickTarget != nil && !ch.PickTarget.Beneficial && goadsPick(st.ownPickText(ch)) {
 				text := st.ownPickText(ch)
