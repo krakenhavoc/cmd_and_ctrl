@@ -602,6 +602,19 @@ const (
 	// is a Squirrel, instead create two tokens that are copies of it",
 	// #9883): the target's characteristics are read through the layers.
 	FootprintCreateTokenCopyOfTarget FootprintKind = "create_token_copy_of_target"
+	// FootprintCreateTokenCopyOfSubject: one token that is a copy of the
+	// permanent whose entering triggered the item (its Trigger.Object on
+	// an EventETB), made for that permanent's controller (Isle of
+	// Vesuva's "whenever a nontoken creature enters, its controller
+	// creates a token that's a copy of that creature", #8089). The copy
+	// is read exactly as FootprintCreateTokenCopyOfSource reads its own,
+	// off the subject's copiable values, and refused for the same
+	// definitions. It is described only while the subject is that object
+	// on the battlefield under the item's controller: a copy made for
+	// another player, or from a creature already gone (CR 608.2h), is
+	// refused, and so is a creature copy whose toughness is 0 or less (CR
+	// 704.5f). The subject is read, so another item that changes it ties.
+	FootprintCreateTokenCopyOfSubject FootprintKind = "create_token_copy_of_subject"
 	// FootprintPayEnergy: "you may pay N {E}. If you do, <Paid>" (#8489),
 	// asked and paid as the item resolves (CR 118.12). The controller's
 	// energy is read and removed, so an item that changes it ties with the
@@ -4040,7 +4053,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed,
+			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintCreateTokenCopyOfSubject, FootprintAddPhases, FootprintIncreaseSpeed,
 			FootprintLeaverOpponentsGainLife:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
@@ -4113,7 +4126,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases,
+			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintCreateTokenCopyOfSubject, FootprintAddPhases,
 			FootprintIncreaseSpeed, FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
 		case FootprintNextSpellPromise:
 			// Nothing is picked as it resolves (#8746).
@@ -5715,6 +5728,25 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 	case FootprintCreateTokenCopyOfSource:
 		if !g.addTokenCopyOfLocked(a, t, t.SourceCardID, false) {
+			return false
+		}
+	case FootprintCreateTokenCopyOfSubject:
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		subject := t.Trigger.Object
+		a.reads[subject.ID] = true
+		c, ok := g.LookupCardForEffect(subject.ID)
+		if !ok || c.ObjectEpoch != subject.Epoch || c.Controller != you {
+			return false
+		}
+		if z := g.findCardZoneLocked(subject.ID); z == nil || z.Kind != ZoneBattlefield {
+			return false
+		}
+		if src, ok := g.TokenCopySourceForEffect(subject.ID); !ok || src.IsCreature() && src.Toughness <= 0 {
+			return false
+		}
+		if !g.addTokenCopyOfLocked(a, t, subject.ID, false) {
 			return false
 		}
 	case FootprintCreateTokenCopyOfTarget:
