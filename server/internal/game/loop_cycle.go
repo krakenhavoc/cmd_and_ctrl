@@ -79,6 +79,12 @@ const (
 	// loopBeatAuto: a prompt answered from a standing answer (ADR 0127).
 	// Somebody chose that answer, so it makes the loop optional.
 	loopBeatAuto = "a"
+	// loopBeatOrder: the order chosen for triggers put on the stack
+	// together (CR 603.3b), by hand or from a standing answer (#10142).
+	// Like a target, it is a choice inside mandatory actions: every
+	// order puts the same triggers on the stack, so it is no way to
+	// stop the loop.
+	loopBeatOrder = "o"
 )
 
 // LoopCycleKind says whether a detected cycle holds a choice.
@@ -143,7 +149,8 @@ func cloneLoopCycle(c *LoopCycle) *LoopCycle {
 // LoopBeat is one beat of the detector's history.
 type LoopBeat struct {
 	// Tag is "r|<kind>|<label>|<controller>" for a resolution, or one
-	// of loopBeatDecision, loopBeatTarget and loopBeatAuto.
+	// of loopBeatDecision, loopBeatTarget, loopBeatAuto and
+	// loopBeatOrder.
 	Tag string `json:"t"`
 	// Shape fingerprints the board's structure at a resolution.
 	Shape string `json:"s,omitempty"`
@@ -280,7 +287,11 @@ func loopPeriod(beats []LoopBeat) int {
 
 func loopPeriodHolds(beats []LoopBeat, p int) bool {
 	n := len(beats)
-	var net []int
+	// One iteration's net change, per layout of the numbers: beats of
+	// one layout must all have moved by the same amount. Beats inside an
+	// iteration may differ in layout, since the stack's counts are among
+	// the numbers (#10142).
+	nets := map[string][]int{}
 	for i := n - (loopCycleIterations-1)*p; i < n; i++ {
 		a, b := beats[i-p], beats[i]
 		if a.Tag != b.Tag || a.Shape != b.Shape || a.Keys != b.Keys || len(a.Vals) != len(b.Vals) {
@@ -293,8 +304,9 @@ func loopPeriodHolds(beats []LoopBeat, p int) bool {
 		for k := range d {
 			d[k] = b.Vals[k] - a.Vals[k]
 		}
-		if net == nil {
-			net = d
+		net, ok := nets[b.Keys]
+		if !ok {
+			nets[b.Keys] = d
 			continue
 		}
 		for k := range d {
@@ -323,6 +335,20 @@ func (g *Game) raiseLoopCycleLocked(period []LoopBeat, names []string, owners []
 		if d == 0 {
 			continue
 		}
+		if strings.HasPrefix(names[k], loopStackPrefix) {
+			if d < 0 {
+				// The stack shrinks each time round: a batch of the
+				// same trigger draining, which ends. No loop.
+				return
+			}
+			if loopStackGrowthNeutral(names[k]) {
+				// #10142: abilities piling up under the loop never
+				// resolve while it runs and nothing counts them, so
+				// they are not progress toward an end. Not a net change
+				// the table is shown, either.
+				continue
+			}
+		}
 		c.Net = append(c.Net, LoopDelta{Player: owners[k], What: names[k], Amount: d})
 		if g.loopDeltaBoundsLocked(owners[k], names[k], d) {
 			bounded = true
@@ -338,7 +364,7 @@ func (g *Game) raiseLoopCycleLocked(period []LoopBeat, names []string, owners []
 	for i := range period {
 		b := &period[i]
 		if !b.resolution() {
-			if b.Tag != loopBeatTarget {
+			if b.Tag != loopBeatTarget && b.Tag != loopBeatOrder {
 				c.Kind = LoopCycleOptional
 			}
 			continue
@@ -535,7 +561,6 @@ func (g *Game) loopShapeLocked() string {
 		Active  int              `json:"active"`
 		Plan    int              `json:"plan,omitempty"`
 		Live    int              `json:"live"`
-		Stack   []LoopStackEntry `json:"stack,omitempty"`
 		Waiting []LoopStackEntry `json:"waiting,omitempty"`
 		Pending []string         `json:"pending,omitempty"`
 		Board   []perm           `json:"board,omitempty"`
@@ -550,9 +575,10 @@ func (g *Game) loopShapeLocked() string {
 	// leaves the queue alone and is still seen, and so is one that
 	// adds a phase every time it uses one up.
 	shape.Plan = len(g.TurnPlan)
-	for _, item := range g.stackItemsBySeqLocked() {
-		shape.Stack = append(shape.Stack, LoopStackEntry{Kind: item.Kind, Label: item.Label, Controller: item.Controller})
-	}
+	// #10142: the stack is counted in the numbers (loopStackCountsLocked),
+	// not fingerprinted here, so a loop that leaves the same ability
+	// under itself each time round (Hangarback Walker's Thopter trigger
+	// under Luminous Broodmoth's return) keeps its shape.
 	for _, it := range g.PendingTriggers {
 		if it != nil {
 			shape.Waiting = append(shape.Waiting, LoopStackEntry{Kind: it.Kind, Label: it.Label, Controller: it.Controller})
@@ -615,6 +641,7 @@ func (g *Game) loopVecLocked() (names []string, owners []uuid.UUID, vals []int) 
 			damage[c.Controller] += c.DamageMarked
 		}
 	}
+	stack := g.loopStackCountsLocked()
 	for _, p := range g.loopTotalsLocked().Players {
 		add := func(name string, v int) {
 			names = append(names, name)
@@ -639,8 +666,63 @@ func (g *Game) loopVecLocked() (names []string, owners []uuid.UUID, vals []int) 
 		for _, k := range sortedKeys(p.OnPermanents) {
 			add("permanent:"+k, p.OnPermanents[k])
 		}
+		counts := stack[p.ID]
+		for _, k := range sortedKeys(counts) {
+			add(k, counts[k])
+		}
 	}
 	return names, owners, vals
+}
+
+// loopStackPrefix starts the name of a count of stack objects among the
+// numbers a loop may change (#10142).
+const loopStackPrefix = "stack:"
+
+// loopStackCountsLocked counts the stack's objects per controller, by
+// kind and label: "stack:triggered:Hangarback Walker — …". Caller must
+// hold g.mu.
+func (g *Game) loopStackCountsLocked() map[uuid.UUID]map[string]int {
+	out := map[uuid.UUID]map[string]int{}
+	for _, item := range g.stackItemsBySeqLocked() {
+		if item == nil {
+			continue
+		}
+		m := out[item.Controller]
+		if m == nil {
+			m = map[string]int{}
+			out[item.Controller] = m
+		}
+		m[loopStackPrefix+string(item.Kind)+":"+item.Label]++
+	}
+	return out
+}
+
+// loopStackGrowthNeutral reports whether more of the stack objects named
+// `what` each time round is no change toward an end: a triggered or
+// activated ability left under the loop. A spell copy piling up is
+// treated like a card count, since a total may yet count spells.
+func loopStackGrowthNeutral(what string) bool {
+	rest := strings.TrimPrefix(what, loopStackPrefix)
+	return strings.HasPrefix(rest, string(StackItemTriggered)+":") || strings.HasPrefix(rest, string(StackItemActivated)+":")
+}
+
+// answerTriggerOrderChoiceLocked takes an answered trigger-order prompt
+// out of the queue (#10142). The order is a choice inside mandatory
+// actions, as a target is (loopBeatOrder), so a loop of mandatory
+// triggers that asks for an order each time round stays mandatory and
+// CR 104.4b's draw can still find it. A standing answer leaves ADR
+// 0055's run alone, as any standing answer does. Caller must hold g.mu.
+func (g *Game) answerTriggerOrderChoiceLocked(idx int, auto bool) {
+	if idx < 0 || idx >= len(g.PendingChoices) {
+		return
+	}
+	g.removeChoiceAtLocked(idx)
+	if auto {
+		g.noteLoopDecisionBeatLocked(loopBeatOrder)
+		g.TurnTally.LoopRepeat = nil
+		return
+	}
+	g.notePlayerDecisionAsLocked(loopBeatOrder)
 }
 
 func sortedKeys(m map[string]int) []string {

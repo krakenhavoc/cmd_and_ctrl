@@ -5588,7 +5588,8 @@ func (g *Game) ResolveTriggerOrderRemember(choiceID, chooserID uuid.UUID, resolu
 // restarting the CR 732 loop run (ADR 0127 §7) — and puts its items in
 // resolutionOrder, then runs the drain again. Caller must hold g.mu.
 func (g *Game) applyTriggerOrderLocked(idx int, resolutionOrder []uuid.UUID, auto bool) {
-	g.answerChoiceLocked(idx, auto)
+	// #10142: an order is no way to stop a loop (loopBeatOrder).
+	g.answerTriggerOrderChoiceLocked(idx, auto)
 
 	// Rebuild PendingTriggers: other seats' items keep their
 	// positions; this seat's prompted items are replaced, in place
