@@ -1611,6 +1611,10 @@ type triggerAccess struct {
 	// untaps every land under the item's controller as it resolves
 	// (#8346): a land entering before it is untapped, one after is not.
 	landSetReads bool
+	// anyLandSetReads is set when a FootprintUntapUpToLands step picks
+	// among every land on the battlefield as it resolves (#10049): a land
+	// another item puts onto the battlefield, under any player, joins it.
+	anyLandSetReads bool
 	// counteredUntapReads is set when a FootprintUntapCounteredYouControl
 	// step untaps every permanent with a counter under the item's
 	// controller as it resolves (#8741).
@@ -2961,6 +2965,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.artifactCreatureSetReads || b.landSetReads || b.landReads || b.artifactValueReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
+	// b picks among every land on the battlefield as it resolves (#10049),
+	// and a can put a land onto the battlefield under anyone.
+	if b.anyLandSetReads && g.landMayEnterLocked(a) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+	}
 	// b untaps its controller's permanents with counters on them (#8741),
 	// and a can add one to them.
 	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) || b.nonlandUntapReads && entersTappedUnder(a, b.controller) {
@@ -4101,8 +4110,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			// Counters on, damage to or an untap of the entering object
 			// (#8439, #8487, #8538), a destroyed target,
 			// or the source sacrificed (#8617): it reveals nothing.
-		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl:
-			// All three act on permanents everyone sees (#8572).
+		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl, FootprintUntapUpToLands:
+			// All four act on permanents everyone sees (#8572, #10049).
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
@@ -5558,6 +5567,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// Nothing to record: see the kind.
 	case FootprintSacrificeAnyDrawAndLose:
 		return g.addSacrificeAnyDrawAndLoseLocked(a, t)
+	case FootprintUntapUpToLands:
+		return g.addUntapUpToLandsLocked(a, t)
 	case FootprintReturnTargetByExperience:
 		return g.addReturnTargetByExperienceStepLocked(a, you, targets)
 	case FootprintDamagedPlayerExilesTop:
