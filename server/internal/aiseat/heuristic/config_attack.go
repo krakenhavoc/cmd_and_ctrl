@@ -412,6 +412,14 @@ type AttackConfig struct {
 	// (attack_deck_out.go, #7563; CR 704.5b): Ambling Stormshell from a
 	// library of two. On in DefaultConfig; off in BaselineConfig.
 	AttackDrawsCheckLibrary bool
+	// AttackDrawsCountTeamRows adds to AttackDrawsCheckLibrary's count
+	// the draws of the bot's mandatory creature_attacks rows on other
+	// permanents (attack_deck_out.go, #10265): The Ur-Dragon's "whenever
+	// one or more Dragons you control attack, draw that many cards", one
+	// card for the attacker and one for each attacker of the row's
+	// subtype already declared. On in DefaultConfig; off in
+	// BaselineConfig.
+	AttackDrawsCountTeamRows bool
 	// AttackMillsKeepLibrary keeps home an attacker whose own mandatory
 	// attack trigger (a declared self_attacks row's SelfMills) mills the
 	// bot's library under the floor MillsKeepLibrary keeps, unless the
@@ -1483,6 +1491,7 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceInitiativeRetakes = true
 	// #7563: no attack whose own trigger decks the bot.
 	c.AttackDrawsCheckLibrary = true
+	c.AttackDrawsCountTeamRows = true
 	// #8654: nor one whose own attack trigger mills it under the floor.
 	c.AttackMillsKeepLibrary = true
 	// #3615: Aetherize answers an attack, not a board.
@@ -1857,6 +1866,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceInitiativeRows = false
 	c.PriceInitiativeRetakes = false
 	c.AttackDrawsCheckLibrary = false
+	c.AttackDrawsCountTeamRows = false
 	c.AttackMillsKeepLibrary = false
 	c.PriceAttackerSweeps = false
 	c.PriceNinjutsu = false
