@@ -52,7 +52,7 @@ func init() {
 				Activated: []effects.ActivatedAbility{{
 					Label:   "{T}: Untap another target permanent.",
 					Cost:    effects.TapCost(),
-					Targets: effects.Another(effects.TargetPermanent("another target permanent")),
+					Targets: effects.Beneficial(effects.Another(effects.TargetPermanent("another target permanent"))),
 					Effect:  effects.UntapEachLegalTarget,
 				}},
 				Text: "{T}: Untap another target permanent.",

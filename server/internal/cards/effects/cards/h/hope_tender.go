@@ -23,7 +23,7 @@ func init() {
 			{
 				Label:   "{1}, {T}: Untap target land.",
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
-				Targets: effects.TargetPermanent("target land", effects.Land()),
+				Targets: effects.Beneficial(effects.TargetPermanent("target land", effects.Land())),
 				Effect:  effects.B22UntapEachLegalTarget,
 			},
 			{

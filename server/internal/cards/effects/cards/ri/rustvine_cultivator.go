@@ -31,7 +31,7 @@ func init() {
 			{
 				Label:   "{T}, Remove an oil counter from this creature: Untap target land.",
 				Cost:    effects.Plus(effects.TapCost(), effects.RemoveCountersFromThis(effects.OilCounter, 1)),
-				Targets: effects.TargetPermanent("target land", effects.Land()),
+				Targets: effects.Beneficial(effects.TargetPermanent("target land", effects.Land())),
 				Effect:  effects.UntapEachLegalTarget,
 			},
 		},

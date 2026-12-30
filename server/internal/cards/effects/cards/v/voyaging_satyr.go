@@ -19,7 +19,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Untap target land.",
 			Cost:    effects.TapCost(),
-			Targets: effects.TargetPermanent("target land", effects.Land()),
+			Targets: effects.Beneficial(effects.TargetPermanent("target land", effects.Land())),
 			Effect:  effects.B22UntapEachLegalTarget,
 		}},
 	})

@@ -32,6 +32,17 @@ import "math"
 // card now with the turn the bot needed to win. Off (BaselineConfig and
 // the arena's `heuristic-drawspastnextturn`) the draw is priced as
 // before.
+//
+// #10285: an opponent's hand-counted mill (Folio of Fancies' "each
+// opponent mills cards equal to the number of cards in their hand") takes
+// the bot's hand from its library on that opponent's turn, so every card
+// a draw adds to the hand is one more card the mill takes. In data182's
+// seed 18210008 (turn 41) simic-ramp cast Pull from Tomorrow for X=20 at a
+// library of 32 under group-hug's Folio, which also lifts the hand cap:
+// it kept 26 cards, the Folio milled the 12 left, and it decked at 55
+// life. With an opposing live permanent that declares such a mill, the
+// next turn's cards also count the bot's hand after the draw (capped at
+// its maximum hand size, if it has one).
 
 // nextTurnCards is how many cards the bot's library loses before its
 // next chance to act on its own turn: the library clock, rounded up.
@@ -45,7 +56,39 @@ func (p *Policy) drawLeavesNoTurn(st *state, lib, n float64) bool {
 	if !p.cfg.DrawsKeepNextTurn || n <= 0 {
 		return false
 	}
-	return lib-n < p.nextTurnCards(st)
+	return lib-n < p.nextTurnCards(st)+st.handMillAfterDraw(n)
+}
+
+// handMillAfterDraw is how many cards a live opponent's hand-counted mill
+// takes from the bot's library after it draws n: its hand then, at most
+// its maximum hand size. Zero when no opponent controls such a mill.
+func (st *state) handMillAfterDraw(n float64) float64 {
+	if st.view == nil || st.seat == nil || !st.opponentHandMill() {
+		return 0
+	}
+	h := float64(st.seat.Hand.Count) + n
+	if m := st.seat.MaxHandSize; m >= 0 && h > float64(m) {
+		h = float64(m)
+	}
+	return h
+}
+
+// opponentHandMill reports whether a live opponent controls a permanent
+// with an activated ability that mills each opponent by the cards in
+// their hand.
+func (st *state) opponentHandMill() bool {
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if !st.isOpponent(c.Controller) {
+			continue
+		}
+		for _, r := range c.AbilityRows {
+			if r.Kind == "activated" && r.Purpose != nil && r.Purpose.EachOpponentMillsCounted == "cards_in_their_hand" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // refusedDraw reports whether a spell's priced value v is a draw refused

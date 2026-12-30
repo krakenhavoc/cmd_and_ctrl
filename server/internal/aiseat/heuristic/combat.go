@@ -1147,6 +1147,11 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 // the defender's job harder, and damage prevention is not modelled, so
 // it errs toward "not lethal" wherever it errs.
 func unblockedPower(st *state, defender string, attackers, blockers []*protocol.CardView) int {
+	return st.unblockedMemo(defender, attackers, blockers)
+}
+
+// unblockedPowerNow is unblockedPower, asked afresh.
+func unblockedPowerNow(st *state, defender string, attackers, blockers []*protocol.CardView) int {
 	through, _ := matchBlocks(st.menaceBlocks, attackers, blockers, func(a, b *protocol.CardView) bool {
 		return couldBlock(st, defender, a, b)
 	})

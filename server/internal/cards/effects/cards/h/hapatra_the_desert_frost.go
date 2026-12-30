@@ -31,7 +31,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}: Untap target creature.",
 			Cost:    effects.ManaCost("{2}{U}"),
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:  effects.UntapTheTarget,
 		}},
 	})

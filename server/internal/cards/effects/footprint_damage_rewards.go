@@ -119,3 +119,31 @@ func (s MayPutGraveyardTargetUnderYou) Apply(ctx *Context) error {
 func (s MayPutGraveyardTargetUnderYou) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintMayPutGraveyardTargetUnderYou}, s.Choice.Question != ""
 }
+
+// ExileGraveyardCreatureForToken is "exile target creature card from a
+// graveyard. If you do, create a <Template> token. Put a +1/+1 counter on
+// it if the exiled card's mana value is CounterAtManaValue or greater"
+// (Summoner's Sending, #8461). Exile is the card's own resolution, whose
+// keyed tails are on-disk identities, so the step runs it unchanged. Its
+// footprint is game.FootprintExileGraveyardCardByType with the token as
+// its one option.
+type ExileGraveyardCreatureForToken struct {
+	Template           game.Card
+	CounterAtManaValue int
+	Exile              Effect
+}
+
+func (s ExileGraveyardCreatureForToken) Apply(ctx *Context) error {
+	if s.Exile == nil {
+		return nil
+	}
+	return s.Exile(ctx.Game, ctx.Item)
+}
+
+func (s ExileGraveyardCreatureForToken) Footprint() (game.FootprintStep, bool) {
+	o, ok := CreateToken{Template: s.Template, N: 1}.Footprint()
+	if !ok || s.Exile == nil || !s.Template.IsCreature() {
+		return game.FootprintStep{}, false
+	}
+	return game.FootprintStep{Kind: game.FootprintExileGraveyardCardByType, Options: []game.FootprintStep{o}, CounterAtManaValue: s.CounterAtManaValue}, true
+}

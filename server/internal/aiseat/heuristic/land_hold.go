@@ -29,6 +29,13 @@ import (
 // stack empty, plays instead the land drop priced highest by the general
 // scoring, when that price clears the pass threshold. The hold is
 // decided again in the next window, with the land's mana counted.
+//
+// A bounce land is not played there while no other land of the bot's is
+// tapped (holdBounceCostsMana, #10277): it enters tapped and returns an
+// untapped land, so it takes away mana the hold was keeping. In
+// judged-b7b38529-137-s0 (judged152, seed 15251100 round 3) the bot held
+// three lands for Putrefy, played Golgari Rot Farm "before the hold",
+// returned a Forest, and could not cast Putrefy on the opponent's turn.
 
 // landBeforeHold returns the land drop to play in place of the pass d.
 func (p *Policy) landBeforeHold(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
@@ -38,7 +45,7 @@ func (p *Policy) landBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 	}
 	best, bestVal := -1, p.cfg.PassThreshold
 	for i := range moves {
-		if moves[i].Kind == legal.KindLand && st.generalVals[i] > bestVal {
+		if moves[i].Kind == legal.KindLand && st.generalVals[i] > bestVal && !holdBounceCostsMana(st, moves[i]) {
 			best, bestVal = i, st.generalVals[i]
 		}
 	}
@@ -46,6 +53,23 @@ func (p *Policy) landBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 		return d, false
 	}
 	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("land drop before the hold (%s) (+%.2f)", d.Reason, bestVal)}, true
+}
+
+// holdBounceCostsMana reports that land drop m is a bounce land
+// (Purpose.ReturnsLandOnEntry) with no tapped land of the bot's to
+// return, so playing it before the hold costs the hold an untapped land
+// (#10277). The bounce land itself enters tapped; it is not counted.
+func holdBounceCostsMana(st *state, m legal.Move) bool {
+	c := st.castSource(decode[castParams](m.Params).InstanceID)
+	if c == nil || c.Purpose == nil || !c.Purpose.ReturnsLandOnEntry {
+		return false
+	}
+	for _, b := range st.bfCards() {
+		if b.Controller == st.me && isLand(b) && b.Tapped {
+			return false
+		}
+	}
+	return true
 }
 
 // landBeforeX is #6902's Config.LandBeforeX: an X spell waits for the

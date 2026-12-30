@@ -296,6 +296,13 @@ type CardFlowConfig struct {
 	// `heuristic-without:SacrificeDrawsReadLibrary`) a sacrifice is priced
 	// as if the library were deep, as before.
 	SacrificeDrawsReadLibrary bool
+	// CastCopiesCountOwnDraws counts a cast's own declared draw once more
+	// for each copy its copy engines and storm make of it
+	// (own_cast_draws.go, #10256): Treasure Cruise under Thousand-Year
+	// Storm and Veyran. Needs PriceLibraryClock. Off (the baseline and
+	// `heuristic-without:CastCopiesCountOwnDraws`) only the you_cast rows
+	// it sets off are counted on its copies, as before.
+	CastCopiesCountOwnDraws bool
 	// LibraryFloorGatesLands refuses a land drop whose own declared
 	// landfall rows (Zimone's manifest dread) and a land search whose lands
 	// and landfall take the bot's library under the library clock's floor
@@ -715,6 +722,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #10253: Korvold's draws for the bot's own sacrifices.
 	c.SacrificeDrawsReadLibrary = true
 	c.DrawsKeepNextTurn = true
+	c.CastCopiesCountOwnDraws = true
 	// #8237: and a land drop or search under its floor.
 	c.LibraryFloorGatesLands = true
 	// #7959: Blue Sun's Zenith draws the bot its X.
@@ -889,6 +897,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceLibraryClock = false
 	c.SacrificeDrawsReadLibrary = false
 	c.DrawsKeepNextTurn = false
+	c.CastCopiesCountOwnDraws = false
 	c.LibraryFloorGatesLands = false
 	c.PriceTargetDrawsX = false
 	c.EnergyXDrawsToRoom = false

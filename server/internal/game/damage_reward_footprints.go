@@ -28,6 +28,10 @@ const (
 	// a creature card, the one for a land card, and the one for a card that
 	// is neither (Misfortune Teller). A card in a graveyard keeps its types,
 	// so they are read now; an item that moves the card first ties on it.
+	// With one option the target is a creature card and Options[0] is its
+	// reward, a token that gets a +1/+1 counter when the card's mana value
+	// is at least CounterAtManaValue (Summoner's Sending, #8461). The mana
+	// value is read now too.
 	FootprintExileGraveyardCardByType FootprintKind = "exile_graveyard_card_by_type"
 
 	// FootprintMayPutGraveyardTargetUnderYou: the item's controller may put
@@ -139,7 +143,7 @@ func (g *Game) graveyardTargetLocked(targets []uuid.UUID) (Card, bool) {
 // Caller must hold g.mu.
 func (g *Game) addExileGraveyardCardByTypeLocked(a *triggerAccess, t *StackItem, s FootprintStep, targets []uuid.UUID) bool {
 	c, ok := g.graveyardTargetLocked(targets)
-	if !ok || len(s.Options) != 3 {
+	if !ok || len(s.Options) != 3 && (len(s.Options) != 1 || !c.IsCreature()) {
 		return false
 	}
 	a.writes[c.InstanceID] = true
@@ -151,13 +155,17 @@ func (g *Game) addExileGraveyardCardByTypeLocked(a *triggerAccess, t *StackItem,
 	}
 	var rewards []FootprintStep
 	if c.IsCreature() {
-		rewards = append(rewards, s.Options[0])
+		r := s.Options[0]
+		if s.CounterAtManaValue > 0 && c.ManaValue() >= s.CounterAtManaValue {
+			r.TokenPlusOneCounters++
+		}
+		rewards = append(rewards, r)
 		g.addTokenDeathOnEntryLocked(a)
 	}
-	if c.IsLand() {
+	if len(s.Options) == 3 && c.IsLand() {
 		rewards = append(rewards, s.Options[1])
 	}
-	if len(rewards) == 0 {
+	if len(s.Options) == 3 && len(rewards) == 0 {
 		rewards = append(rewards, s.Options[2])
 	}
 	for _, r := range rewards {

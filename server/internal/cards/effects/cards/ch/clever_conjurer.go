@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:        "Mage Hand — {T}: Untap target permanent not named Clever Conjurer. Activate only as a sorcery.",
 			Cost:         effects.TapCost(),
-			Targets:      effects.TargetPermanent("target permanent not named Clever Conjurer", notConjurer),
+			Targets:      effects.Beneficial(effects.TargetPermanent("target permanent not named Clever Conjurer", notConjurer)),
 			SorcerySpeed: true,
 			Effect:       effects.UntapTheTarget,
 		}},

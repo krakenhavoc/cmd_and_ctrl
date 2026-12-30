@@ -41,7 +41,7 @@ func init() {
 			Label:     quirionRangerLabel,
 			Cost:      effects.ReturnAPermanentToHand("a Forest you control", effects.HasSubtype("Forest")),
 			Condition: effects.OncePerTurnActivation(quirionRangerLabel),
-			Targets:   effects.TargetCreature("target creature"),
+			Targets:   effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:    effects.UntapTheTarget,
 		}},
 	})

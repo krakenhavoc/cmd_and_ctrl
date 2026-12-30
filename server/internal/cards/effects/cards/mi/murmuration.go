@@ -26,7 +26,7 @@ func init() {
 		Name:         "Murmuration",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
-			effects.B16Anthem(effects.Cmdr2S41BirdsYouControl, 1, 1),
+			murmurationAnthem(),
 			effects.B16GrantKeywords(effects.Cmdr2S41BirdsYouControl, "vigilance"),
 		},
 		Triggered: []game.TriggeredAbility{
@@ -35,4 +35,14 @@ func init() {
 				effects.Do(effects.CreateTokensForEachSpellYouCastThisTurn{Template: effects.TokenCard("1/2 blue Bird with flying named Storm Crow")})),
 		},
 	})
+}
+
+// murmurationAnthem is "Birds you control get +1/+1": which creatures it
+// applies to depends only on their controllers and types, so it declares
+// ReadsCreaturesOnly (#8540) and a graveyard card leaving can't change it
+// (#8461, Summoner's Sending beside it).
+func murmurationAnthem() game.StaticAbility {
+	st := effects.B16Anthem(effects.Cmdr2S41BirdsYouControl, 1, 1)
+	st.ReadsCreaturesOnly = true
+	return st
 }

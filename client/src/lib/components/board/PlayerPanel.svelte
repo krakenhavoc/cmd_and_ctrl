@@ -2012,6 +2012,31 @@
     overflow-y: auto;
     overflow-x: hidden;
   }
+  /* #10280: on a phone a top-row opponent's rail is taller than its short
+     panel and scrolls, and its piles are at the end: the exile pile was
+     below the fold at every table, and with a vanguard tile in the rail
+     the library and graveyard too. On a short panel the three piles are
+     one row of small thumbs, as beside the avatar from 600px up (the
+     labels are gone on a flipped rail; each tile's title and aria-label
+     still name it), the rail's gaps are 4px, and a seat with a vanguard
+     has a smaller portrait. A container query, so it reads this panel's
+     height: the bottom row's tall panels keep their piles as they are. */
+  @media (max-width: 599px) {
+    @container (max-height: 359px) {
+      .panel.opponent.flipped > .rail {
+        gap: 4px;
+      }
+      .panel.opponent.flipped > .rail:has(> .vanguard-room) {
+        --avatar-size-base: 56px;
+      }
+      .panel.opponent.flipped > .rail > :global(.pile-bar) {
+        --thumb-w: 26px;
+        --thumb-h: 36px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2px;
+      }
+    }
+  }
   /* #2336: your board is sized by relevance, as in Arena, in every
      layout. Creatures get the largest cards. Lands and other permanents
      behind them are about half that size. The hand shows its top 40%
@@ -2605,6 +2630,33 @@
   }
   .flipped .rail :global(.pile .label) {
     display: none;
+  }
+  /* #10260: on a phone a flipped opponent's commander sits at the top of
+     its battlefield column, left of the rail, and nothing kept it there:
+     a second card (an Oathbreaker's signature spell, a partner) ran on
+     under the seat's avatar and life. With two or more cards the strip is
+     now no wider than the room left of the avatar, and so is each card;
+     a card that does not fit beside the one before it goes under it,
+     whole, tax corner and all. The room is the battlefield column and the
+     column gap, then the rail's border, padding and half its spare width
+     beside the portrait, less the strip's own 11px inset and a 4px gap.
+     One card is drawn as before. Only on a tall panel (the bottom row's),
+     which has the height to stack them: the top row's panels are short,
+     their cards small, and they stay as they were. */
+  @media (max-width: 599px) {
+    @container (min-height: 360px) {
+      .panel.opponent.flipped :global(.command-strip) {
+        --strip-room: calc(
+          max(0px, 100cqw - var(--rail-w) - 6px) +
+            (var(--rail-w) - 9px - var(--avatar-size-base) * var(--card-scale, 1)) / 2
+        );
+        /* One card (--strip-cards, CommandStrip) is not held to it. */
+        --strip-fit: calc(var(--strip-room) + max(0px, (2 - var(--strip-cards, 1)) * 1000px));
+        --strip-h: min(calc(var(--card-h, 130px) * 0.42), var(--strip-fit) * 7 / 5);
+        flex-wrap: wrap;
+        max-width: var(--strip-fit);
+      }
+    }
   }
 
   /* ADR 0232: a seat's vanguard and Rank card. They stand by its commander
