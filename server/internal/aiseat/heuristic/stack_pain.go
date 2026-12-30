@@ -49,10 +49,16 @@ import (
 // that deals damage to the bot when tapped (painfulMana's reading). A
 // source that needs mana in (a filter land) is left out.
 func (st *state) painUnits(mm manaModel) []manaUnit {
+	return st.painUnitsWithout(mm, "")
+}
+
+// painUnitsWithout is painUnits without the source skip, whose own cost
+// taps it (#9987: an activation's).
+func (st *state) painUnitsWithout(mm manaModel, skip string) []manaUnit {
 	var out []manaUnit
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.Tapped {
+		if c.Controller != st.me || c.Tapped || skip != "" && c.InstanceID == skip {
 			continue
 		}
 		src, ok := manaSourceOf(c, mm)
