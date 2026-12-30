@@ -143,6 +143,14 @@ type BodyConfig struct {
 	// #9304). Off, that host is priced as removal like any other. On in
 	// DefaultConfig; off in BaselineConfig.
 	RestrictionAuraSkipsRestricted bool
+	// RestrictionAuraPricesWhatItTakes prices such an Aura on an opponent's
+	// creature by the share of the creature's worth its restrictions take
+	// (restriction_aura.go, #9336): its attacks, its blocks while the bot has
+	// an attacker the host could block, and its activated and mana abilities
+	// when the Aura stops those too. Its triggers and statics stay. Off, the
+	// host is priced as removal of the whole creature. On in DefaultConfig;
+	// off in BaselineConfig.
+	RestrictionAuraPricesWhatItTakes bool
 	// AuraSkipsDoomedHosts prices a buff Aura on one of the bot's own
 	// permanents that the stack already removes (stack_doom.go) at
 	// nothing, cast or put onto the battlefield (aura_host.go, #9328).
@@ -1126,6 +1134,7 @@ func bodyDefaults(c *BodyConfig) {
 	// #10136: and a curse spares the teammate's permanents too.
 	c.HarmAuraSparesTeammate = true
 	c.RestrictionAuraSkipsRestricted = true
+	c.RestrictionAuraPricesWhatItTakes = true
 	c.AuraSkipsDoomedHosts = true
 	c.TokenWeight = 0.50
 	c.BestowShare = 0.25
@@ -1409,6 +1418,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceAuraPurpose = false
 	c.HarmAuraSparesTeammate = false
 	c.RestrictionAuraSkipsRestricted = false
+	c.RestrictionAuraPricesWhatItTakes = false
 	c.AuraSkipsDoomedHosts = false
 	c.ShareAuraBenefit = false
 	c.AuraRemovalRisk = false

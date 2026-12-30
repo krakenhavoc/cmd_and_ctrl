@@ -1116,6 +1116,12 @@ type PurposeView struct {
 	// to the permanent it enchants. Absent when the card declares none.
 	// Not an amount, like Answers.
 	Aura string `json:"aura,omitempty"`
+	// AuraRestricts is what a harm Aura that only restricts stops its host
+	// doing, in the vocabulary of CardView.Restrictions ("cant_attack",
+	// "cant_block", "cant_activate", "cant_activate_mana"): Pacifism's two,
+	// Arrest's four (game.Purpose.AuraRestricts, #9336). Absent for any
+	// other card. A pointer so PurposeView stays comparable.
+	AuraRestricts *[]string `json:"aura_restricts,omitempty"`
 	// EnchantedPlayerDraws: on each turn of the player this Aura enchants,
 	// that player and the Aura's controller each draw this many cards
 	// (#9072): Tenuous Truce 1. Beside aura "benefit" only that player
@@ -1160,6 +1166,7 @@ func (p *PurposeView) Priced() bool {
 	q.Answers = nil
 	q.Saves = nil
 	q.Aura = ""
+	q.AuraRestricts = nil
 	q.FlashCleanupSacrifice = false
 	// What it does only when kicked or turned face up is read by the
 	// cast that pays the kicker and the special action that turns it up
@@ -2768,6 +2775,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				PerPlayer: r.PerPlayer, TotalPowerCounters: r.TotalPowerCounters,
 			}
 		}
+	}
+	if names := p.AuraRestricts.Names(); len(names) > 0 {
+		v.AuraRestricts = &names
 	}
 	return v
 }
