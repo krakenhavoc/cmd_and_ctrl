@@ -19,13 +19,7 @@ import (
 // No simplification.
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
-	pump := game.StaticAbility{
-		Label:     "Delirium — Gets +3/+0" + delirium,
-		Layer:     game.Layer7PT,
-		SubLayer:  game.SubLayer7C_Modify,
-		AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
-		Apply:     effects.PumpBy(3, 0),
-	}
+	pump := effects.DeliriumSelfPump("Delirium — Gets +3/+0"+delirium, 3, 0)
 	effects.Register(effects.Spec{
 		OracleID:     "558fe476-edbd-4f18-86ee-6d7f61331789",
 		Name:         "Moldgraf Scavenger",

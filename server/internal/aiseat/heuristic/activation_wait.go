@@ -83,6 +83,11 @@ func cardFlowEffect(row *protocol.ActivatedAbilityView) bool {
 // waitsOffTurn reports whether m is an activation that waits for a later
 // window under Config.ActivationsWaitOffTurn.
 func (p *Policy) waitsOffTurn(st *state, moves []legal.Move, m legal.Move) bool {
+	if p.decayedTokensWait(st, m) {
+		// #10172 (decayed_tokens_wait.go): tokens that could neither
+		// attack this turn nor ever block.
+		return true
+	}
 	if !p.cfg.ActivationsWaitOffTurn || !st.sorcerySpeed || st.seat == nil || m.Kind != legal.KindActivate {
 		return false
 	}

@@ -67,16 +67,8 @@ type equipSplit struct {
 // equipSplitValue judges an equip of src as the file comment says. ruled is
 // false when the other rules keep it.
 func (p *Policy) equipSplitValue(st *state, src *protocol.CardView, cp activateParams, mana int) (v float64, ruled bool) {
-	if !p.cfg.EquipSplitsKill || src == nil || src.Controller != st.me || st.view == nil || !st.myTurn ||
-		st.step != "precombat_main" || len(st.stack) > 0 {
-		return 0, false
-	}
-	if row := rowAt(src, cp.AbilityIndex); row == nil || !row.Equip {
-		return 0, false
-	}
-	host, target := st.attach.hostOf(src), equipTarget(st, cp)
-	if host == nil || target == nil || host.InstanceID == target.InstanceID ||
-		host.Controller != st.me || target.Controller != st.me || !isCreature(host) || !isCreature(target) {
+	host, target := p.splitPair(st, src, cp)
+	if host == nil {
 		return 0, false
 	}
 	if h := p.splitMoves; h != nil && h.seat == st.me && h.turn == st.turn && h.ids[src.InstanceID] {
@@ -108,6 +100,24 @@ func (p *Policy) equipSplitValue(st *state, src *protocol.CardView, cp activateP
 	return v, true
 }
 
+// splitPair is the Equipment's host and the equip's target when this rule
+// may judge the equip, nil when the other rules keep it.
+func (p *Policy) splitPair(st *state, src *protocol.CardView, cp activateParams) (host, target *protocol.CardView) {
+	if !p.cfg.EquipSplitsKill || src == nil || src.Controller != st.me || st.view == nil || !st.myTurn ||
+		st.step != "precombat_main" || len(st.stack) > 0 {
+		return nil, nil
+	}
+	if row := rowAt(src, cp.AbilityIndex); row == nil || !row.Equip {
+		return nil, nil
+	}
+	host, target = st.attach.hostOf(src), equipTarget(st, cp)
+	if host == nil || target == nil || host.InstanceID == target.InstanceID ||
+		host.Controller != st.me || target.Controller != st.me || !isCreature(host) || !isCreature(target) {
+		return nil, nil
+	}
+	return host, target
+}
+
 func splitKey(src, target *protocol.CardView) string {
 	return src.InstanceID + ">" + target.InstanceID
 }
@@ -135,20 +145,13 @@ func (p *Policy) noteSplitMove(st *state, moves []legal.Move, d aiseat.Decision)
 // judgeEquipSplit compares the planned attacks with src on host and on
 // target.
 func (p *Policy) judgeEquipSplit(st *state, src, host, target *protocol.CardView) equipSplit {
-	g, ok := splitGrant(src)
-	if !ok || target.SummoningSick || target.Toughness+g.Toughness <= target.DamageMarked ||
-		(!couldAttack(host) && !couldAttack(target)) {
+	g, ok := p.splitInReach(st, src, host, target)
+	if !ok {
 		return equipSplit{}
 	}
-	inReach := false
-	for _, o := range st.opps {
-		if !o.Eliminated && o.Life > 0 && !o.CantLoseLife && !o.NoDamage &&
-			p.teamDamage(st, o, nil, map[string]*protocol.PumpView{target.InstanceID: &g}, nil, nil, nil, false, nil, p.spareMana(st)) >= o.Life {
-			inReach = true
-			break
-		}
-	}
-	if !inReach {
+	// #9944 (equip_dry_run_cap.go): past the decision's dry runs, the
+	// other rules keep the move.
+	if !p.equipRunAllowed(st, src, target) {
 		return equipSplit{}
 	}
 	before := p.splitOf(st, *st.view, p.hasteBase(st))
@@ -166,6 +169,24 @@ func (p *Policy) judgeEquipSplit(st *state, src, host, target *protocol.CardView
 		v += p.shieldMoveValue(st, host, target)
 	}
 	return equipSplit{ruled: true, better: c > 0, addsKill: after.kills > before.kills, value: v}
+}
+
+// splitInReach is src's grant when judgeEquipSplit asks the planner about
+// moving it from host to target: target can take it and attack, and with it
+// the bot's attack reaches a kill.
+func (p *Policy) splitInReach(st *state, src, host, target *protocol.CardView) (protocol.PumpView, bool) {
+	g, ok := splitGrant(src)
+	if !ok || target.SummoningSick || target.Toughness+g.Toughness <= target.DamageMarked ||
+		(!couldAttack(host) && !couldAttack(target)) {
+		return g, false
+	}
+	for _, o := range st.opps {
+		if !o.Eliminated && o.Life > 0 && !o.CantLoseLife && !o.NoDamage &&
+			p.teamDamage(st, o, nil, map[string]*protocol.PumpView{target.InstanceID: &g}, nil, nil, nil, false, nil, p.spareMana(st)) >= o.Life {
+			return g, true
+		}
+	}
+	return g, false
 }
 
 // splitOf reads attack sent, declared from view.

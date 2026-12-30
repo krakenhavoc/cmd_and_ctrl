@@ -290,6 +290,16 @@ type GraveyardConfig struct {
 	// baseline and `heuristic-without:PriceGraveyardLock`) it is a plain
 	// permanent.
 	PriceGraveyardLock bool
+	// StackExileIsNoReanimation stops an opposing stack item that is
+	// itself a graveyard exile (Ghost Vacuum, Scavenging Ooze, Cling to
+	// Dust: its row or spell declares the graveyard answer or exiles its
+	// pick) from counting as a reanimation that HoldGraveyardExileRows
+	// answers (graveyard_exile_opposing.go, #9677, bot276: Nihil Spellbomb was
+	// sacrificed at +5.30 to exile the one card Ghost Vacuum was already
+	// exiling). Off (the baseline and
+	// `heuristic-without:StackExileIsNoReanimation`) any opposing item
+	// aimed at a graveyard card ends the hold.
+	StackExileIsNoReanimation bool
 	// PriceMillCost prices a "Mill N cards" cost (#3870,
 	// legal.MoveCost.Mill; mill_cost.go): each milled card at what a
 	// dredge already pays for one (millValue, the graveyard's fuel
@@ -596,6 +606,14 @@ type GraveyardConfig struct {
 	// (BaselineConfig, the arena's `heuristic-without:ReturnPricesSaver`)
 	// the saver is priced as its body.
 	ReturnPricesSaver bool
+	// PriceGraveyardCount credits a surveil or a discard that closes the
+	// graveyard count one of the bot's own creatures waits for (delirium's
+	// four card types, threshold's seven cards, the card's
+	// `graveyard_count`) with the P/T that creature then gets
+	// (graveyard_count.go, #9163). Off (BaselineConfig, the arena's
+	// `heuristic-without:PriceGraveyardCount`) each binned card is priced
+	// by its draw alone.
+	PriceGraveyardCount bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -753,6 +771,10 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceLibraryTopReturns = true
 	// #6699: Mother of Runes comes back for the creature she protects.
 	c.ReturnPricesSaver = true
+	// #9677: an opposing graveyard exile is no reanimation to answer.
+	c.StackExileIsNoReanimation = true
+	// #9163: a surveil beside Grim Flayer bins what turns delirium on.
+	c.PriceGraveyardCount = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
@@ -836,4 +858,6 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.SmallestSetPerCard = false
 	c.PriceLibraryTopReturns = false
 	c.ReturnPricesSaver = false
+	c.StackExileIsNoReanimation = false
+	c.PriceGraveyardCount = false
 }

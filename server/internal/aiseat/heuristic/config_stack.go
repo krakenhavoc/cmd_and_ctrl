@@ -50,6 +50,14 @@ type StackConfig struct {
 	// Denial kept up over an equip at 1 life. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolifeguard`.
 	CounterGuardsLife bool
+	// CounterGuardsSignature holds a counterspell at KillGuardValue while
+	// an opponent's castable team-pump signature spell (Overrun in its
+	// command zone, its Oathbreaker on the battlefield) turns that
+	// opponent's next attack into the bot's death (signature_guard.go,
+	// #10179): Swan Song kept up over Hangarback Walker. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CounterGuardsSignature`.
+	CounterGuardsSignature bool
 	// CounterReanimations prices a counter at an opponent's spell with a
 	// declared reanimation (Dread Return, Reanimate) at no less than the
 	// body it returns, times the leader boost (counter_puts.go, #7203).
@@ -315,6 +323,12 @@ type StackConfig struct {
 	// board value alone, and Consecrated Sphinx was a 4/6 flier not worth
 	// a pitched Force of Negation.
 	CounterReadsYield bool
+	// CounterCommanderAtTax prices a counter at an opposing commander spell
+	// as the bot's removal prices that commander once landed: its body
+	// capped by commanderRemovalValue (counter_commander_tax.go, #9128).
+	// Off in DefaultConfig and BaselineConfig: 48 blue-table games against
+	// it off were 23 / 48 (docs/bot-measurements/9128-counter-commander-at-tax.md).
+	CounterCommanderAtTax bool
 	// CounterOneShotByEffect prices a noncreature permanent spell whose
 	// every ability row is activated and sacrifices it (the row's
 	// `sacrifice_self`) as a counter target like a nonpermanent spell of
@@ -471,6 +485,8 @@ func stackDefaults(c *StackConfig) {
 	c.KillGuardValue = 8.0
 	// #6770: and against a creature whose enter payoffs kill it.
 	c.CounterGuardsLife = true
+	// #10179: and against an opponent's signature Overrun.
+	c.CounterGuardsSignature = true
 	c.CounterReanimations = true
 	// data31: not while its own counter keeps the permanent.
 	c.SalvageYieldsToOwnAnswer = true
@@ -485,6 +501,8 @@ func stackDefaults(c *StackConfig) {
 	c.AnswerWaitsForOwnCopy = true
 	// #7204: a counter saves an engine's yield, not its body alone.
 	c.CounterReadsYield = true
+	// #9128: off until the owner decides; `heuristic-with:CounterCommanderAtTax`.
+	c.CounterCommanderAtTax = false
 	// #8495: a one-shot "sacrifice this" permanent by what it does.
 	c.CounterOneShotByEffect = true
 	// #8571: and a Gitaxian Probe naming the bot by its mana value.
@@ -541,6 +559,7 @@ func stackBaseline(c *StackConfig) {
 	c.ReadsManaValueCounters = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
+	c.CounterGuardsSignature = false
 	c.CounterReanimations = false
 	c.SalvageYieldsToOwnAnswer = false
 	c.CounterOpposingShields = false
@@ -549,6 +568,7 @@ func stackBaseline(c *StackConfig) {
 	c.RemovalPastCounter = false
 	c.AnswerWaitsForOwnCopy = false
 	c.CounterReadsYield = false
+	c.CounterCommanderAtTax = false
 	c.CounterOneShotByEffect = false
 	c.CounterPlayerTargetByHarm = false
 	c.CounterPricesLifeLoss = false

@@ -482,6 +482,9 @@ type state struct {
 	// equipSplits is judgeEquipSplit's answer by Equipment and new host
 	// (equip_split.go).
 	equipSplits map[string]equipSplit
+	// equipRuns is the equip moves this decision dry-runs, under
+	// Config.CapEquipDryRuns (#9944, equip_dry_run_cap.go).
+	equipRuns *equipRunCap
 	// hasteRuns is the DecideTraced call's shared dry runs, when this
 	// is the state Rank or decide built (#7962, haste_share.go);
 	// hasteRunsOwner and hasteRunsView are the state and view it was

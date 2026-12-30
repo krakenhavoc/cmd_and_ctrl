@@ -386,6 +386,14 @@ type TimingConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:CastWaitsForOwnRamp`.
 	CastWaitsForOwnRamp bool
+	// CastWaitsBesideOwnSpell widens it to any of the bot's own spells on
+	// the stack while a live opponent has a card in hand and an untapped
+	// mana source, so the mana stays for a pay-unless counter's tax
+	// (#10162, own_spell_tax.go): Beast Within not cast on top of the
+	// bot's own Assassin's Trophy into Flusterstorm. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:CastWaitsBesideOwnSpell`.
+	CastWaitsBesideOwnSpell bool
 	// CastWaitsForOwnPayoffSpell widens it to the bot's own permanent
 	// spell that pays on the cast (Electrostatic Field under Lightning
 	// Bolt) or a creature spell the cast's team pump reaches (Craterhoof
@@ -736,6 +744,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = true
 	// #8397: and for its own Treasure or untapped-land item.
 	c.CastWaitsForOwnRamp = true
+	// #10162: and beside its own spell while an opponent could tax it.
+	c.CastWaitsBesideOwnSpell = true
 	// #9284: and for its own payoff permanent spell.
 	c.CastWaitsForOwnPayoffSpell = true
 	// #6700: an activation that costs mana waits for the main phase.
@@ -853,6 +863,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
+	c.CastWaitsBesideOwnSpell = false
 	c.CastWaitsForOwnPayoffSpell = false
 	c.ActivationsWaitForMain = false
 	c.FaceUpWaitsForMain = false

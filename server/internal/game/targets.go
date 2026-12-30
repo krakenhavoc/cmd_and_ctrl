@@ -2153,6 +2153,12 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 	// golden tests all read this slice in order.
 	if spec.Abilities {
 		for _, item := range g.abilityItemsBySeqLocked() {
+			// CR 801.4 (ADR 0250 §3, #10169): the same range gate the
+			// legality check below applies, so the picker never offers
+			// an ability the announce then refuses.
+			if targeting && !g.WithinInfluenceLocked(src.Controller, item.Controller) {
+				continue
+			}
 			if spec.AbilityOK != nil && !spec.AbilityOK(g, src.Controller, item) {
 				continue
 			}

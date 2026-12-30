@@ -104,6 +104,12 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			}
 			continue
 		}
+		if removals && abilities && st.itemReflexiveDestroys(it, c) {
+			// stack_reflexive_destroy.go: a sacrifice payoff's "when you
+			// do, destroy target creature" (Grist's −2).
+			h.removed, found = true, true
+			continue
+		}
 		if !slices.ContainsFunc(it.Targets, func(ref protocol.TargetRefView) bool { return ref.ID == c.InstanceID }) {
 			// Before the item's own row is looked up: on a wide board
 			// most of the stack points at something else (#8623).
