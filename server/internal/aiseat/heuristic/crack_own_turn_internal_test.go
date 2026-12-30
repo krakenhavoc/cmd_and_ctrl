@@ -48,9 +48,13 @@ func TestOwnTurnAnimatedReach(t *testing.T) {
 	if out := st.ownTurnAnimated("opp", theirs, map[string]bool{"bello": true}); len(out) != 1 {
 		t.Errorf("Bello gone still animated %d", len(out)-1)
 	}
-	st.crackGrowth = false
+	st.crackOwnTurn = false
 	if out := st.ownTurnAnimated("opp", theirs); len(out) != 1 {
-		t.Errorf("with the switch off it animated %d", len(out)-1)
+		t.Errorf("with CrackBackOwnTurn off it animated %d", len(out)-1)
+	}
+	st.crackOwnTurn, st.crackGrowth = true, false
+	if out := st.ownTurnAnimated("opp", theirs); len(out) != 1 {
+		t.Errorf("with CrackBackTeamGrowth off it animated %d", len(out)-1)
 	}
 }
 

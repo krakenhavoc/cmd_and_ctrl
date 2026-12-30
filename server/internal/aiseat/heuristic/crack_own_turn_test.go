@@ -50,8 +50,8 @@ func bello3320208(t *testing.T) aiseat.Input {
 }
 
 // The crack-back now sees the Hamsphere's attack, so the race is off.
-// With Config.CrackBackTeamGrowth off it reads 2 and races, as on
-// develop before the fix.
+// With Config.CrackBackOwnTurn off it reads 2 and races, as on develop
+// before the fix.
 func TestRaceSeesAnOwnTurnVehicleAndItsAttackDamage(t *testing.T) {
 	in := bello3320208(t)
 	on := decideWith(t, in, noOtherAttacks)
@@ -60,7 +60,7 @@ func TestRaceSeesAnOwnTurnVehicleAndItsAttackDamage(t *testing.T) {
 	}
 	off := decideWith(t, in, func(c *heuristic.Config) {
 		noOtherAttacks(c)
-		c.CrackBackTeamGrowth = false
+		c.CrackBackOwnTurn = false
 	})
 	if !strings.Contains(off.Reason, "crack-back 2 < my 5") {
 		t.Fatalf("switch off: decided %q (%s); want develop's race on a crack-back of 2", chose(t, in, off), off.Reason)

@@ -35,7 +35,7 @@ import (
 // seat's next turn, each as the creature it becomes. A source or a
 // permanent in gone is not there. Copies: the view is not touched.
 func (st *state) ownTurnAnimated(seat string, theirs []*protocol.CardView, gone ...map[string]bool) []*protocol.CardView {
-	if !st.crackGrowth || st.view == nil {
+	if !st.crackGrowth || !st.crackOwnTurn || st.view == nil {
 		return theirs
 	}
 	isGone := func(id string) bool {
@@ -95,7 +95,7 @@ func ownTurnCreature(c *protocol.CardView, an *protocol.OwnTurnAnimationView) *p
 // counts its attacker's controller's permanents of the subtype outside
 // gone, plus the creature tokens the row makes first.
 func (st *state) attackTriggerCrack(theirs []*protocol.CardView, gone ...map[string]bool) int {
-	if !st.crackGrowth || st.view == nil {
+	if !st.crackGrowth || !st.crackOwnTurn || st.view == nil {
 		return 0
 	}
 	dmg := 0
