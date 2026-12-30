@@ -31,6 +31,7 @@
 
 import { emptyBeatTracker, track, type BeatTracker } from "./combatBeats";
 import { countedName } from "./combatDock";
+import { formatLife } from "./elimination";
 import { visibleCardName } from "./lifeCause";
 import type { CardView, GameView, LogEvent, PlayerView } from "./protocol";
 import { joinPhrases } from "./stackLane";
@@ -256,7 +257,10 @@ function outLines(
 function whyOut(e: LogEvent, view: GameView): string {
   switch (e.cause) {
     case "life":
-      return "0 or less life";
+      // #10167: the life they ended on, when the entry says it.
+      return typeof e.final_life === "number"
+        ? `ended at ${formatLife(e.final_life)} life`
+        : "0 or less life";
     case "empty_draw":
       return "drew from an empty library";
     case "poison":

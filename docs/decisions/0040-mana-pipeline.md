@@ -1848,6 +1848,26 @@ Section 4 has the pool spend restricted mana first. Two orders were missing.
   spent before one marked "until end of combat", and that before one marked "until end of turn" (Birgi, God of
   Storytelling). `spendOrder` sorts by `ManaToken.lasting`. Only marks on the mana count: a static that keeps mana keeps a
   whole colour.
+- **A colour a static keeps (#9877).** Between colours, the generic pass spends mana the step's end takes before mana of a
+  colour the payer's statics or grants keep (Leyline Tyrant's red, Omnath's green, The Last Agni Kai's grant), within one
+  restriction tier and one wish group. With Leyline Tyrant out and {G} and {R} floating, {1} spends the {G}.
+  `withPoolKeepsLocked` stamps the kept colours on the spend context; `spendGenericLasting` walks them last. From the end
+  step, a grant that lasts until end of turn keeps nothing. Colourless still goes first among mana that empties alike.
+- **A hybrid pip between a kept colour and one that empties (#9930).** With Leyline Tyrant out and {R} and {G} floating, in
+  either order, {R/G} spends the {G}. `hybridLasting` allocates the cost again with the kept colour's runs last in their
+  restriction tier, and takes that only when it pays the whole cost, keeps more kept mana and leaves a held card's colours
+  (ADR 0136, #9303) no worse off. The held-card rule runs first and wins a tie.
+- **Floating {C} for a held {C} card (#9822).** For an auto-paid cast, the generic pass holds back as much floating {C} as a
+  held card castable in this step needs as {C} (Eldritch Immunity), as it holds back the held cards' colours
+  (`spendWish.keepC`). With Mind Stone's {C} and a Plains's {W} floating, a {1} spends the {W}. With no such card,
+  colourless still goes first.
+- **Marks across colours (#9931).** Which mana stays past the step's end is read token by token from `sweepToken`, the
+  rule the sweep runs (`stepEndKeep`), not by colour. So a Karn-style {C} marked "until end of turn" beside an unmarked
+  {G} pays {1} with the {G}, and in combat a firebending {R} marked "until end of combat" goes after an unmarked colour.
+  In the end step (or at the end of combat) such a mark ends with the step and the old order holds. Where a held colour
+  (#9303) and the remake count (tap86, #9323) both apply, mana that empties is spent before mana that lasts, and only then
+  is the remake count read. Restricted mana is still spent before unrestricted mana, whatever lasts: whether "lasts" should
+  beat "restricted" (Leyline Tyrant's kept {R} that pays only for artifacts, beside a {G}) is not decided.
 
 What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
 guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can

@@ -86,6 +86,18 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 			return slices.Clone(locks)
 		}
 	}
+	// #9830: casualty (Silverquill's "each instant and sorcery spell you
+	// cast has casualty 1") is one move per creature it may sacrifice, and
+	// each move's exclusions name a different creature. A creature with no
+	// mana ability is nothing the payment can use, so every such move pays
+	// the same way and shares one lock list.
+	if !e.noKeepMemo && !e.noKeepInert {
+		if locks, ok := e.keepLocksByInert(spell, cost, x, spend, base, keep); ok {
+			e.keepInert++
+			e.keepMemo[spell] = append(e.keepMemo[spell], keepLockMemo{cost: cost, x: x, spend: spend, base: maps.Clone(base), locks: locks})
+			return slices.Clone(locks)
+		}
+	}
 	locks := e.keepLocksUncached(spell, cost, x, spend, base, keep)
 	e.keepAsked++
 	if !e.noKeepMemo {
@@ -152,6 +164,117 @@ func (e *enumerator) keepLocksBySwap(spell uuid.UUID, cost game.ParsedCost, x in
 		return locks, true
 	}
 	return nil, false
+}
+
+// keepLocksByInert reuses a lock list the pass already worked out for the
+// same payment whose exclusions differ from `base` only in permanents the
+// payment can't use (#9830): the seat's own, with no mana ability, no
+// price from the policy, and no convoke or improvise tap on them, at a
+// table where none of the seat's mana abilities taps or sacrifices
+// another permanent (paymentInert). Excluding such a permanent, or naming
+// it for a sacrifice, gives the auto-tapper the same problem, so the
+// answer is the same. It is still offered only if the cast is affordable
+// with it excluded, so a reused lock never turns an offered cast into one
+// the engine refuses (#544).
+func (e *enumerator) keepLocksByInert(spell uuid.UUID, cost game.ParsedCost, x int, spend game.ManaSpendContext, base map[uuid.UUID]bool, keep ManaKeepOrder) ([]uuid.UUID, bool) {
+	cast := ManaKeepCast{Spell: spell, Mana: castManaCost(cost, x)}
+	inert := map[uuid.UUID]bool{}
+	isInert := func(id uuid.UUID) bool {
+		v, ok := inert[id]
+		if !ok {
+			v = e.paymentInert(id, cast, keep)
+			inert[id] = v
+		}
+		return v
+	}
+	for _, m := range e.keepMemo[spell] {
+		if m.x != x || !reflect.DeepEqual(m.cost, cost) || !reflect.DeepEqual(m.spend, spend) {
+			continue
+		}
+		if !exclusionsDifferOnlyIn(m.base, base, isInert) {
+			continue
+		}
+		named := false
+		for _, id := range m.locks {
+			if _, in := base[id]; in {
+				named = true
+				break
+			}
+		}
+		if named {
+			continue
+		}
+		if len(m.locks) > 0 {
+			excluded := maps.Clone(base)
+			for _, id := range m.locks {
+				excluded[id] = true
+			}
+			if !e.canPayExcluding(cost, x, spend, excluded) {
+				continue
+			}
+		}
+		return slices.Clone(m.locks), true
+	}
+	return nil, false
+}
+
+// exclusionsDifferOnlyIn reports whether every ID the two exclusion maps
+// disagree on (named in one only, or with a different meaning) passes
+// `ok`.
+func exclusionsDifferOnlyIn(a, b map[uuid.UUID]bool, ok func(uuid.UUID) bool) bool {
+	for id, v := range a {
+		if w, in := b[id]; (!in || w != v) && !ok(id) {
+			return false
+		}
+	}
+	for id := range b {
+		if _, in := a[id]; !in && !ok(id) {
+			return false
+		}
+	}
+	return true
+}
+
+// paymentInert reports whether a permanent is nothing the auto-tapper can
+// use for this seat's payment (#9830): the seat's own, on the
+// battlefield, with no mana ability, no price from the policy, not tapped
+// for convoke or improvise, and no mana ability of the seat's that taps
+// or sacrifices another permanent (Springleaf Drum, Ashnod's Altar)
+// anywhere on the table.
+func (e *enumerator) paymentInert(id uuid.UUID, cast ManaKeepCast, keep ManaKeepOrder) bool {
+	if e.seatHasOthersMana() || slices.Contains(e.castTaps, id) {
+		return false
+	}
+	for i := range e.g.Battlefield.Cards {
+		c := &e.g.Battlefield.Cards[i]
+		if c.InstanceID != id {
+			continue
+		}
+		return c.Controller == e.seat && len(game.ManaAbilitiesForCard(*c)) == 0 &&
+			keep(cast, TargetCandidate{ID: id}) == 0
+	}
+	return false
+}
+
+// seatHasOthersMana reports, once per pass, whether a mana ability of a
+// permanent the seat controls taps or sacrifices another permanent as
+// part of its cost.
+func (e *enumerator) seatHasOthersMana() bool {
+	if e.othersMana == 0 {
+		e.othersMana = 2
+		for i := range e.g.Battlefield.Cards {
+			c := &e.g.Battlefield.Cards[i]
+			if c.Controller != e.seat {
+				continue
+			}
+			for _, ab := range game.ManaAbilitiesForCard(*c) {
+				if ab.TapOthers != nil || ab.SacrificeOther != nil {
+					e.othersMana = 1
+				}
+			}
+		}
+	}
+	return e.othersMana == 1
 }
 
 // swappedExclusion is the one ID `from` names that `to` does not (was)

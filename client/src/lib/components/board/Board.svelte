@@ -107,6 +107,7 @@
   import ZoneBrowserModal from "./ZoneBrowserModal.svelte";
   import FinalBoardModal from "./FinalBoardModal.svelte";
   import { closeFinalBoard, finalBoardViewer, hasFinalBoard } from "../../finalBoard";
+  import { finalLife } from "../../elimination";
   import { zoneBrowser, closeZoneBrowser, openZoneBrowser } from "../../zoneBrowser";
   import {
     freeCastRequest,
@@ -6588,7 +6589,11 @@
          tombstone. Read only. -->
     {@const finalSeat = view.seats.find((s) => s.id === $finalBoardViewer?.seatID)}
     {#if finalSeat && hasFinalBoard(finalSeat)}
-      <FinalBoardModal seat={finalSeat} onClose={closeFinalBoard} />
+      <FinalBoardModal
+        seat={finalSeat}
+        finalLife={finalLife(view, finalSeat)}
+        onClose={closeFinalBoard}
+      />
     {/if}
   {/if}
   <!-- #2960: where a card's ability menu is moved to (menuPlacement.ts):

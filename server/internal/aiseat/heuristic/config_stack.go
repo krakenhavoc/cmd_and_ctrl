@@ -385,6 +385,16 @@ type StackConfig struct {
 	// as a hard counter, and the bot cast Spell Pierce at a Treasure
 	// Cruise whose caster had 16 mana open.
 	PayUnlessReadsOpenMana bool
+	// PayUnlessModeReadsOpenMana reads a modal spell's pay-unless counter
+	// mode (a mode's Purpose.CounterUnlessPays) the same way: a pick of
+	// that mode at an opponent's spell whose controller can pay every
+	// such tax aimed at their spells is priced at nothing, and a cast
+	// whose every mode is such a counter at such a caster is declined
+	// (payable_tax.go, #9119, judged113). Off (the baseline and
+	// `heuristic-without:PayUnlessModeReadsOpenMana`) the pick is priced
+	// as a hard counter, and Mystic Confluence countered a spell whose
+	// caster had three open and paid.
+	PayUnlessModeReadsOpenMana bool
 	// CounterNetsRemovalGift credits a counter at an opponent's removal
 	// aimed at a permanent of the bot's with the save less what the
 	// removal's declared `returns` would give the bot: Pongify's 3/3 Ape,
@@ -490,6 +500,8 @@ func stackDefaults(c *StackConfig) {
 	c.CounterSavesCommander = true
 	// #9114: no pay-unless counter at a caster who can pay.
 	c.PayUnlessReadsOpenMana = true
+	// #9119: nor a pay-unless counter mode at one.
+	c.PayUnlessModeReadsOpenMana = true
 	// #9102: less the token the removal would give the bot.
 	c.CounterNetsRemovalGift = true
 }
@@ -545,5 +557,6 @@ func stackBaseline(c *StackConfig) {
 	c.StackExileIgnoresIndestructible = false
 	c.CounterSavesCommander = false
 	c.PayUnlessReadsOpenMana = false
+	c.PayUnlessModeReadsOpenMana = false
 	c.CounterNetsRemovalGift = false
 }

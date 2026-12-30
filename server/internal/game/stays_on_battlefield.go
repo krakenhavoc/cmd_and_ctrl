@@ -46,6 +46,14 @@ type boardProps struct {
 	hosts map[uuid.UUID]bool
 	// names counts the permanents on the battlefield by name.
 	names map[string]int
+	// anthems is set when a static open would have counted is a declared
+	// anthem that gives +P/+T with a toughness of 0 or more (#10123), and
+	// anthemToughness is the sum of those toughnesses: the most every such
+	// anthem together could take off one permanent by ceasing to apply to
+	// it. A permanent that would still be alive without all of it can't die
+	// through them; one more of them only raises its toughness.
+	anthems         bool
+	anthemToughness int
 }
 
 // boardPropsLocked reads boardProps.
@@ -60,7 +68,21 @@ func (g *Game) boardPropsLocked() *boardProps {
 	// A static that reaches only its own source is that permanent's own
 	// question (ownStaticsMayKill). Its death can matter to another only
 	// through a static read here.
-	st := g.layerStaticsSkippingLocked(func(s *StaticAbility, _ *Card) bool { return reachesOnlyItsSource(s) })
+	//
+	// A declared anthem that only raises toughness is set aside here too
+	// and bounded per permanent (staysOnBattlefieldLocked's floor), as
+	// staticReachesRuleSource bounds it for a rule source.
+	st := g.layerStaticsSkippingLocked(func(s *StaticAbility, _ *Card) bool {
+		if reachesOnlyItsSource(s) {
+			return true
+		}
+		if raisesToughnessOnly(s) {
+			b.anthems = true
+			b.anthemToughness += s.Anthem.Toughness
+			return true
+		}
+		return false
+	})
 	// Effects no battlefield static gives: a plane's, a commander's or a
 	// card's in another zone, an Equipment's bonus lent past its host.
 	other := g.planarContinuousEffectsLocked()
@@ -96,6 +118,13 @@ func (g *Game) boardPropsLocked() *boardProps {
 		b.names[legendNameOf(c)]++
 	}
 	return b
+}
+
+// raisesToughnessOnly reports a declared layer-7 anthem that gives each
+// creature it applies to a fixed +P/+T with a toughness of 0 or more
+// (StaticAbility.Anthem, CR 613.4c) and does nothing else.
+func raisesToughnessOnly(s *StaticAbility) bool {
+	return s.Anthem != nil && s.Anthem.Toughness >= 0 && s.Layer == Layer7PT && !s.RemovesAbilities
 }
 
 // reachesOnlyItsSource reports a static declared to apply to no object but
@@ -178,6 +207,10 @@ func (g *Game) staysOnBattlefieldLocked(c *Card, entries batchEntries) bool {
 		*b = *g.boardPropsLocked()
 	}
 	if b.open || b.hosts[c.InstanceID] {
+		return false
+	}
+	if b.anthems && !(c.ToughnessIsKnown() && c.CurrentToughness()-b.anthemToughness > c.DamageMarked) {
+		// It would not survive every declared anthem ceasing to apply.
 		return false
 	}
 	return !c.IsLegendary() || !entries.unknown && len(entries.entries) == 0 && b.names[legendNameOf(c)] == 1 &&

@@ -47,8 +47,9 @@ func init() {
 					})(ctx.Game, ctx.Item)
 				}))), effects.TargetAny()),
 				// #8240: the attack's three Hamsters, so a crew is priced by
-				// them. The X damage declares nothing.
-				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
+				// them. #10156: the X damage, counted from the Hamsters with
+				// those three among them.
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 1, CreatureTokenToughness: 1, DamageAnyTargetPerType: "hamster"}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Crew 3",

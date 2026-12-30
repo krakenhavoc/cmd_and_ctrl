@@ -3345,6 +3345,9 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	// #3853: stamped so the pool spend can tell mana whose rider fires on
 	// this spell from mana it would be wasted on (an ORDER, never a test).
 	spendCtx := g.stampRiderVerdictsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
+	// #9877: the generic part spends mana that empties before mana the
+	// caster's statics keep. An order only (mana_keep_spend.go).
+	spendCtx = g.withPoolKeepsLocked(spendCtx, p.ID)
 	// tap78 (#8987): an auto-paid cast pays the generic part from colours
 	// the held cards don't need first. Ordering only (autotap_held_keep_colours.go).
 	if params.AutoTap && poolOffersColourChoice(p.ManaPool) {
@@ -3521,7 +3524,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// restricted mana this cast cannot legally spend. The top-up below
 	// takes the same shortcut; this one keeps the exclusion list from
 	// being built for a cast that needs no plan.
-	spendCtx := g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID))
+	spendCtx := g.withPoolKeepsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
 	if p.ManaPool.CanPayFor(cost, params.XValue, spendCtx) {
 		return nil
 	}
@@ -5510,6 +5513,11 @@ func spellAllTargetsIllegalLocked(g *Game, item *StackItem) bool {
 	if item == nil || len(item.Targets) == 0 {
 		return false
 	}
+	// #10158: a delayed trigger's objects are not targets. It resolves
+	// and doesn't affect one that is gone (CR 603.7c).
+	if item.TargetsAreObjects {
+		return false
+	}
 	// #2182: "This ability still resolves if its target becomes
 	// illegal." The clause the item was announced under says so; the
 	// effect then treats an illegal target as unaffected.
@@ -7171,6 +7179,10 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 			poisonAt = n
 		}
 	}
+	// #10167: the life they leave on, negative included. The state-
+	// based actions sync a team's shared total before they read it, so
+	// at a Two-Headed Giant table this is the team's.
+	finalLife := p.Life
 	g.EmitEvent(Event{
 		Kind:         EventPlayerEliminated,
 		Actor:        p.ID,
@@ -7180,6 +7192,7 @@ func (g *Game) leaveGameAsLocked(p *Player, d departure) bool {
 		Label:        string(d.cause),
 		Amount:       asBegan,
 		PoisonLethal: poisonAt,
+		FinalLife:    &finalLife,
 		// The names the log keeps for what is about to go.
 		PublicNames: g.departingPublicNamesLocked(p),
 	})
@@ -9709,7 +9722,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// #6125: a mana ability's own {X} (Wizard's Rockets) is a cost
 		// that contains {X} (ManaRestrictXCost).
 		spendCtx.CostHasX = spendCtx.CostHasX || priced.XSlots > 0
-		manaSpend = spendCtx
+		manaSpend = g.withPoolKeepsLocked(spendCtx, p.ID) // #9877
 		// #1600: an Orrery's controller may pay a filter land's {W/U}
 		// with colourless — the same widening the pay step below
 		// spends under, because it spends this manaCost.

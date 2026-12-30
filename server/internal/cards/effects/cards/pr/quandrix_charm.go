@@ -28,7 +28,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Counter target spell unless its controller pays {2}.",
+			effects.ModeWithPurpose(effects.ModeDoing("Counter target spell unless its controller pays {2}.",
 				effects.TargetSpell("target spell"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -40,7 +40,7 @@ func init() {
 						Cost:     "{2}",
 						Question: "Quandrix Charm — pay {2} or your spell is countered?",
 					}.Apply(ctx)
-				}),
+				}), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 2}),
 			effects.ModeDoing("Destroy target enchantment.",
 				effects.TargetPermanent("target enchantment", effects.Enchantment()),
 				effects.DestroyTheModesTarget),

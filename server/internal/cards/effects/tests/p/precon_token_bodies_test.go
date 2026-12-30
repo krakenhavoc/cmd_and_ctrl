@@ -42,6 +42,10 @@ func TestArenaTokenMakersDeclareTheirBodies(t *testing.T) {
 		{"Ugin, the Ineffable", "18bdc181-9592-4147-81fb-7f83ce137f70", 0, 1, 2, 2, ""},
 		{"Broodmate Tyrant", "9b984236-39cf-4552-827b-e81c26cfb388", -1, 1, 5, 5, "flying"},
 		{"Deep Forest Hermit", "80e9a42e-f4f4-4bfc-91a2-ad124737dca2", -1, 4, 1, 1, ""},
+		// data171 (#10177): Cemetery Reaper's Zombie was +0.60 and never
+		// made in 66 offers; Trading Post's Goat had the same gap.
+		{"Cemetery Reaper", "70fa209f-5e79-44de-81ce-1d8d0d8c1006", 0, 1, 2, 2, ""},
+		{"Trading Post", "63788566-e25a-44bb-bb55-197e1b93b3e8", 1, 1, 0, 1, ""},
 	} {
 		spec, ok := effects.Lookup(tc.oracleID)
 		if !ok {

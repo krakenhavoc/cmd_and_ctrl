@@ -2536,10 +2536,20 @@ export function altCostPayCards(
 // `count` of `optionIDs`, which the picker lists in that order. Empty
 // for any other offer, which then shows no button. It fills the picker
 // and never confirms for the player.
+//
+// #9954: an offer that exiles any number up to a floor (collect evidence
+// N, Nethergoyf's card types) has no fixed count; the server sends the
+// engine's sufficient set as `pay_default`, and Choose for me takes it
+// when every card in it is among `optionIDs`.
 export function altCostChooseForMe(
   offer: AlternativeCostView | undefined,
   optionIDs: readonly string[],
 ): string[] {
+  const preset = offer?.pay_default;
+  if (preset && preset.length > 0) {
+    const have = new Set(optionIDs);
+    return preset.every((id) => have.has(id)) ? [...preset] : [];
+  }
   if (!offer?.pay_ordered) return [];
   const n = altCostPayCount(offer);
   return optionIDs.length >= n ? optionIDs.slice(0, n) : [];

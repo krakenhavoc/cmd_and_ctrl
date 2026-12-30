@@ -37,6 +37,8 @@ func init() {
 			Label:    "Power is equal to 1 plus the number of card types among cards in your opponents' graveyards.",
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7A_CDA,
+			// Its own power only (#10123).
+			SelfOnly: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

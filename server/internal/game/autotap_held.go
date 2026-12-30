@@ -77,7 +77,13 @@ type heldCard struct {
 	// face, a prototype's inset. The card stays castable when any of
 	// them is payable (heldJudge.payable). Nil for a single-faced card,
 	// an ability, and a card cast from the graveyard or exile.
-	alts   []ParsedCost
+	alts []ParsedCost
+	// xs is the X symbols each face prints, cost's first and then alts'
+	// (tap119, #10165). cost and alts are weighed at X as zero, which is
+	// right for the sources a plan keeps, since X is chosen at the cast.
+	// The float credit (#7905) reads it: mana left floating for an X
+	// spell at X as zero is a cast that does nothing.
+	xs     []int
 	colors [5]bool
 	// tapSelf is the permanent a held ability's cost taps (tap24): it
 	// must stay untapped, and it can't pay toward its own cost. Nil for a
@@ -135,15 +141,17 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			// tap53 (#8345): the card's other faces, each at its own price
 			// and its own timing.
 			var alts []ParsedCost
+			var altXs []int
 			altsNow := false
 			if !offHand {
-				alts, altsNow = g.heldOtherFacesLocked(controller, &c, z.Kind)
+				alts, altXs, altsNow = g.heldOtherFacesLocked(controller, &c, z.Kind)
 			}
 			h := heldCard{card: c.InstanceID, zone: z.Kind}
 			front := g.heldCastableLocked(controller, &c, z.Kind) // #7678: not before the player's permanents untap
 			if front {
 				if parsed, ok := pricer.cost(&c, z.Kind); ok {
 					h.cost = parsed.unfolded()
+					h.xs = append(h.xs, h.cost.XSlots)
 					h.cost.XSlots = 0
 					h.now = g.heldNowLocked(controller, &c, z.Kind)
 				} else {
@@ -157,6 +165,10 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 				h.cost, alts = alts[0], alts[1:]
 			}
 			h.alts = alts
+			if len(h.xs) == 0 && len(altXs) > 0 {
+				h.xs, altXs = altXs[:1], altXs[1:]
+			}
+			h.xs = append(h.xs, altXs...)
 			h.now = h.now || altsNow
 			pips := false
 			for _, cost := range append([]ParsedCost{h.cost}, h.alts...) {
@@ -437,8 +449,14 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// #7905 (owner decision, 2026-12-24): the mana this payment
 		// leaves floating pays toward a held card the player could cast
 		// before the step ends (CR 500.4).
+		// tap119 (#10165): an X spell at X as one, so a plan does not
+		// tap one more land to float a {G} that casts Heaven // Earth's
+		// Heaven for X = 0.
 		costs = append([]ParsedCost(nil), faces...)
-		for _, face := range faces {
+		for i, face := range faces {
+			if i < len(h.xs) {
+				face.Generic += h.xs[i]
+			}
 			costs = append(costs, lessFloat(face, j.float)...)
 		}
 	}

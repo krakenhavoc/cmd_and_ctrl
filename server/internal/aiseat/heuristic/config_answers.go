@@ -244,6 +244,15 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:HeadsUpGoadPicks`), the
 	// pick is priced by the whole body it would turn away.
 	HeadsUpGoadPicks bool
+	// HeadsUpGoadAuraIsGift reads HeadsUpGoadNeedsHold into a goad Aura
+	// that declares no purpose (the Impetus cycle): heads-up, cast at the
+	// only opponent's creature whose attack the bot doesn't hold, its pump
+	// and goad are a gift, priced as judged52's pumps at another player's
+	// creature are; at one the bot holds, the pick is worth what the goad
+	// stops, as a goad row's is (goad_aura_heads_up.go, judged143). Off
+	// (the baseline and `heuristic-without:HeadsUpGoadAuraIsGift`), the
+	// Aura is priced at that creature as removal of it.
+	HeadsUpGoadAuraIsGift bool
 	// GoadSparesTeammate prices a goad or suspect pick at a creature the
 	// bot's teammate controls as one at the bot's own (goad_teammate.go,
 	// #8731): at a team table it attacks the other team anyway, and a
@@ -1800,6 +1809,9 @@ func answerDefaults(c *AnswerConfig) {
 	c.HeadsUpGoadNeedsHold = true
 	// #7627: and a trigger's goad pick, heads-up, by the same reading.
 	c.HeadsUpGoadPicks = true
+	// judged143: and a goad Aura's pump and goad, heads-up, by the same
+	// reading.
+	c.HeadsUpGoadAuraIsGift = true
 	// #8731: and never at the teammate's biggest body.
 	c.GoadSparesTeammate = true
 	// #10118: and a pick of the team's own creature is a cost.
@@ -2086,6 +2098,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.FreeTapNeedsBlock = false
 	c.HeadsUpGoadNeedsHold = false
 	c.HeadsUpGoadPicks = false
+	c.HeadsUpGoadAuraIsGift = false
 	c.GoadSparesTeammate = false
 	c.TeamGoadPickCost = false
 	c.OwnGoadPickCost = false

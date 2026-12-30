@@ -26,7 +26,13 @@ import (
 //
 // The wire names few combat damage triggers: Ragavan's row says "Treasure,
 // and exile their top card". So a triggered row that declares nothing is
-// taken for one, unless it is marked as a death trigger (Dies).
+// taken for one, unless it is marked as a death trigger (Dies). Since
+// #9030 (Config.ChipSkipsNonHitRows) the rows marked for another event are
+// left out too: an enters row (Aftermath Analyst's mill, CR 603.6a), an
+// enrage row (DamagedPayoff), and an Equipment row whose HostTrigger is not
+// combat_damage (Sword of the Animist's attacks). In seed 24600300, turn 4,
+// the bot cast Putrefy at a lone 1/3 Analyst attacking it at 40 life, with
+// two opponents' turns to come and a 5/6 commander on the board.
 
 // holdsThroughChip reports whether m, priced v, is removal the hold rules
 // let go only for a chip attack. Not when the card has a much better pick
@@ -48,7 +54,7 @@ func (p *Policy) holdsThroughChip(st *state, m legal.Move, v float64) bool {
 // the bot no more than bar (chipBar).
 func (p *Policy) chipAttacker(st *state, id string, bar float64) bool {
 	atk := st.bf[id]
-	if atk == nil || len(blockersOn(st, id)) > 0 || hitDoesMore(st, atk) {
+	if atk == nil || len(blockersOn(st, id)) > 0 || hitDoesMore(st, atk, p.cfg.ChipSkipsNonHitRows) {
 		return false
 	}
 	saved, ok := p.attackerSaved(st, id)
@@ -56,14 +62,14 @@ func (p *Policy) chipAttacker(st *state, id string, bar float64) bool {
 }
 
 // hitDoesMore reports whether atk's combat damage to a player does, or may
-// do, more than take that much life.
-func hitDoesMore(st *state, atk *protocol.CardView) bool {
-	if hasKeyword(atk, "infect") || hasKeyword(atk, "double strike") || toxic(atk) > 0 || mayFireOnHit(atk) {
+// do, more than take that much life. skip is mayFireOnHit's skipOther.
+func hitDoesMore(st *state, atk *protocol.CardView, skip bool) bool {
+	if hasKeyword(atk, "infect") || hasKeyword(atk, "double strike") || toxic(atk) > 0 || mayFireOnHit(atk, skip) {
 		return true
 	}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.AttachedTo != nil && c.AttachedTo.ID == atk.InstanceID && mayFireOnHit(c) {
+		if c.AttachedTo != nil && c.AttachedTo.ID == atk.InstanceID && mayFireOnHit(c, skip) {
 			return true
 		}
 	}
@@ -71,11 +77,12 @@ func hitDoesMore(st *state, atk *protocol.CardView) bool {
 }
 
 // mayFireOnHit reports whether a triggered row of c is a combat damage
-// trigger, or says nothing of when it fires.
-func mayFireOnHit(c *protocol.CardView) bool {
+// trigger, or says nothing of when it fires. With skipOther, a row marked
+// for another event (firesOnOtherEvent) says when it fires.
+func mayFireOnHit(c *protocol.CardView, skipOther bool) bool {
 	for i := range c.AbilityRows {
 		r := &c.AbilityRows[i]
-		if r.Kind != "triggered" || r.Dies {
+		if r.Kind != "triggered" || r.Dies || skipOther && firesOnOtherEvent(r) {
 			continue
 		}
 		p := r.Purpose
@@ -85,4 +92,11 @@ func mayFireOnHit(c *protocol.CardView) bool {
 		}
 	}
 	return false
+}
+
+// firesOnOtherEvent reports whether triggered row r is marked as firing on
+// an event that is not its source's combat damage to a player: its own
+// entering, its being dealt damage, or an equipped creature's other event.
+func firesOnOtherEvent(r *protocol.AbilityRowView) bool {
+	return r.Enters || r.DamagedPayoff || r.HostTrigger != "" && r.HostTrigger != "combat_damage"
 }

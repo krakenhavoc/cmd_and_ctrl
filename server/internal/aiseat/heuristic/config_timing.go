@@ -120,6 +120,14 @@ type TimingConfig struct {
 	// a tapped Dragonlord Ojutai could be targeted in). Off (BaselineConfig
 	// and `heuristic-without:UntapHexproofReleasesHold`) it holds as before.
 	UntapHexproofReleasesHold bool
+	// LethalPickOverHexproof moves such a cast to the card's best held
+	// pick after all when that pick is an opposing creature whose next
+	// attack alone kills the bot and none of its creatures can block
+	// (hexproof_pick_lethal.go, #10160: Assassin's Trophy at a tapped
+	// Ojutai beside an 8/8 flying Wan Shi Tong at 8 life). Off
+	// (BaselineConfig and `heuristic-without:LethalPickOverHexproof`) the
+	// cast stays at the tapped pick as before.
+	LethalPickOverHexproof bool
 	// HoldThroughEquip keeps it held through an opponent's Equip at its
 	// pick as well, unless the Equipment shields the pick or has a
 	// triggered ability a death could set off (pick_by_outcome.go, #6719).
@@ -652,6 +660,8 @@ func timingDefaults(c *TimingConfig) {
 	c.TurnGrantsSkipHolds = true
 	// #10007: nor one whose pick's hexproof returns at its untap.
 	c.UntapHexproofReleasesHold = true
+	// #10160: unless the card's held pick kills the bot alone.
+	c.LethalPickOverHexproof = true
 	// #6719: nor does an Equip that does not shield it.
 	c.HoldThroughEquip = true
 	c.HoldUpMana = true
@@ -805,6 +815,7 @@ func timingBaseline(c *TimingConfig) {
 	c.OnceOfferedCastsSkipHolds = false
 	c.TurnGrantsSkipHolds = false
 	c.UntapHexproofReleasesHold = false
+	c.LethalPickOverHexproof = false
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false

@@ -652,6 +652,8 @@ func (dt *DelayedTrigger) stackItem() *StackItem {
 		}
 		item.Targets = append(item.Targets, TargetRef{Kind: TargetCard, ID: cardID})
 	}
+	// #10158, CR 603.7c: these are the trigger's objects, not targets.
+	item.TargetsAreObjects = len(item.Targets) > 0 && !bodyHasTargets(item.Body)
 	return item
 }
 
@@ -984,6 +986,8 @@ func (g *Game) dispatchEventDelayedTriggerLocked(pass *harvestPass, dt *DelayedT
 					item.Targets = append(item.Targets, TargetRef{Kind: TargetCard, ID: cardID})
 				}
 			}
+			// #10158, CR 603.7c: Cards are objects, not targets.
+			item.TargetsAreObjects = len(item.Targets) > 0 && !bodyHasTargets(body)
 			item.Payload = append(item.Payload, payload...)
 			// The event itself, so "that much life" / "that many cards" reads
 			// ctx.Trigger().Event.Amount like any harvested trigger does

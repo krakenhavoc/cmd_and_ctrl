@@ -38,7 +38,7 @@ import (
 // floating mana, as before.
 //
 // tap78 (#8987): for a cast, `keep` is the colours its held cards need
-// (heldKeepColors), which the pool's spend pays the generic part with
+// (keepFromHeld), which the pool's spend pays the generic part with
 // last, as spendGenericKeeping does.
 func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost, keep [5]int) [][]string {
 	out := floatAfterAsPrinted(plan, sources, cost, keep)

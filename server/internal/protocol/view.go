@@ -2585,6 +2585,18 @@ type AlternativeCostView struct {
 	// cards and never confirms. Absent for every other offer. Additive.
 	PayOrdered bool `json:"pay_ordered,omitempty"`
 
+	// PayDefault is the "Choose for me" set of an offer that exiles any
+	// number of graveyard cards up to a floor (#9954): collect evidence N
+	// as the price (`collect_evidence`) and Nethergoyf's card-type floor
+	// (`card_types_at_least`). It is game.ExileCostCheapestSufficientForEffect's
+	// pick over `pay_options`, which ship in delve's payment order (cards
+	// the caster can still use from the graveyard last, CR 113.6): the
+	// prefix that reaches the mana value N, or a minimal set that reaches
+	// N card types. A subset of `pay_options`, filled into the picker and
+	// never confirmed. Absent when the graveyard can't reach the floor and
+	// for every other offer. Per viewer, like `pay_options`. Additive.
+	PayDefault []string `json:"pay_default,omitempty"`
+
 	// SacrificeOptions is the cost's card-shaped half when that half
 	// is a SACRIFICE (#1727) — Dread Return's "Flashback—Sacrifice
 	// three creatures", Fireblast's two Mountains. The same block, in
@@ -8868,6 +8880,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.PayOptions = nil
 		// #6084: each pay option's card types, the same seat's list.
 		o.PayCardTypes = nil
+		// #9954: the default pick is out of the same seat's options.
+		o.PayDefault = nil
 		// #1727: "the creatures YOU control", one seat's answer.
 		o.SacrificeOptions = nil
 		// S9-12: the permanents YOU control that could be exiled.
@@ -10725,9 +10739,13 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			// Collect evidence N as the price: the engine's own walk of
 			// the caster's graveyard, the spell excluded (CR 601.2a).
 			castID, _ := uuid.Parse(self)
-			cards := cardIDStrings(g.AltCostCandidatesLocked(caster, castID, &ac))
+			// #9954: in delve's payment order, as escape's are (#9889), so
+			// a card with a graveyard use (CR 113.6) is listed last.
+			ids := g.GraveyardCostOrderForEffect(caster, g.AltCostCandidatesLocked(caster, castID, &ac))
+			cards := cardIDStrings(ids)
 			v.PayOptions = &LegalTargetsView{Min: 1, Max: len(cards), Cards: cards}
 			v.CollectEvidence = ac.CollectEvidence.ManaValueAtLeast
+			v.PayDefault = floorExilePayDefault(g, caster, ac.CollectEvidence, ids)
 		} else if ec := ac.ExileAnyFromGraveyard; ec != nil {
 			// #6084: Nethergoyf's "Exile any number of other cards from
 			// your graveyard with four or more card types among them" —
@@ -10735,11 +10753,12 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			// floor and each option's card types as the engine reads them
 			// (game.CardTypesOf), so the client counts what FloorMet will.
 			castID, _ := uuid.Parse(self)
-			ids := g.AltCostCandidatesLocked(caster, castID, &ac)
+			ids := g.GraveyardCostOrderForEffect(caster, g.AltCostCandidatesLocked(caster, castID, &ac))
 			cards := cardIDStrings(ids)
 			v.PayOptions = &LegalTargetsView{Min: 1, Max: len(cards), Cards: cards}
 			v.CardTypesAtLeast = ec.CardTypesAtLeast
 			v.PayCardTypes = altCostPayCardTypes(g, caster, ids)
+			v.PayDefault = floorExilePayDefault(g, caster, ec, ids)
 		} else if paySpec := ac.ExileFromHand; paySpec != nil {
 			cands := g.SpecCandidatesForEffect(caster, paySpec)
 			opts := viewOfLegalTargets(cands, paySpec)
@@ -18464,6 +18483,21 @@ func graveyardCostOrder(g *game.Game, caster uuid.UUID, ids []string) []string {
 		parsed = append(parsed, id)
 	}
 	return append(cardIDStrings(g.GraveyardCostOrderForEffect(caster, parsed)), rest...)
+}
+
+// floorExilePayDefault is the picker's "Choose for me" set for such an
+// offer (#9954): the engine's cheapest sufficient pick over `ordered`
+// (game.ExileCostCheapestSufficientForEffect, the walk the validator's
+// FloorMet judges), or nil when the options can't reach the floor.
+func floorExilePayDefault(g *game.Game, caster uuid.UUID, ec *game.ExileCost, ordered []uuid.UUID) []string {
+	if ec == nil || len(ordered) == 0 {
+		return nil
+	}
+	pick, ok := g.ExileCostCheapestSufficientForEffect(caster, ec, ordered)
+	if !ok || len(pick) == 0 {
+		return nil
+	}
+	return cardIDStrings(pick)
 }
 
 // withoutID drops one instance ID from a candidate list. Escape's

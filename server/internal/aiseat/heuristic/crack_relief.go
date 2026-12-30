@@ -33,7 +33,8 @@ import (
 // (crackCost before, less after, with the creatures its cost sacrifices
 // or taps gone from home) on top of its price, and taken when that beats
 // the decision by HeldPickMargin. An answer whose kill the catalog does
-// not declare (Chatterfang's row declares a plain benefit) is not seen.
+// not declare is not seen; Chatterfang's +X/-X is, through its row's
+// PumpToughnessIsMinusX (#10157, minus_x_pick.go).
 
 // reliefPicks is the opposing creatures move m removes from the
 // crack-back, and the bot's creatures its cost takes from home.

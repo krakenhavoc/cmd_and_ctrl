@@ -25,7 +25,12 @@ import (
 // the turn, and declining does not. Two gains at once are two triggers,
 // so the controller chooses which one to accept. The gate is also read
 // as the ability triggers, so no trigger is made once the turn's
-// counters are down.
+// counters are down (CR 603.2h).
+//
+// The body is effects.OnceEachTurn around CounterOnEachCreatureYouControl
+// with ThatMany, so the row declares a footprint (#9977): beside Ajani's
+// Pridemate after one gain the batch doesn't ask for an order, and two
+// Paragon triggers from two gains still do, since they tie on the tally.
 //
 // No simplification.
 func init() {
@@ -42,13 +47,10 @@ func init() {
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Nykthos Paragon — put that many +1/+1 counters on each creature you control?"},
 			Key:            b28NykthosParagonLabel,
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if effects.B28ItemDoneThisTurn(g, item, b28NykthosParagonDone) {
-					return nil
-				}
-				effects.B28NoteDoneThisTurn(g, item, b28NykthosParagonDone)
-				return effects.B28PutCountersOnEachCreatureYouControl(g, item, item.Trigger.Event.Amount)
-			},
+			Effect: effects.Do(effects.OnceEachTurn{
+				Done: b28NykthosParagonDone,
+				Then: []effects.Applier{effects.CounterOnEachCreatureYouControl{ThatMany: true}},
+			}),
 		}},
 	})
 }

@@ -36,11 +36,13 @@ import (
 // spent or barred, and a creature with no power before the growth, which
 // the crack-back never counted as an attacker.
 
-// grownTeam is theirs, seat's attackers on its next turn, as its own
-// beginning-of-combat counters (combatGrown, #7692), its loose Equipment
-// (equippedGrown, crack_back_equips.go) and then its best activated growth
-// row (activatedGrown) leave them.
+// grownTeam is theirs, seat's attackers on its next turn, with what it
+// animates only on its own turn (ownTurnAnimated, crack_own_turn.go,
+// #10156), as its own beginning-of-combat counters (combatGrown, #7692),
+// its loose Equipment (equippedGrown, crack_back_equips.go) and then its
+// best activated growth row (activatedGrown) leave them.
 func (st *state) grownTeam(seat string, theirs []*protocol.CardView, gone ...map[string]bool) []*protocol.CardView {
+	theirs = st.ownTurnAnimated(seat, theirs, gone...)
 	return st.activatedGrown(seat, st.equippedGrown(seat, st.combatGrown(seat, theirs, gone...), gone...), gone...)
 }
 

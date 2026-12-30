@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/google/uuid"
@@ -76,5 +77,52 @@ func TestCrackBackReliefKillsTheNoble(t *testing.T) {
 	}
 	if heuristic.BaselineConfig().CrackBackRelief || !heuristic.DefaultConfig().CrackBackRelief {
 		t.Error("want CrackBackRelief on in DefaultConfig and off in BaselineConfig")
+	}
+}
+
+// #10157: the same window with Chatterfang, Squirrel General's own row,
+// "{B}, Sacrifice X Squirrels: Target creature gets +X/-X", declared as
+// the catalog now does (pump_power_is_x and pump_toughness_is_minus_x).
+// At X=3 the -3 kills the 3/3 Noble, and the relief takes it over passing
+// and over the 6/6. With PriceMinusXPumps off the row is a pump and the
+// relief doesn't see it.
+func chatterfangReliefWindow(t *testing.T) aiseat.Input {
+	t.Helper()
+	in := reliefWindow(t, 6)
+	for i := range in.View.Battlefield.Cards {
+		c := &in.View.Battlefield.Cards[i]
+		if c.InstanceID != cardID(1) {
+			continue
+		}
+		c.Name = "Chatterfang, Squirrel General"
+		c.ActivatedAbilities = []protocol.ActivatedAbilityView{{
+			Index: 0, Label: "{B}, Sacrifice X Squirrels: Target creature gets +X/-X until end of turn.", ManaCost: "{B}", TargetMode: "creature",
+			Purpose: targetEntries(protocol.TargetPurposeView{Slot: 0, UntilEndOfTurn: "benefit", PumpPowerIsX: true, PumpToughnessIsMinusX: true}),
+		}}
+	}
+	for i := range in.Moves {
+		if in.Moves[i].Kind != legal.KindActivate {
+			continue
+		}
+		var params map[string]any
+		if err := json.Unmarshal(in.Moves[i].Params, &params); err != nil {
+			t.Fatal(err)
+		}
+		params["x_value"] = 3
+		in.Moves[i].Params = mustJSON(t, params)
+	}
+	return in
+}
+
+func TestCrackBackReliefSeesChatterfangsMinusX(t *testing.T) {
+	in := chatterfangReliefWindow(t)
+	d := decide(t, heuristic.New(), in)
+	if got := in.Moves[d.Index].Label; got != "Squirrel Lord: shrink "+cardID(62) {
+		t.Fatalf("at 6 life against 7 in the air: chose %q (%s), want Chatterfang's -3 at the Noble", got, d.Reason)
+	}
+	off := withConfig(func(c *heuristic.Config) { c.PriceMinusXPumps = false })
+	in = chatterfangReliefWindow(t)
+	if d := decide(t, off, in); in.Moves[d.Index].Label == "Squirrel Lord: shrink "+cardID(62) {
+		t.Errorf("with PriceMinusXPumps off chose the -3 at the Noble anyway (%s): the test no longer shows the switch", d.Reason)
 	}
 }

@@ -69,6 +69,7 @@ ManaAbilityView.produces_now
 ManaAbilityView.trigger_adds
 ModeBoundsView
 OutsidePlayView
+OwnTurnAnimationView
 PaperPaymentSlot
 PendingChoiceView.accept_draws
 PendingChoiceView.accept_exiles_hand
@@ -150,6 +151,7 @@ PurposeView.next_spell_reduces_per
 PurposeView.on_opponent_discard
 PurposeView.once_per_turn
 PurposeView.opponents_cant_block
+PurposeView.own_turn_animates
 PurposeView.per_opponent
 PurposeView.picked_removal
 PurposeView.power_counts_creatures

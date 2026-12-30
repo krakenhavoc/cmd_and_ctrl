@@ -23,11 +23,19 @@ import (
 // time its Beast would fight it fights nothing, and the Beast stays.
 //
 // No simplification.
+//
+// Its Purpose declares what it removes (#10170): each creature an
+// opponent controls takes 4 from a 4/4 Beast, an opponents-only damage
+// sweep of 4, so a reader charges it the deaths it sets off (the
+// opponents' Blood Artist and Syr Konrad, sweep_drains.go) as it does
+// any wipe. The Beasts a 4-power creature kills back die too, and that
+// declaration leaves them out: what it reads is a lower bound.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d0dd425b-fdba-41b4-b9e6-f5161610bd7e",
 		Name:         "Ezuri's Predation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, OpponentsOnly: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victims := effects.MatchingBattlefield(ctx, effects.And(effects.Creature(), effects.OpponentControls()))
 			if len(victims) == 0 {

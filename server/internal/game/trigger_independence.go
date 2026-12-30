@@ -900,6 +900,18 @@ const (
 	// the guarded steps alone. It reads the source as
 	// FootprintCondOwnResolutions does.
 	FootprintCondOwnResolutionsAtMost FootprintCond = "own_resolutions_at_most"
+	// FootprintCondOnceEachTurn: the item's source's controller has not
+	// yet taken the item's once-each-turn action this turn (CR 603.2h's
+	// "Do this only once each turn": Nykthos Paragon, #9977). The steps
+	// after it are what the item does while the tally is unset; the item
+	// writes the tally as it takes them. The tally is the engine's
+	// per-object one (Game.InstructionDoneThisTurn), keyed on the object
+	// the item came from and its stack label, so only another item of
+	// the same row of the same object reads or writes it: two of those in
+	// one batch tie (onceEachTurnTieLocked), and one beside other items
+	// reads nothing they can change. A tally already set makes the item
+	// do nothing in every order, which the described steps overstate.
+	FootprintCondOnceEachTurn FootprintCond = "once_each_turn"
 	// FootprintCondAttacked: the item's controller declared an attacker
 	// this turn (raid: Fire Nation Raider).
 	FootprintCondAttacked FootprintCond = "attacked"
@@ -1522,6 +1534,10 @@ type triggerAccess struct {
 	// controller controls: a checkland it may put onto the battlefield,
 	// Field of the Dead's "if", a land it picks to return (#8572).
 	landReads bool
+	// artifactValueReads is set when what the item does depends on the
+	// artifacts its controller controls and their mana values
+	// (FootprintCondArtifacts, #9883).
+	artifactValueReads bool
 	// handPick is set when the item's controller picks one of their cards
 	// or lands as it resolves (#8572): a card another item adds to that
 	// hand, or shows them, can change the pick.
@@ -1581,6 +1597,10 @@ type triggerAccess struct {
 	// N: the item is described only while every item of its row in the
 	// batch resolves within the first N this turn (#8534). Zero: none.
 	ownResolutionsAtMost int
+	// onceEachTurn is set by a FootprintCondOnceEachTurn step: the item
+	// reads and writes its row's once-each-turn tally on its source
+	// object (#9977).
+	onceEachTurn bool
 	// boardReads is set when the item's intervening "if" reads the
 	// battlefield (FootprintCondBoard): another item that changes a
 	// permanent, puts one onto or off the battlefield, or changes what a
@@ -2046,6 +2066,9 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 		if b.artifactCreatureSetReads && (e.mayBeCreature(changes().cardTypes) || e.mayBeArtifact(changes().cardTypes)) {
 			return true
 		}
+		if b.artifactValueReads && e.mayBeArtifact(changes().cardTypes) {
+			return true
+		}
 		if b.attackingSetReads && e.attacking && e.mayBeCreature(changes().cardTypes) {
 			return true
 		}
@@ -2417,6 +2440,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if i, past := g.ownResolutionsPastLocked(items, accs); past {
 		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
 	}
+	if i, tie := onceEachTurnTie(items, accs); tie {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(items[i].SourceCardID), counts: "its once-each-turn use"}
+	}
 	if id, taken := g.lastCounterTakenLocked(accs); taken {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
 	}
@@ -2757,6 +2783,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.landReads && g.changesLandsOfLocked(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	// b reads the artifacts its controller controls, and a changes one
+	// (#9883).
+	if b.artifactValueReads && g.changesArtifactsOfLocked(a, b.controller, statics) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	// b counts the creatures of a type as it resolves, and a gives a
 	// permanent a type.
 	if a.grantsTypes && len(b.subtypeReads) > 0 {
@@ -2769,7 +2800,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// place is read as anyone's, and one it does not type as anything;
 	// a typed token outside b's set (a Clue beside Avenger of Zendikar's
 	// Plants) is set aside (#8475).
-	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.artifactCreatureSetReads || b.landSetReads || b.landReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.artifactCreatureSetReads || b.landSetReads || b.landReads || b.artifactValueReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	// b untaps its controller's permanents with counters on them (#8741),
@@ -2937,7 +2968,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
 		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
-			b.landReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
+			b.landReads || b.artifactValueReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
 		if g.touchesObjectsOfLocked(b, p) {
@@ -3000,7 +3031,14 @@ func plusCounterOnlyAccess(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || s.N <= 0 {
+		if s.Kind == FootprintCondition && s.Cond == FootprintCondOnceEachTurn {
+			// The turn's tally decides whether the counters go on or
+			// nothing happens (#9977); nothing commutes with anything.
+			continue
+		}
+		// An amount from the event was read as at least 1
+		// (addFootprintStepLocked) and kept unsettled in steps.
+		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || (s.N <= 0 && !s.AmountFromEvent) {
 			return false
 		}
 	}
@@ -3308,6 +3346,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
 		a.landReads = true
+	case FootprintCondArtifacts:
+		g.addArtifactReadLocked(a)
 	case FootprintCondDevotion:
 		a.devotionReads = true
 	case FootprintCondGraveyard:
@@ -3328,6 +3368,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.reads[t.SourceCardID] = true
 		a.ownResolutionsAtMost = s.N
+	case FootprintCondOnceEachTurn:
+		a.onceEachTurn = true
 	default:
 		return false
 	}
@@ -3493,6 +3535,11 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 	}
 	if id, differ := thresholdAmountsDiffer(items, accs); differ {
 		return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: true}, true
+	}
+	// Two of one Nykthos Paragon's triggers after gains of different sizes:
+	// the first to resolve takes the turn's counters (#9977).
+	if i, tie := onceEachTurnTie(items, accs); tie {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(items[i].SourceCardID), counts: "its once-each-turn use"}, true
 	}
 	// Star (trig127): copies of one trigger aimed at different players.
 	if w, shows := g.starDepartureOrderLocked(items, accs); shows {
@@ -3806,8 +3853,8 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -3879,8 +3926,8 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
-			// #9494, #8743; and a face-up permanent's exile, which shows
+		if upkeepRowKind(s.Kind) || keywordUpkeepKind(s.Kind) || diesMoveKind(s.Kind) || suspectGoadKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494, #9493, #8743; and a face-up permanent's exile, which shows
 			// nothing hidden and leaves nothing to a player (#9122).
 			continue
 		}
@@ -4361,6 +4408,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if upkeepRowKind(s.Kind) {
 		return g.addUpkeepRowStepLocked(a, t, s)
+	}
+	if keywordUpkeepKind(s.Kind) {
+		return g.addKeywordUpkeepStepLocked(a, t, s)
 	}
 	if diesMoveKind(s.Kind) {
 		return g.addDiesMoveStepLocked(a, t, s)
@@ -5471,7 +5521,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// interchangeableItems compares, and a count of the row's own
 		// resolutions reads nothing of the event (#8534); any other may
 		// read the event.
-		a.ownReads = a.ownReads || (s.Cond != FootprintCondSourceSize && s.Cond != FootprintCondOwnResolutions && s.Cond != FootprintCondOwnResolutionsAtMost)
+		a.ownReads = a.ownReads || (s.Cond != FootprintCondSourceSize && s.Cond != FootprintCondOwnResolutions && s.Cond != FootprintCondOwnResolutionsAtMost && s.Cond != FootprintCondOnceEachTurn)
 		return g.addConditionReadLocked(a, t, s)
 	case FootprintKeywordOnSubject:
 		// The object that entered, from the triggering event. No entry,

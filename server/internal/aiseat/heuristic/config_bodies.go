@@ -137,6 +137,18 @@ type BodyConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:HarmAuraSparesTeammate`.
 	HarmAuraSparesTeammate bool
+	// RestrictionAuraSkipsRestricted prices a harm Aura that only restricts
+	// its host (Pacifism's "can't attack or block") at nothing on a host
+	// that already has every restriction it imposes (restriction_aura.go,
+	// #9304). Off, that host is priced as removal like any other. On in
+	// DefaultConfig; off in BaselineConfig.
+	RestrictionAuraSkipsRestricted bool
+	// AuraSkipsDoomedHosts prices a buff Aura on one of the bot's own
+	// permanents that the stack already removes (stack_doom.go) at
+	// nothing, cast or put onto the battlefield (aura_host.go, #9328).
+	// Off, the host keeps its share of its worth. On in DefaultConfig;
+	// off in BaselineConfig.
+	AuraSkipsDoomedHosts bool
 	// ShareAuraBenefit prices a buff Aura on the bot's own creature at
 	// auraBenefitShare of the host's worth, not all of it (aura_host.go,
 	// #6612): +1/+1 on a creature does not add a second creature. On in
@@ -166,6 +178,12 @@ type BodyConfig struct {
 	// equip and the move rule could pick different hosts, and the bot paid
 	// the equip twice in one main phase.
 	FirstEquipAtRest bool
+	// FirstEquipCountsTheMove credits a first equip onto a host the move
+	// rule would take the Equipment off again with no more than what it adds
+	// on the host it moves to, less the second equip (attach_host.go,
+	// #9313). Off, that host keeps its own gain less the second equip. On
+	// in DefaultConfig; off in BaselineConfig.
+	FirstEquipCountsTheMove bool
 	// PriceAttachHosts prices the first equip of an Equipment and the
 	// cast of a buff Aura at one of the bot's creatures by what the
 	// attachment's static grant adds to that creature against the best
@@ -796,6 +814,13 @@ type BodyConfig struct {
 	// pumps from combat to the first main phase, so it ships off and the
 	// arena's `heuristic-xpumps` turns it on (docs/bot-testing.md).
 	PriceXPumps bool
+	// PriceMinusXPumps reads a +X/-X pick's -X (TargetPurpose
+	// PumpToughnessIsMinusX, minus_x_pick.go, #10157: Chatterfang,
+	// Squirrel General): the toughness it takes, and a pick it kills as a
+	// harm, removal on an opposing creature and a loss on the bot's own.
+	// Off (the baseline and `heuristic-without:PriceMinusXPumps`) every
+	// pick is the declared benefit.
+	PriceMinusXPumps bool
 	// PricePopulateProliferate prices a declared populate and proliferate
 	// rider (#7041, populate_proliferate.go): the best creature token the
 	// bot controls, and the counters the engine's suggested proliferate
@@ -1066,6 +1091,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceAuraPurpose = true
 	// #10136: and a curse spares the teammate's permanents too.
 	c.HarmAuraSparesTeammate = true
+	c.RestrictionAuraSkipsRestricted = true
+	c.AuraSkipsDoomedHosts = true
 	c.TokenWeight = 0.50
 	c.BestowShare = 0.25
 	// #3802, #3776: a body that leaves this turn, and a flip that wins.
@@ -1076,6 +1103,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceReconfigure = true
 	// #7864: a first equip onto a host the move rule leaves it on.
 	c.FirstEquipAtRest = true
+	c.FirstEquipCountsTheMove = true
 	// #7205: an attachment's host by what its grant adds there.
 	c.PriceAttachHosts = true
 	// #7618: a free +1/+1 counter where it does the most.
@@ -1326,6 +1354,8 @@ func bodyDefaults(c *BodyConfig) {
 	// #6764: each player's leg of a copy pick names its best.
 	c.PriceCopyPicks = true
 	c.PriceCombatCounterCasts = true
+	// #10157: a +X/-X pick the -X kills is a harm.
+	c.PriceMinusXPumps = true
 }
 
 // bodyBaseline turns off what BaselineConfig leaves out.
@@ -1333,6 +1363,8 @@ func bodyBaseline(c *BodyConfig) {
 	// #3309: an Aura's host priced by what the Aura does to it.
 	c.PriceAuraPurpose = false
 	c.HarmAuraSparesTeammate = false
+	c.RestrictionAuraSkipsRestricted = false
+	c.AuraSkipsDoomedHosts = false
 	c.ShareAuraBenefit = false
 	c.PriceTemporaryBodies = false
 	c.PriceFaceUpPump = false
@@ -1340,6 +1372,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTemporaryEffects = false
 	c.PriceReconfigure = false
 	c.FirstEquipAtRest = false
+	c.FirstEquipCountsTheMove = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false
 	// #7618: a gift of counters goes on the first creature listed.
@@ -1453,6 +1486,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceLandAnimation = false
 	// #4976: a pump of the announced X was a benefit with no amount.
 	c.PriceXPumps = false
+	c.PriceMinusXPumps = false
 	c.PricePopulateProliferate = false
 	c.PopulateMakesNewToken = false
 	c.CounterPickReadsSummary = false

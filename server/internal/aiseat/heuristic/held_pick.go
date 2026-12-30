@@ -125,6 +125,10 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 			return 0, false
 		}
 	}
+	if p.stackRelease(st, m) && best.value <= InCombatPickRatio*v {
+		// response_pick.go (#9038): the stack item it answers is its reason.
+		return 0, false
+	}
 	return best.index, true
 }
 
@@ -315,7 +319,7 @@ func (p *Policy) atBestPick(st *state, moves []legal.Move, d aiseat.Decision, pl
 		return d, plan
 	}
 	j, ok := p.bestPickOf(st, moves[d.Index], st.generalVals[d.Index])
-	if ok && p.untapHexproofLosesWindow(st, moves[d.Index]) {
+	if ok && p.untapHexproofLosesWindow(st, moves[d.Index]) && !p.heldPickKillsAlone(st, moves[j]) {
 		// #10007 (hold_untap_hexproof.go): the pick can be targeted only
 		// now; the held picks can be answered on the turn they wait for.
 		return d, plan

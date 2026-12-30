@@ -317,6 +317,24 @@ type PlanConfig struct {
 	// of being left out (lookahead.go, #6642). Off reads combat only,
 	// round 11's like-for-like version.
 	LookaheadChannels bool
+	// LookaheadKeepPrices has the lookahead only re-rank the casts it
+	// weighs: each keeps one of the prices today's model gave that set,
+	// handed out in the forecast's order, so the best cast's price, which
+	// the hold-ups and the turn plan compare against, never moves
+	// (lookahead.go, #9920). Off adds the forecast's difference to each
+	// price, which flipped a cast to a pass and back.
+	LookaheadKeepPrices bool
+	// LookaheadChannelsOffset has the mana, cards and drain channels
+	// only make up the combat channel's lead of the best body among the
+	// casts weighed, never add a lead of their own: today's price
+	// already counts the cards a draw draws (lookahead.go, #9920).
+	LookaheadChannelsOffset bool
+	// LookaheadKeepsCommander keeps a cast of the bot's own commander
+	// from the command zone out of the lookahead's re-ranking (with
+	// LookaheadKeepPrices), unless another cast stops a lethal
+	// crack-back: the forecast reads a body's power, not the engine a
+	// commander is (lookahead_commander.go, #10180).
+	LookaheadKeepsCommander bool
 	// PlanRockFundsSet prices a mana rock below zero (a late rock, no
 	// open deficit) at fundingRockPrice inside a turn-plan set whose
 	// other members spend its mana this turn (plan_rock_funds.go,

@@ -1799,6 +1799,11 @@ export interface LogEvent {
   target?: string;
   // Signed / counting payload: life delta, damage dealt, cards drawn.
   amount?: number;
+  // #10167: on an `eliminated` entry, the life the player ended on,
+  // negative included (CR 119.3), the team's shared total at a Two-Headed
+  // Giant table. Present at 0 too; absent on an entry from a server that
+  // predates the field.
+  final_life?: number;
   // #4442: on a `counters` entry, the signed change (+2 for two put on,
   // -1 for one taken off), where `amount` is the count after it. Redacted
   // with `amount`. Absent (0) on every other kind, and on an entry from a
@@ -4574,6 +4579,13 @@ export interface AlternativeCostView {
   // or unearth, last), so the picker offers "Choose for me", which fills
   // in the first `min` of them and never confirms.
   pay_ordered?: boolean;
+  // #9954: the "Choose for me" set of an offer that exiles any number of
+  // graveyard cards up to a floor (`collect_evidence`,
+  // `card_types_at_least`): the engine's cheapest sufficient pick over
+  // `pay_options`, which then come in the same payment order as escape's.
+  // The picker fills it in and never confirms. Absent when the floor
+  // can't be reached.
+  pay_default?: string[];
   // ADR 0135 §1: the cost's card-shaped half when it TAPS permanents —
   // Orim's Cure's "tap an untapped creature you control", Battle
   // Screech's three white creatures. The untapped permanents you
@@ -5785,6 +5797,10 @@ export interface PurposeView {
   // permanent of this lowercase type that player controls (Generous
   // Plunderer "artifact").
   damage_defender_per_type?: string;
+  // #10156: a self_attacks row deals any one target one for each permanent
+  // of this lowercase subtype its controller controls, the creature tokens
+  // it makes first included (Rolling Hamsphere "hamster").
+  damage_any_target_per_type?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;
@@ -6223,6 +6239,9 @@ export interface TargetPurposeView {
   // is the announced X (Tyvar's Stand's +X/+X sends both).
   pump_power_is_x?: boolean;
   pump_toughness_is_x?: boolean;
+  // #10157: beside a "benefit", the toughness the change adds is minus
+  // the announced X (Chatterfang's +X/-X, beside pump_power_is_x).
+  pump_toughness_is_minus_x?: boolean;
   // #4977: `pump.cant_block` is a harm's "can't block this turn".
   // #6757: which way a change that does not end with the turn (a
   // counter, a type) cuts for the picked permanent's controller.

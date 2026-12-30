@@ -26,8 +26,8 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.Mode("Counter target creature or legendary spell unless its controller pays {3}.",
-				effects.TargetSpell("target creature or legendary spell", effects.Or(effects.Creature(), effects.Legendary()))),
+			effects.ModeWithPurpose(effects.Mode("Counter target creature or legendary spell unless its controller pays {3}.",
+				effects.TargetSpell("target creature or legendary spell", effects.Or(effects.Creature(), effects.Legendary()))), game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3}),
 			effects.ModeWithPurpose(effects.Mode("Target creature gets -5/-0 until end of turn.",
 				effects.TargetCreature("target creature")), effects.ForTargets(effects.HarmUntilEOT(0, -5, 0))),
 		),

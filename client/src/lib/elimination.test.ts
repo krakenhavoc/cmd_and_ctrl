@@ -5,6 +5,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
+  finalLife,
+  formatLife,
   SPARK_COUNT,
   burstShards,
   burstSparks,
@@ -205,5 +207,28 @@ describe("commanders on a tombstone", () => {
     });
     expect(tombstoneCommanders(gameView(), s)).toEqual(["Kenrith"]);
     expect(tombstoneCommanders(gameView(), seat({ eliminated: true }))).toEqual([]);
+  });
+});
+
+// #10167: the life an eliminated seat ended on.
+describe("finalLife", () => {
+  const seat = (over: Partial<PlayerView>): PlayerView =>
+    ({ id: "b", name: "B", seat: 1, life: -7, ...over }) as PlayerView;
+
+  it("is null for a seat still in the game, so live seats are untouched", () => {
+    expect(finalLife({}, seat({ life: 12 }))).toBeNull();
+  });
+
+  it("keeps a negative total, unclamped", () => {
+    expect(finalLife({}, seat({ eliminated: true }))).toBe(-7);
+    expect(formatLife(-7)).toBe("\u22127");
+    expect(formatLife(0)).toBe("0");
+    expect(formatLife(25)).toBe("25");
+  });
+
+  it("is the team's shared total where the team shares life (CR 810.4)", () => {
+    const s = seat({ eliminated: true, team: 1, life: 3 });
+    const teams = [{ team: 1, players: ["a", "b"], life: -11, lost: true }];
+    expect(finalLife({ teams }, s)).toBe(-11);
   });
 });

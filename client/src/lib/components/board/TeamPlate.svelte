@@ -10,6 +10,7 @@
   // team's name only.
   import { onDestroy, untrack } from "svelte";
   import { L } from "../../labels";
+  import { formatLife } from "../../elimination";
   import { teamColor, type TeamPlate } from "../../teams";
 
   const {
@@ -69,6 +70,12 @@
   <span class="name">{name}</span>
   {#if plate.lost}
     <span class="value">{L.teamLost}</span>
+    {#if plate.life !== undefined}
+      <!-- #10167: the shared total the team ended on, negative included. -->
+      <span class="final-life" class:below={plate.life < 0} data-final-life={plate.life}
+        >{formatLife(plate.life)}</span
+      >
+    {/if}
   {:else if plate.life !== undefined}
     {#if onChangeLife}
       <button
@@ -105,6 +112,13 @@
 </div>
 
 <style>
+  .final-life {
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .final-life.below {
+    color: var(--danger);
+  }
   .team-plate {
     display: inline-flex;
     align-items: center;

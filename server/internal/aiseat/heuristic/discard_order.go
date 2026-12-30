@@ -63,6 +63,8 @@ func (st *state) discardKeepPrice(cfg Config, id string) float64 {
 	v := st.keepFromDiscard(cfg, c) - st.discardPayoff(cfg, c) + st.answerDiscardCost(cfg, c) - st.discardBackCredit(cfg, c)
 	// #10021 (cleanup_danger_answer.go): an answer needed before its next turn.
 	v = st.dangerAnswerKeep(cfg, c, v)
+	// #9965 (discard_far_removal.go): live removal over far cards.
+	v = st.farRemovalKeep(cfg, c, v)
 	if id != "" && id == st.cleanupKept {
 		// #7608 (cleanup_keeps_answer.go): held through the end step for
 		// a card priced below this.
