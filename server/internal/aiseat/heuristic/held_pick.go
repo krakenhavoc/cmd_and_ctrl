@@ -125,6 +125,10 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 			return 0, false
 		}
 	}
+	if opens, ok := p.openedRelease(st, m); ok && best.value <= v+opens+HeldPickMargin {
+		// opened_pick.go (#9038): the attack it opens is its reason.
+		return 0, false
+	}
 	if p.stackRelease(st, m) && best.value <= InCombatPickRatio*v {
 		// response_pick.go (#9038): the stack item it answers is its reason.
 		return 0, false

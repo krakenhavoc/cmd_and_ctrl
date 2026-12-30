@@ -259,6 +259,15 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attackerpick`.
 	BestPickInCombat bool
+	// BestPickKeepsOpening extends BestPickInCombat to a pick released
+	// because removing it opens the bot's attack (hold_removal.go): the
+	// pick is worth its price plus the attack it opens (removalOpens), and
+	// the card leaves it for its best held pick only past HeldPickMargin
+	// above that (opened_pick.go, #9038). Off, Swords to Plowshares let go
+	// at Laurine for an attack at a seat on 8 life went at another seat's
+	// Whisperwood Elemental, and the bot attacked nobody. On in
+	// DefaultConfig; off in BaselineConfig.
+	BestPickKeepsOpening bool
 	// BestPickKeepsResponse extends BestPickInCombat to a pick released
 	// because an opponent's stack item targets it (stack_hold.go): the card
 	// leaves it for its best held pick, which no such item targets, only
@@ -1426,6 +1435,8 @@ func attackDefaults(c *AttackConfig) {
 	c.KeepBestPick = true
 	// #6767: an attacker's release is weighed against the best pick.
 	c.BestPickInCombat = true
+	// #9038: and an opener's, with the attack it opens.
+	c.BestPickKeepsOpening = true
 	// #9038: and a response's, at the ratio.
 	c.BestPickKeepsResponse = true
 	// #7608: a 1/1's attack at 40 life lets no held removal go.
@@ -1816,6 +1827,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceAttackPings = false
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
+	c.BestPickKeepsOpening = false
 	c.BestPickKeepsResponse = false
 	c.HoldThroughChip = false
 	c.ChipBarHeldGap = false
