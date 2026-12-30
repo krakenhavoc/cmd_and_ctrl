@@ -6,10 +6,16 @@ unit-tested and measured. **Both are neutral and ship off**, per the issue's
 done-when. `heuristic-with:BlockTrickSeen` and `heuristic-with:AuraRemovalRisk`
 seat them.
 
-This branch carries `feat/bot-r11-look15-1` (#9451, #9545). It also fixes one
-line there: `attackDefaults` still set `AttackTrickRisk = true`, though #9451
-and #9545 measured it neutral and say it ships off. With the line set to `false`,
-the shipped heuristic plays as develop does.
+This was look17's `feat/bot-r11-look17-1`, RETURNED from the roll-up for a
+conflict in `trickRisk` with look12-1's seen-hand read (#9257,
+`Config.BlockTrickReadsSeenHand`), and is rebased by bot363 onto develop
+`5f8c1580b` (roll-up 180) as `feat/bot-r11-bot363-2`. look15-1 is on develop
+already, `AttackTrickRisk` off. How the two block reads combine: a pump the bot
+has *seen* in the attacker's hand is knowledge, and keeps #9257's window and
+share; a hand with no seen pump is read from the tricks the seat has *shown*
+(`blockTrickShare`). With `BlockTrickSeen` off, `blockTrickShare` is the flat
+`BlockTrickShare`, the same as #9257's unseen case, so the shipped heuristic
+plays as develop does. Section 4 is the re-measurement on that develop.
 
 ## 1. Block side: `Config.BlockTrickSeen` (`block_trick_seen.go`)
 
