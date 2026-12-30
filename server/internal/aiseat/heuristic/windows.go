@@ -276,6 +276,11 @@ func (p *Policy) costsOnlyManaAndTaps(st *state, m legal.Move) bool {
 			// (discardCost, ADR 0126 §7) spends nothing the price leaves out.
 			return true
 		}
+		if p.leftoverAltDiscardCast(st, m) {
+			// #7983 (leftover_alt_discard.go): so does a jump-start's
+			// land, charged by altDiscardByCard.
+			return true
+		}
 		if p.leftoverSpareRockCast(st, m) {
 			// #8225 (spare_rock_on_color.go): so does a spare rock's
 			// sacrifice, charged by sacrificeCost.

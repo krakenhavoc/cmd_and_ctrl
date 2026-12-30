@@ -18,6 +18,15 @@ type HandConfig struct {
 	// `heuristic-without:AltDiscardByCard`, where it is fuelValue, a card
 	// in hand on top.
 	AltDiscardByCard bool
+	// LeftoverAltDiscardCasts lets a cast whose only cost besides mana is
+	// an alternative cost's discard of lands AltDiscardByCard already
+	// charges card by card take LeftoverThreshold in a leftover window
+	// (leftover_alt_discard.go, #7983): Radical Idea's jump-start pitching
+	// a spare land in the end step before the bot's turn, as
+	// LeftoverDiscardCasts lets Thrill of Possibility. Off (the baseline
+	// and `heuristic-without:LeftoverAltDiscardCasts`) such a cast keeps
+	// InstantThreshold there.
+	LeftoverAltDiscardCasts bool
 	// LastLandDiscard is what discarding the last land in hand costs on
 	// top of its cardValue while the bot is short of LandsWanted: the
 	// land drop it may miss (discardCost).
@@ -658,6 +667,8 @@ func handDefaults(c *HandConfig) {
 	c.LastLandDiscard = 1.00
 	// #7983: and an alternative cost's discard alike.
 	c.AltDiscardByCard = true
+	// #7983: and takes the leftover bar for it.
+	c.LeftoverAltDiscardCasts = true
 	// #7814: a discard is priced against every source, tapped or not.
 	c.DiscardCountsAllSources = true
 	// #4977: PriceCantBlock stays off (the price lost in the
@@ -818,6 +829,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardWeight = 0
 	c.DiscardCostByCard = false
 	c.AltDiscardByCard = false
+	c.LeftoverAltDiscardCasts = false
 	c.LastLandDiscard = 0
 	c.DiscardCountsAllSources = false
 	// ADR 0126's amendment of 2026-10-06: discard payoffs.
