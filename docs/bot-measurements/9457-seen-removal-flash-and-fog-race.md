@@ -75,3 +75,37 @@ a card the bot had been shown:
 - the two-turn race banked this turn's damage into a seen fog.
 
 The race reading seen removal, and an ordinary attack into a seen fog, are #9967.
+
+## Replayed on roll-up 183 (look39)
+
+look23's two commits (and look23-2's for #9967) were RETURNED from roll-up 150 on:
+`TestRaceReadsASeenFog` and `TestAttackPlansReadSeenRemoval` failed with the
+switches on and off, and `look23-seen-fog-race-s0` and
+`look23-seen-swords-race-s0` agreed with their switch off. The cause was not
+`GangWithoutSurvivor` but two race rules that landed since:
+
+- `RaceSurvivesSecondCrack` (#10112): with the bot on 8 or 9 beside seat 2's two
+  4/4s, the other opponents' crack-back counted twice (4 + 4, or 8 + 8 with the
+  Bear sent) reaches the bot's life, so no race stood, read or not.
+- `NextKillFirst` (#9813): seat 2's 8 power also finishes seat 1 on 7 before the
+  bot's next turn, so no new race starts at it.
+
+Both are right, and the heuristic code is unchanged. The race tests now use
+`seenRaceTable`: seat 2's Troll is a 3/3 and the bot's life is set per case, so
+the race stands without the read. The fog's positive case moves from 7 life to 8.
+The two race positions put the bot on 17, where it lives through both
+crack-backs, and each is again met with its switch on and missed with it off.
+
+Re-measured on `feat/bot-r11-look39-1` `9065adbc3` (develop `615cb5c9d`,
+roll-up 183): `boteval strength --tables curated --seeds 24 --seed 3939000
+--current heuristic --baseline
+heuristic-without:RaceReadsSeenFog+AttackReadsSeenRemoval+AttackReadsSeenFlash+AttackPlansReadSeenRemoval`,
+144 games, lockstep, rotated, 0 stalls: **72 / 144, 50.0% (41.9–58.1%), Elo +0
+(−56 to +56)**, all 72 deal pairs split, the same wins per deck both ways, mean
+winning turn 10.7 both ways. Suite: 2874 / 3059 with 0 new misses (judged 2447 /
+2632, 185 known).
+
+Against the pin, `boteval strength --tables curated --seeds 4` (`7f9090ce8b6f`):
+this branch and develop `615cb5c9d` played the same 24 games, game for game (15
+of 24, 62.5%, 95% CI 42.7–78.8, Elo +89, on both). On the same 3059 positions
+develop's heuristic passes 2870: the four look23 positions are the difference.
