@@ -12314,3 +12314,11 @@ resolved first it shows the payer a card before either offer. `TestTwoExtortsSti
 two Life Insurances and is now `TestTwoExtortsDoNotAsk`. Rows newly read as source-blind besides extort's: Azorius
 Aethermage, Eyes of the Watcher, Goblinslide, Lifecrafter's Bestiary, Mind's Eye, Uhura, Xenolinguist and Urza's Miter
 (may pay, then draw, scry or a token), and Subversion, Servant of Tymaret and Agent of Masks (the drain).
+
+**Tezzeret, Cruel Captain** (trig201's audit, seed 201407 turn 13). "Whenever an artifact you control enters, put a
+loyalty counter on Tezzeret" was a closure, so it asked "The game can't yet compare Tezzeret's trigger with the
+others". It is now `Do(CounterOnThis{loyalty, 1})`, as Nissa of Shadowed Boughs' and Ral, Crackling Wit's are, and
+is read as an item of the batch beside a Treasure it sees enter (the hundred and seventieth amendment).
+`TestTezzeretBesideATreasureBatchStillAsksTrig154` pinned the prompt the closure caused, and is now
+`TestTezzeretBesideATreasureBatchSeesTheTreasureTrig154`: no prompt, and Tezzeret gets its counter for the Treasure.
+The audit's own batch still asks, for Solemn Simulacrum's land search, which declares no footprint.
