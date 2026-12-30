@@ -1,0 +1,1 @@
+judged (cast): Heads-up against one card in hand, the bot taps 4 of its 6 mana for Diabolic Tutor at sorcery speed instead of holding Murder, Aetherize and an end-step Sphinx's Revelation. [#10202: PriceTutorCasts does not weigh the instants it leaves uncastable]; chose "Cast Diabolic Tutor"
