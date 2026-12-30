@@ -92,10 +92,29 @@ func DoStepsOf(e Effect) ([]Applier, bool) {
 //     Two copies are one populate queued twice by one player, so either
 //     order makes the same two picks from the same boards. A Match is a
 //     closure the registry cannot read, and a tail is a registered body.
+//   - DrainEachOpponentGainTheTotal: each opponent loses a fixed amount
+//     and the controller gains the total (#10333). The source is passed
+//     on only as the loss's and the gain's attribution.
+//   - MayPay of the controller's own mana for a MayPayStep branch whose
+//     one step is on this list (extort, #10333): the footprint form
+//     (MayPay.footprints), with no other chooser, payment, life, held
+//     step or carried data. The source is the offer's attribution, and
+//     the mana comes from the controller's pool and permanents. Two
+//     copies are one offer queued twice to one player: whichever goes
+//     first, the player answers the same offer with the same mana, then
+//     the same offer again, so every sequence of answers ends in the
+//     same game.
 func sourceBlindStep(a Applier) bool {
 	switch s := a.(type) {
-	case GainLife, DrawCards, MillCards, GetEnergy, CreateToken, BecomeTheMonarch, loyaltyOnEachGarruk:
+	case GainLife, DrawCards, MillCards, GetEnergy, CreateToken, BecomeTheMonarch, loyaltyOnEachGarruk, DrainEachOpponentGainTheTotal:
 		return true
+	case MayPay:
+		if _, ok := s.footprints(); !ok {
+			return false
+		}
+		step := mayPaySteps[s.Then.Key()]
+		_, nested := step.(MayPay)
+		return !nested && sourceBlindStep(step)
 	case Scry:
 		return s.ThenTail.IsZero()
 	case Surveil:
