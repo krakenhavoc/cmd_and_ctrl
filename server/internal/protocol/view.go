@@ -5279,6 +5279,14 @@ type CardView struct {
 	// S15 sub-PR 2.
 	ManaAbilities []ManaAbilityView `json:"mana_abilities,omitempty"`
 
+	// GrantsMana is, on a card in its owner's own hand, each mana row its
+	// statics would grant once it resolved, and whom it would reach
+	// (#9899's cast half, hand_granted_mana.go): Ring of Unity's
+	// "{T}: Add {C}{C}" on itself and on each artifact its owner
+	// controls. Only a row whose whole cost is {T} and whose output is
+	// fixed. Absent everywhere else.
+	GrantsMana []GrantedManaView `json:"grants_mana,omitempty"`
+
 	// GrantedAbilities are the abilities OTHER effects gave this
 	// permanent (ADR 0093 Decision 8): a layer-6 grant (Cryptolith
 	// Rite's "{T}: Add one mana of any color." on every creature you
@@ -8005,6 +8013,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampBattlefieldCasts(g, &view.Battlefield)
 		stampDiscardByOpponent(g, view.Seats)
 		stampHandLandProducesNow(g, view.Seats)
+		stampHandGrantedMana(g, view.Seats)
 		stampActivatedAbilities(g, &view.Battlefield)
 		stampZoneAbilities(g, view.Seats, &view.Exile)
 		stampStackAbilities(g, &view.Stack)
@@ -16401,6 +16410,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.Auto = false
 	out.TargetMode = ""
 	out.ManaAbilities = nil
+	// #9899: and the mana a hand card's grant would give out names it.
+	out.GrantsMana = nil
 	out.ActivatedAbilities = nil
 	// ADR 0093: the granted-ability list goes with the rows it
 	// describes. A grant is decided on the layered object, which for a

@@ -7607,6 +7607,11 @@ export interface CardView extends CastSurfaceView {
   // field in each entry is what the activate_mana_ability action
   // carries as `ability_index`.
   mana_abilities?: ManaAbilityView[];
+  // #9899: on a card in the viewer's own hand, each mana row its
+  // statics would grant once it resolved (Ring of Unity's "{T}: Add
+  // {C}{C}" on itself and each artifact you control). Read by the bot
+  // seat; the client does not render it.
+  grants_mana?: GrantedManaView[];
   // S16/S18: effective keyword list — strings like "flying",
   // "first strike", "trample". Layered effects (Lord of Atlantis
   // grants "islandwalk" to other Merfolk) populate this alongside
@@ -7959,6 +7964,26 @@ export interface ProtectionView {
   // it is the seat that HAS the protection, and a source matches when
   // its controller is any other seat.
   value?: string;
+}
+
+// #9899: one mana row a hand card's static would grant once it
+// resolved (CardView.grants_mana).
+export interface GrantedManaView {
+  // The row's fixed output, in ManaAbilityView.produced's grammar.
+  produced: string;
+  // The card itself would carry the row.
+  self?: boolean;
+  // The owner's permanents, the card left out, that it would reach now.
+  to?: GrantedManaRecipientView[];
+}
+
+// #9899: one permanent a hand card's mana grant would reach. `adds` is
+// the mana a tap of it would make with the row over the best its own
+// rows make now (2 on a plain artifact under Ring of Unity, 1 on a
+// Signet).
+export interface GrantedManaRecipientView {
+  id: string;
+  adds: number;
 }
 
 // one entry per activated mana ability on a battlefield permanent.
