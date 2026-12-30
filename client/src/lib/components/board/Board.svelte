@@ -7156,6 +7156,30 @@
   .team-plate-cell > :global(*) {
     pointer-events: auto;
   }
+  /* #10244: on a phone, your team's plate spans the head of the bottom
+     row, where each seat's name starts its rail: the rails start under
+     it. */
+  @media (max-width: 599px) {
+    .board[data-team-table]:not(.spectator) .slot[data-team-edge="top"] :global(.panel > .rail) {
+      padding-top: 28px;
+    }
+    /* A teammate's column on a six-seat table (a quarter of the width) is
+       narrower than an opponent's rail and portrait, which ran past its
+       edge under the next seat. The rail is no wider than the panel (less
+       the column gap), its battlefield column is empty so it needs no
+       inset from it, and the portrait fits. */
+    .board[data-team-table][data-opp-count="5"]
+      .slot[data-team-edge="top"]
+      :global(.panel.opponent) {
+      --rail-w: min(104px, 100% - 6px);
+      --avatar-size-base: 56px;
+    }
+    .board[data-team-table][data-opp-count="5"]
+      .slot[data-team-edge="top"]
+      :global(.panel.opponent > .rail) {
+      padding-left: 2px;
+    }
+  }
 
   /* Top-row opponents are laid out flipped (hand at the top edge,
      creatures toward the centre) by PlayerPanel's `flipped` prop —

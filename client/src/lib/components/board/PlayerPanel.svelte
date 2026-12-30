@@ -2439,6 +2439,16 @@
     .panel.flipped .rail > :global(.identity) {
       top: 2px;
     }
+    /* #10244: an Emperor seat's line carries two tags (its role and your
+       range to it). On a top-row opponent it is no wider than the room
+       between their command card (at most --strip-room, left) and the
+       same distance right of the avatar's centre, so the range tag
+       wraps under the name rather than the name running over the card. */
+    .panel.opponent.flipped .rail > :global(.identity.ranged) {
+      max-width: calc(
+        2 * (var(--avatar-size-base) * var(--card-scale, 1) / 2 + 14px + var(--seat-badge, 24px))
+      );
+    }
     /* §3: yours is centred over your hand's edge, which ends at the
        dock (ADR 0111 owns the corner), so it is never under the dock. It
        sits under the hand's hover lift (z 20), which shows whole cards
@@ -2483,7 +2493,8 @@
         bottom: 22px;
         translate: -50% 0;
       }
-      .grid-bottom {
+      .grid-bottom,
+      .panel.opponent.flipped .rail > :global(.identity.ranged) {
         --seat-badge: 0px;
       }
     }
