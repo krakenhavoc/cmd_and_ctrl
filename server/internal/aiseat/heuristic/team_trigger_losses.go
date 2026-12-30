@@ -71,7 +71,9 @@ func (p *Policy) opposingCard(st *state, c *protocol.CardView) bool {
 func exileOnlyLabel(label string) bool {
 	l := strings.ToLower(label)
 	hit := false
-	for _, verb := range []string{"exile target", "exile another target", "exile up to one target", "exile up to one other target"} {
+	// #10272: a key's label may name what it exiles without "target":
+	// "Ugin, Eye of the Storms — exile a colored permanent".
+	for _, verb := range []string{"exile target", "exile another target", "exile up to one target", "exile up to one other target", "— exile a ", "— exile an "} {
 		if strings.Contains(l, verb) {
 			hit = true
 			break
@@ -97,6 +99,11 @@ func (st *state) pickExilesOnly(ch *protocol.PendingChoiceView) bool {
 	}
 	src := st.bf[ch.Source]
 	if src == nil || src.Controller != st.me {
+		// #10272: a cast trigger's source is the bot's spell on the
+		// stack (Ugin, Eye of the Storms), read by its key's label.
+		if l := sharedKeyLabel(ch.SharedTargetKey); l != "" && st.ownSpellOnStack(ch.Source) {
+			return exileOnlyLabel(l)
+		}
 		return false
 	}
 	if l := sharedKeyLabel(ch.SharedTargetKey); l != "" {
@@ -201,4 +208,22 @@ func exileLabelTakes(l string, b *protocol.CardView) bool {
 		}
 	}
 	return !named
+}
+
+// ownSpellOnStack reports whether id is a spell of the bot's on the stack.
+func (st *state) ownSpellOnStack(id string) bool {
+	if st.view == nil || id == "" {
+		return false
+	}
+	for i := range st.view.Stack.Cards {
+		if c := &st.view.Stack.Cards[i]; c.InstanceID == id {
+			return c.Controller == st.me
+		}
+	}
+	for i := range st.view.StackItems {
+		if it := &st.view.StackItems[i]; it.Kind == "spell" && it.SourceCardID == id {
+			return it.Controller == st.me
+		}
+	}
+	return false
 }
