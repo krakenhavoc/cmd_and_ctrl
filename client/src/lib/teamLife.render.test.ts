@@ -40,9 +40,45 @@ const turn = {
 describe("teamReadouts", () => {
   it("is one entry per team in team order, names in seat order", () => {
     expect(teamReadouts(teams, seats, 2)).toEqual([
-      { team: 1, names: ["Alice", "Bob"], life: 24, poison: 0, lost: false, active: false },
-      { team: 2, names: ["Cy", "Dee"], life: 30, poison: 3, lost: false, active: true },
+      {
+        team: 1,
+        mine: false,
+        names: ["Alice", "Bob"],
+        life: 24,
+        poison: 0,
+        lost: false,
+        active: false,
+      },
+      {
+        team: 2,
+        mine: false,
+        names: ["Cy", "Dee"],
+        life: 30,
+        poison: 3,
+        lost: false,
+        active: true,
+      },
     ]);
+  });
+
+  // #10194: the viewer's team first, as on the board's team plates; a
+  // spectator keeps team order.
+  it("puts the viewer's team first and keeps team order for a spectator", () => {
+    expect(teamReadouts(teams, seats, 2, "d").map((t) => [t.team, t.mine])).toEqual([
+      [2, true],
+      [1, false],
+    ]);
+    expect(teamReadouts(teams, seats, 2, "a").map((t) => [t.team, t.mine])).toEqual([
+      [1, true],
+      [2, false],
+    ]);
+    expect(teamReadouts(teams, seats, 2, null).map((t) => t.team)).toEqual([1, 2]);
+    expect(teamReadouts(teams, seats, 2, "spectator").map((t) => t.mine)).toEqual([false, false]);
+  });
+
+  it("names players by the name the board shows", () => {
+    const shown = seats.map((s) => (s.id === "a" ? { ...s, display_name: "Al" } : s));
+    expect(teamReadouts(teams, shown, 2)[0].names).toEqual(["Al", "Bob"]);
   });
 
   it("is empty at a table without teams", () => {
@@ -69,6 +105,33 @@ describe("the command bar's team life", () => {
     expect(entries[1].textContent).toContain("30");
     expect(entries[1].querySelector(".poison")?.textContent).toContain("3");
     expect(entries[1].getAttribute("aria-current")).toBe("true");
+  });
+
+  it("reads the viewer's team as 'Your team', first, in its team colour (#10194)", () => {
+    const c = render(
+      TeamLife as never,
+      { teams, seats, activeTeam: 2, viewerID: "c" } as never,
+    ).container;
+    const entries = [...c.querySelectorAll<HTMLElement>(".team")];
+    expect(entries.map((e) => e.dataset.team)).toEqual(["2", "1"]);
+    expect(entries[0].querySelector(".name")?.textContent).toBe(L.yourTeam);
+    expect(entries[0].hasAttribute("data-mine")).toBe(true);
+    expect(entries[0].title).toBe(`${L.teamName(2)}, your team: Cy & Dee — their turn`);
+    expect(entries[1].querySelector(".name")?.textContent).toBe(L.teamName(1));
+    expect(entries[1].hasAttribute("data-mine")).toBe(false);
+    expect(entries[1].title).toBe(`${L.teamName(1)}: Alice & Bob`);
+    for (const e of entries) {
+      expect(e.style.getPropertyValue("--team-color")).not.toBe("");
+      expect(e.querySelector(".dot")).not.toBeNull();
+    }
+    expect(entries[0].style.getPropertyValue("--team-color")).not.toBe(
+      entries[1].style.getPropertyValue("--team-color"),
+    );
+  });
+
+  it("names no team 'Your team' for a spectator", () => {
+    const c = render(TeamLife as never, { teams, seats, activeTeam: 2 } as never).container;
+    expect(c.textContent).not.toContain(L.yourTeam);
   });
 
   it("reads a team that lost as out", () => {

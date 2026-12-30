@@ -3,19 +3,27 @@
   // command bar, once per team (#8521, ADR 0248 §6; CR 810.4, 810.10).
   // Public: every seat and spectator sees it. The team whose shared turn
   // it is (CR 805.4a) is marked. Nothing is drawn at a table without
-  // teams, which sends no GameView.teams.
+  // teams, which sends no GameView.teams. The viewer's team reads "Your
+  // team" and comes first, and each team wears its colour, as on the
+  // board's team plates (#10194).
   import { L } from "../../labels";
   import { formatLife } from "../../elimination";
   import type { PlayerView, TeamView } from "../../protocol";
-  import { teamReadouts } from "../../teams";
+  import { teamColor, teamReadouts } from "../../teams";
 
   const {
     teams,
     seats,
     activeTeam,
-  }: { teams: TeamView[]; seats: PlayerView[]; activeTeam?: number } = $props();
+    viewerID = null,
+  }: {
+    teams: TeamView[];
+    seats: PlayerView[];
+    activeTeam?: number;
+    viewerID?: string | null;
+  } = $props();
 
-  const rows = $derived(teamReadouts(teams, seats, activeTeam));
+  const rows = $derived(teamReadouts(teams, seats, activeTeam, viewerID));
 </script>
 
 <span class="team-life" role="group" aria-label={L.teamLife} data-testid="team-life">
@@ -24,11 +32,15 @@
       class="team"
       class:active={t.active}
       class:lost={t.lost}
+      class:mine={t.mine}
       data-team={t.team}
+      data-mine={t.mine ? "" : undefined}
       aria-current={t.active ? "true" : undefined}
-      title={`${t.names.join(" & ")}${t.active ? " — their turn" : ""}`}
+      title={`${t.mine ? `${L.teamName(t.team)}, your team` : L.teamName(t.team)}: ${t.names.join(" & ")}${t.active ? " — their turn" : ""}`}
+      style:--team-color={teamColor(t.team)}
     >
-      <span class="name">{L.teamName(t.team)}</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span class="name">{t.mine ? L.yourTeam : L.teamName(t.team)}</span>
       {#if t.lost}
         <span class="value">{L.teamLost}</span>
         <!-- #10167: the shared total the team ended on, negative included. -->
@@ -78,10 +90,20 @@
   .team.active {
     box-shadow: inset 0 0 0 1px var(--accent);
   }
+  .dot {
+    align-self: center;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--team-color);
+  }
   .name {
     color: var(--fg-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+  .team.mine .name {
+    color: var(--fg);
   }
   .value {
     color: var(--fg);

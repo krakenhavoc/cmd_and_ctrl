@@ -209,9 +209,15 @@ test.describe("Two-Headed Giant table (#8521)", () => {
       });
       await expect(readout).toBeVisible();
       const entry = (n: number) => readout.locator(`[data-team="${n}"]`);
-      await expect(entry(1)).toContainText(L.teamName(1));
+      // #10194: Alice's own team reads "Your team" and comes first, as
+      // on the board's plates.
+      await expect(entry(1)).toContainText(L.yourTeam);
       await expect(entry(1)).toContainText(String(team1.life));
       await expect(entry(2)).toContainText(L.teamName(2));
+      await expect(readout.locator("[data-team]").first()).toHaveAttribute(
+        "data-team",
+        "1",
+      );
 
       // #9950: each team sits together (CR 810.3): Carol, Alice's
       // teammate, beside her in the bottom row, Bob and Dave across.
@@ -244,7 +250,8 @@ test.describe("Two-Headed Giant table (#8521)", () => {
         ),
       );
       const aliceSeat = hurt.seats.find((s) => s.id === alice!.playerID) as
-        { life?: number } | undefined;
+        | { life?: number }
+        | undefined;
       expect(aliceSeat?.life).toBe(team1.life - 5);
       await expect(entry(1)).toContainText(String(team1.life - 5));
       await expect(plate(1)).toContainText(String(team1.life - 5));
