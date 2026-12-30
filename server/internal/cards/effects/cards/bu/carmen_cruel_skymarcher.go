@@ -45,6 +45,10 @@ import (
 // trigger-order check can compare it with a drain or a Treasure beside
 // it (#8652). It was a closure that asked beside anything.
 //
+// The attack trigger is effects.ReturnTargetUpToSourcePower, so the
+// trigger-order check reads it beside Clavileño's type change on another
+// Vampire (#10216).
+//
 // An Aura returned this way chooses what it enchants as it enters
 // (CR 303.4f, #3158); with nothing to enchant it stays in the graveyard
 // (CR 303.4g).
@@ -70,7 +74,7 @@ func init() {
 				},
 				Targets: effects.B26CarmenAttackTarget(),
 				Key:     "Carmen, Cruel Skymarcher — return a permanent card to the battlefield",
-				Effect:  effects.B26ReturnFirstLegalGraveyardTargetToBattlefield,
+				Effect:  effects.Do(effects.ReturnTargetUpToSourcePower{}),
 			},
 		},
 	})

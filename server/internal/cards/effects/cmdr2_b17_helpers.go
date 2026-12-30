@@ -61,6 +61,20 @@ func Cmdr2B17VanishingEntry(n int) game.ReplacementEffect {
 	return r
 }
 
+// VanishingUpkeepStep is vanishing's upkeep resolution, "remove a time
+// counter from it", as a Do step (#10216). Its footprint is
+// game.FootprintRemoveTimeCounterFromSource: FootprintRemoveCounterFromSource
+// refuses a time counter, which suspend and the last-counter sacrifice read.
+type VanishingUpkeepStep struct{}
+
+func (VanishingUpkeepStep) Apply(ctx *Context) error {
+	return RemoveACounterFromThis(game.CounterTime)(ctx.Game, ctx.Item)
+}
+
+func (VanishingUpkeepStep) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintRemoveTimeCounterFromSource}, true
+}
+
 // cmdr2B17VanishingTriggers are the other two (CR 702.63a): at the
 // beginning of your upkeep, if this permanent has a time counter on it,
 // remove a time counter from it (an intervening "if", CR 603.4, checked
@@ -71,12 +85,15 @@ func Cmdr2B17VanishingEntry(n int) game.ReplacementEffect {
 func Cmdr2B17VanishingTriggers() []game.TriggeredAbility {
 	upkeep := On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
 		return ByYou(ev, source, c, g) && source.Counters[game.CounterTime] > 0
-	}, "Vanishing — remove a time counter", RemoveACounterFromThis(game.CounterTime))
+	}, "Vanishing — remove a time counter", Do(VanishingUpkeepStep{}))
 	upkeep.Keyword = cmdr2B17VanishingKeyword
 	last := On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return ev.Target == source.InstanceID && ev.Label == game.CounterTime &&
 			ev.Amount == 0 && g.CounterCountBeforeForEffect(ev) > 0
 	}, "Vanishing — sacrifice it (last time counter removed)", SacrificeThisIfStillOnBattlefield)
 	// It reads only its own time counters (trig157).
-	return []game.TriggeredAbility{upkeep, CountersOnSelfOnly(last)}
+	last = CountersOnSelfOnly(last)
+	// And only the last time counter going (#10216).
+	last.CounterWatch.LastRemoved = game.CounterTime
+	return []game.TriggeredAbility{upkeep, last}
 }

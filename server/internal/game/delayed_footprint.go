@@ -165,6 +165,32 @@ var delayedItemPlainFields = map[string]bool{
 	"TargetsAreObjects": true,
 }
 
+// delayedStepsReadTheirExit reports steps one of which reads the
+// triggering exit's creature (AmountFromDepartedSubjectPower).
+func delayedStepsReadTheirExit(steps []FootprintStep) bool {
+	for _, s := range steps {
+		if s.AmountFromDepartedSubjectPower {
+			return true
+		}
+	}
+	return false
+}
+
+// delayedPayloadIsTheExit reports an event-fired delayed item whose
+// trigger is an exit and whose payload is nothing but the card it names.
+func delayedPayloadIsTheExit(t *StackItem) bool {
+	if t.Trigger == nil || t.Trigger.Event.Kind != EventLTB || t.Trigger.Event.CardID == uuid.Nil {
+		return false
+	}
+	switch len(t.Payload) {
+	case 0:
+		return true
+	case 1:
+		return t.Payload[0].Kind == TargetCard && t.Payload[0].ID == t.Trigger.Event.CardID
+	}
+	return false
+}
+
 // delayedTriggerAccessLocked describes a delayed trigger's item by its
 // body's declaration, with the cards it lists as the steps' targets.
 func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (triggerAccess, bool) {
@@ -204,6 +230,12 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		name := ty.Field(i).Name
 		if name == "Params" && (object != uuid.Nil || paramsChecked) {
 			continue // checked above
+		}
+		if (name == "Trigger" || name == "Payload") && delayedStepsReadTheirExit(steps) && delayedPayloadIsTheExit(t) {
+			// An event-fired body that counts off the creature its exit
+			// names (Infested Thrinax, #10216): the step reads it, and
+			// the payload is that creature (dispatchEventDelayedTriggerLocked).
+			continue
 		}
 		if !delayedItemPlainFields[name] && !v.Field(i).IsZero() {
 			return triggerAccess{}, false

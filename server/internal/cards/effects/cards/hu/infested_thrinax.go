@@ -34,7 +34,7 @@ func init() {
 						Label:     name + " — create a number of 1/1 green Saproling creature tokens equal to that creature's power",
 						On:        []game.EventKind{game.EventLTB},
 						Condition: effects.Std54NontokenCreatureYouControlDiedCondition,
-						Body:      infestedThrinaxSaprolingsBody,
+						Body:      InfestedThrinaxSaprolingsBody,
 						Repeats:   true,
 					}.Apply(effects.NewContext(g, item))
 				}),
@@ -42,9 +42,11 @@ func init() {
 	})
 }
 
-// infestedThrinaxSaprolingsBody is the delayed trigger's body: Saprolings
+// InfestedThrinaxSaprolingsBody is the delayed trigger's body: Saprolings
 // equal to the dead creature's power as it last existed. An on-disk key.
-var infestedThrinaxSaprolingsBody = game.SimpleDelayedBody("infested-thrinax/saprolings-equal-to-power", func(g *game.Game, item *game.StackItem) error {
+// It declares its footprint, so the trigger-order check compares it with
+// a drain beside it (#10216).
+var InfestedThrinaxSaprolingsBody = game.SimpleDelayedBody("infested-thrinax/saprolings-equal-to-power", func(g *game.Game, item *game.StackItem) error {
 	if item == nil || item.Trigger == nil {
 		return nil
 	}
@@ -53,4 +55,12 @@ var infestedThrinaxSaprolingsBody = game.SimpleDelayedBody("infested-thrinax/sap
 		return nil
 	}
 	return effects.CreateToken{Template: effects.TokenCard("1/1 green Saproling"), N: n}.Apply(effects.NewContext(g, item))
-})
+}).Footprint(thrinaxSaprolingsStep())
+
+// thrinaxSaprolingsStep is the body's footprint (#10216): Saprolings
+// counted off the dead creature's last-known power.
+func thrinaxSaprolingsStep() game.FootprintStep {
+	s := game.FootprintTokenStep(game.FootprintCreateToken, 1, effects.TokenCard("1/1 green Saproling"))
+	s.AmountFromDepartedSubjectPower = true
+	return s
+}

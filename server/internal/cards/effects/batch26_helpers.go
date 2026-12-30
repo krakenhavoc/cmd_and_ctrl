@@ -327,6 +327,25 @@ func B26ReturnFirstLegalGraveyardTargetToBattlefield(g *game.Game, item *game.St
 	return nil
 }
 
+// ReturnTargetUpToSourcePower is Carmen, Cruel Skymarcher's attack
+// trigger as a Do step (#10216): the first card target still legal
+// returns from its graveyard to the battlefield. The target clause holds
+// it to mana value at most Carmen's power, read again as the item resolves
+// (CR 608.2b).
+//
+// Its footprint is game.FootprintReturnFromGraveyard marked
+// AmountFromSourcePower: the source's power is read, and a target above it
+// stays where it is.
+type ReturnTargetUpToSourcePower struct{}
+
+func (ReturnTargetUpToSourcePower) Apply(ctx *Context) error {
+	return B26ReturnFirstLegalGraveyardTargetToBattlefield(ctx.Game, ctx.Item)
+}
+
+func (ReturnTargetUpToSourcePower) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReturnFromGraveyard, AmountFromSourcePower: true}, true
+}
+
 // B26SourceUntapped is Genesis Chamber's intervening "if this
 // artifact is untapped" as the ability resolves, CondThisUntapped's reading.
 func B26SourceUntapped(g *game.Game, item *game.StackItem) bool {

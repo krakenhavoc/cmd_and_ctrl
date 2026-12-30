@@ -7,6 +7,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	cardsa "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/a"
+	cardshu "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/hu"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -63,6 +64,11 @@ const (
 	// controller's creature, an opponent's creature they control and a
 	// creature that has left the battlefield.
 	listsWarped
+	// listsDeparted: the body reads the creature its triggering exit
+	// names, as it last existed (Infested Thrinax's Saprolings, #10216):
+	// the controller's 3/3 creature, destroyed, with the item's trigger
+	// naming it.
+	listsDeparted
 )
 
 // delayedConformanceCases lists, for each body that declares a footprint,
@@ -86,9 +92,10 @@ var delayedConformanceCases = map[string]delayedLists{
 	game.MonarchDrawBody.Key():                           listsController,
 	game.DecayedSacrificeBody.Key():                      listsObject, // #8656
 	game.SpeedIncreaseBody.Key():                         listsControllerWithSpeed,
-	game.BlitzSacrificeBody().Key():                      listsEpoch,  // #9098
-	game.DashReturnBody().Key():                          listsEpoch,  // #9098
-	game.WarpExileBody.Key():                             listsWarped, // #9122
+	game.BlitzSacrificeBody().Key():                      listsEpoch,    // #9098
+	game.DashReturnBody().Key():                          listsEpoch,    // #9098
+	game.WarpExileBody.Key():                             listsWarped,   // #9122
+	cardshu.InfestedThrinaxSaprolingsBody.Key():          listsDeparted, // #10216
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -173,6 +180,15 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 					t.Fatalf("move the gone card out of exile: %v", err)
 				}
 			}
+			var departed uuid.UUID
+			if lists == listsDeparted {
+				departed = effectstest.B12Creature(g, me.ID, "Doomed Bear", "Creature — Bear", 3, 3)
+				g.WithWriteLock(func() {
+					if err := g.DestroyPermanentForEffect(departed); err != nil {
+						t.Fatalf("destroy the departed creature: %v", err)
+					}
+				})
+			}
 			steps, _ := game.DelayedBodyFootprint(key)
 			body := bodyRefOf(t, key)
 			g.WithWriteLock(func() {
@@ -208,6 +224,12 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			// The steps' listed card is the object for an object-keyed
 			// body, as delayedTriggerAccessLocked reads it. The body reads
 			// only Params, so the probe resolves as the item does.
+			if lists == listsDeparted {
+				cp := *item
+				cp.Trigger = &game.TriggerContext{Event: game.Event{Kind: game.EventLTB, CardID: departed,
+					OldZone: game.ZoneBattlefield, NewZone: game.ZoneGraveyard}}
+				item = &cp
+			}
 			if objectKeyed {
 				cp := *item
 				cp.Targets = append(append([]game.TargetRef(nil), item.Targets...), game.TargetRef{Kind: game.TargetCard, ID: params.Object.ID})
@@ -304,7 +326,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
 		cardsa.AgyremReturnToBattlefieldBody, cardsa.AgyremReturnToHandBody,
 		game.MonarchDrawBody, game.DecayedSacrificeBody, game.SpeedIncreaseBody, game.WarpExileBody,
-		game.BlitzSacrificeBody(), game.DashReturnBody(),
+		game.BlitzSacrificeBody(), game.DashReturnBody(), cardshu.InfestedThrinaxSaprolingsBody,
 	} {
 		if b.Key() == key {
 			return b
@@ -335,7 +357,7 @@ func exiledCard(g *game.Game, owner uuid.UUID, c game.Card) uuid.UUID {
 
 // takeEntry matches a permanent that entered against a declared entry:
 // one under the same player that may be a land, if it is one. It uses
-// the entry up.
+// up a returning card's entry; a token step's covers every token it makes.
 func takeEntry(g *game.Game, id uuid.UUID, entries *[]game.FootprintEntryDeclaration) bool {
 	c, ok := g.LookupCardForEffect(id)
 	if !ok {
@@ -343,7 +365,12 @@ func takeEntry(g *game.Game, id uuid.UUID, entries *[]game.FootprintEntryDeclara
 	}
 	for i, e := range *entries {
 		if e.Controller == c.Controller && (!e.Nonland || !c.IsLand()) {
-			*entries = append((*entries)[:i], (*entries)[i+1:]...)
+			// One token step declares one entry however many tokens it
+			// makes, as footprint_conformance_test.go reads it (Infested
+			// Thrinax's Saprolings, #10216). A card returning is one entry.
+			if !c.IsToken() {
+				*entries = append((*entries)[:i], (*entries)[i+1:]...)
+			}
 			return true
 		}
 	}
