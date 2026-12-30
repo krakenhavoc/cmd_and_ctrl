@@ -251,7 +251,7 @@ func (g *Game) abilityCounterShieldsLocked() abilityCounterShields {
 	}
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
-		for _, s := range CounterShieldsForCard(*src) {
+		for _, s := range counterShieldsOf(src) {
 			if !s.Abilities {
 				continue
 			}
@@ -362,11 +362,16 @@ var CatalogCounterShields func(key string) []CounterShieldStatic
 // lost all its abilities (CR 613.1f) shields nothing. A phased-out
 // permanent is not in the battlefield slice (phasing.go), so the gate
 // never reaches one (CR 702.26b).
-func CounterShieldsForCard(c Card) []CounterShieldStatic {
+func CounterShieldsForCard(c Card) []CounterShieldStatic { return counterShieldsOf(&c) }
+
+// counterShieldsOf is CounterShieldsForCard without the copy (#10299):
+// both battlefield walks below ask it once per permanent per cast the
+// view stamps, and copying each permanent was half their time.
+func counterShieldsOf(c *Card) []CounterShieldStatic {
 	if CatalogCounterShields == nil {
 		return nil
 	}
-	key := CatalogAbilityKey(c)
+	key := catalogAbilityKeyOf(c)
 	if key == "" {
 		return nil
 	}
@@ -397,7 +402,7 @@ func (g *Game) counterShieldOnBattlefieldLocked(item *StackItem, spell Card) boo
 	}
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
-		for _, s := range CounterShieldsForCard(*src) {
+		for _, s := range counterShieldsOf(src) {
 			switch s.Whose {
 			case CounterShieldYouControl:
 				if controller == uuid.Nil || controller != src.Controller {
