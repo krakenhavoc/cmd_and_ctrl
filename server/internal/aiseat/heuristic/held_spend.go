@@ -180,13 +180,24 @@ func (p *Policy) takeSpendsHeld(st *state, moves []legal.Move, take int, takeVal
 		return false
 	}
 	cost, ok := p.moveCost(st, moves[take])
+	if !ok && p.anyHeldAnswersLethalCommander(st, moves, held) {
+		// #10293 (host_attack_pump.go): a ninjutsu from hand is priced
+		// by its row's mana cost.
+		cost, ok = st.handActivationCost(moves[take])
+	}
 	if !ok || cost.total() == 0 {
 		return false
 	}
 	base := st.manaAvailable(p.manaModel(st))
 	for k, h := range held {
 		hc, ok := p.heldCastOf(st, moves, h, heldVals[k])
-		if !ok || hc.id == castID(moves[take]) || holdRemovalShare*hc.value <= takeVal {
+		share := holdRemovalShare
+		if ok && p.heldAnswersLethalCommander(st, moves[h]) {
+			// #10293 (host_attack_pump.go): the hold is the answer to a
+			// commander whose next hit kills the bot.
+			share = 1
+		}
+		if !ok || hc.id == castID(moves[take]) || share*hc.value <= takeVal {
 			continue
 		}
 		if costLeavesHeld(base, cost, hc.cost) {

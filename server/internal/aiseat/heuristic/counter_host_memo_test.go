@@ -116,3 +116,32 @@ func TestCounterHostsAreReadOnceAPrompt(t *testing.T) {
 		t.Error("the reads outlast the decision")
 	}
 }
+
+// TestRankReadsEachCounterPromptOnce: Rank, which a traced decision and
+// Layer C call, shares a prompt's counter host reads across its answers as
+// decideChoice does, and prices every answer as a fresh read would. Seed
+// 17171004 (eng17): one pick of 595 creatures took 19 s traced and 86 ms
+// untraced. Not parallel: it reads a package counter.
+func TestRankReadsEachCounterPromptOnce(t *testing.T) {
+	r := rand.New(rand.NewSource(17171004))
+	for range 10 {
+		prompts := 1 + r.Intn(4)
+		in := manyCounterPrompts(t, r, 10+r.Intn(30), prompts)
+		p := New()
+		before := counterHostReads.Load()
+		ranked := p.Rank(t.Context(), in)
+		if got := counterHostReads.Load() - before; got != int64(prompts) {
+			t.Fatalf("Rank read %d prompts for %d answers, want %d", got, len(in.Moves), prompts)
+		}
+		if len(ranked) != len(in.Moves) {
+			t.Fatalf("ranked %d of %d answers", len(ranked), len(in.Moves))
+		}
+		plain := p.newState(in)
+		for _, c := range ranked {
+			want, why := p.valueOfChoice(plain, in.Moves[c.Index])
+			if c.Value != want || c.Reason != why {
+				t.Fatalf("answer %d: ranked %v (%s), read afresh %v (%s)", c.Index, c.Value, c.Reason, want, why)
+			}
+		}
+	}
+}

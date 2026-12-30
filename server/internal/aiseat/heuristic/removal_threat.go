@@ -125,6 +125,10 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 		// team_growth_lethal.go: Olivia's Treasure counters.
 		grow = st.teamGrowthFor(c)
 	}
+	if cfg.CommanderReadsHostPump {
+		// host_attack_pump.go: Razorfield Ripper's +X/+X.
+		grow += st.hostAttackPumpFor(c)
+	}
 	// cmdr_damage_amps.go: Angrath's Marauders doubles the hit.
 	p := st.cmdrHit(c, grow)
 	if st.seat.CommanderDamage[c.InstanceID]+p >= st.commanderDamageLimit() {

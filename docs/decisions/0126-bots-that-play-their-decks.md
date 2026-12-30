@@ -3409,3 +3409,26 @@ Seed 24920005, turn 3, an empty graveyard: Grim Flayer's surveil 3 showed Eterna
 
 - **The count says the keywords it grants.** `GraveyardCount.Keywords` (`keywords` on the wire, comma-separated) is set by `FraThresholdSelfKeywords` and by a new constructor, `effects.DeliriumSelfKeyword` (Kessig Dire Swine's trample, Deathcap Cultivator's deathtouch and nine more), and joined across statics declaring the same count. Under the same `PriceGraveyardCount`, a bin or discard that closes the count is also credited each keyword its source doesn't have yet, at `keywordTable`'s price times the Keyword weight. So the first item under "Not priced" now covers only abilities that wait for the count.
 - **More statics declare it.** Dragon's Rage Channeler's two closures (+2/+2, flying), and the colour row `OnePrintedEffect` labels on the Possessed cycle and Wayward Angel. The undeclared pin falls from 47 to 29. What is left are downsides (Childhood Horror's "can't block", Treacherous Vampire's life loss), anthems and Auras that pump something else, and granted triggered or activated abilities; a downside must not read as a gain, so those stay undeclared.
+
+## Amendment 2026-12-30 (#10293): an Equipment's attack pump is read in a commander's next hit
+
+**Status:** Accepted. The code is in the change that adds this section, behind two `Config` switches, `CommanderReadsHostPump` and `HeldLethalAnswerKeepsMana`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:CommanderReadsHostPump+HeldLethalAnswerKeepsMana` is `DefaultConfig()` with both off.
+**Issue:** [#10293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/10293). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §6 (a declared purpose).
+
+### The problem
+
+Heads-up seed 13510202 (`m3c-creative-energy` against `dimir-ninjas`), round 5: the Dimir seat had taken 11 commander damage from Satya, Aetherflux Genius (3/5), with Razorfield Ripper attached to her and five energy on her controller. Ripper's "you get {E}, then it gets +X/+X, where X is the amount of {E} you have", after Satya's own {E}{E}, made her 11/13 on the next attack: 22 commander damage. The row declared no purpose, so `commanderLethalNext` read a 3-power commander 10 short, and Higure's ninjutsu (+5.89) went over Withering Torment at her (+3.84). There was no way to say "the attacker gets this", and no X that counts energy: `pump` is what a row gives its own source, and `pump_power_is_x` is an announced X.
+
+### Decision
+
+1. **Two purpose fields, on a `host_attacks` trigger only.** `Purpose.AttackerPump` (`attacker_pump`) is the pump the Equipment's attack trigger gives the equipped creature that attacked, until end of turn, in `Pump`'s fields. `Purpose.AttackerPumpPerEnergy` (`attacker_pump_per_energy`) adds its controller's energy, counted as the trigger resolves after the row's own `Energy`, to that pump's power and toughness. `effects.Register` refuses `AttackerPump` off a triggered row whose `Fires` is `host_attacks`, one that takes power or toughness away or says "can't block", and the energy flag without the pump. Razorfield Ripper declares `AttackerPump {}`, the flag and `Energy` 1. Satya's attack row now also declares its `Energy` 2, which the card already declared.
+2. **The commander's next hit counts it** (`aiseat/heuristic/host_attack_pump.go`). With `CommanderReadsHostPump`, the opposing commander's power in the "next hit is lethal" read adds each such pump on an Equipment attached to it: the printed power, and for a per-energy pump its controller's energy plus every `Energy` declared on those Equipment rows and on the commander's own `self_attacks` rows. Their order is the controller's choice, so they all count first, erring toward lethal as `crackBackPower` does.
+
+3. **A held answer to it keeps its mana** (`HeldLethalAnswerKeepsMana`). Read, the Torment at Satya priced +10.36 but was held for her attack, and Higure's ninjutsu (+5.89) still spent its {2}{U}{U}: `takeSpendsHeld` (#7084) keeps a held card's mana from a take only when `holdRemovalShare` (0.5) of its price is worth more. When the held cast targets an opposing commander whose next hit kills the bot, the whole price counts, since losing that window is losing the game. For that check only, a ninjutsu from hand is priced by its zone row's mana cost, which `moveCost` didn't read. In `judged-75dd9ce9-234-s1` the bot now passes with the Torment held; develop and the switches off take the ninjutsu.
+
+### Not priced
+
+- The crack-back swing (`commanderMakesSwingLethal`, `attackPumped`) and the bot's own attacks: only the commander-damage read uses it.
+- A fixed attack pump on an Equipment that doesn't declare one yet. Only Ripper declares one at this change.
+- Energy a trigger counts at resolution ("you get {E} for each …"): it isn't declared.

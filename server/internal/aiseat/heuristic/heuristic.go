@@ -178,6 +178,9 @@ type Policy struct {
 	// removalSeen is the instant removal each seat has shown this game
 	// (Config.AuraRemovalRisk, aura_removal_risk.go, #9626).
 	removalSeen *trickMemo
+	// hits is the turn each opponent last attacked the bot
+	// (Weights.Retaliation, retaliation.go, #9938).
+	hits *hitMemo
 	// secondCasts is the casts of second-cast win cards each seat has
 	// made this game (Config.PriceAltWins, alt_win.go, #8277).
 	secondCasts *secondCastMemo
@@ -227,6 +230,7 @@ func (p *Policy) Reset() {
 	p.doomWitness = nil
 	p.counterSeen = nil
 	p.trickSeen = nil
+	p.hits = nil
 	p.secondCasts = nil
 }
 
@@ -1225,6 +1229,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	p.noteCounters(st)
 	p.noteTricks(st)
 	p.noteRemovals(st)
+	p.noteHits(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.
@@ -1921,6 +1926,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// look can no longer choose that card once it is drawn.
 			bar = p.cfg.PassThreshold
 			reason += ", a look before the draw"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.wheelCastNow(st, moves[i]) {
+			// #10303 (wheel_on_stack.go): a spell on the stack takes the
+			// card from the hand anyway.
+			bar = p.cfg.PassThreshold
+			reason += ", the wheel takes it anyway"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.counterAtMe(st, moves[i]) {
 			// #6657 (counter_bar.go): a counter at a spell aimed at the
 			// bot has no later window for that spell.
@@ -2028,6 +2038,15 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #8622 (cleanup_held_mana.go): nor, in the second main phase, the
 		// mana of a held card the cleanup discards.
 		take = -1
+	}
+	if j, ok := p.cheaperCastKeepsFlash(st, moves, vals, take, takeVal, heldFlash, heldFlashVal); ok {
+		// #10298 (flash_hold_take.go): on an opponent's turn, a cheaper
+		// payment of the same cast keeps the held flash creature's mana,
+		// or the take waits.
+		take = j
+		if j >= 0 {
+			takeVal, takeReason = vals[j], "cast it for less, keeping mana for the held flash creature"
+		}
 	}
 	if p.takeSpendsFlashHold(st, moves, take, takeVal, heldFlash, heldFlashVal) {
 		// #8268 (flash_hold_take.go): or the held flash creature's.

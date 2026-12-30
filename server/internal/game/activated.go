@@ -3960,7 +3960,9 @@ func (g *Game) payAbilityManaCostNoteLocked(p *Player, sourceID uuid.UUID, sourc
 		g.EmitEvent(manaSpentEvent(p.ID, sourceID, spent))
 		return paid, note, nil
 	}
-	if params.AutoTap && !p.ManaPool.CanPayFor(cost, x, spendCtx) {
+	// own-pool (#9932): and a pool that pays may still leave kept mana
+	// for the untapped sources to spare (autotap_kept_pool.go).
+	if params.AutoTap && (!p.ManaPool.CanPayFor(cost, x, spendCtx) || g.poolHoldsKeptLocked(p)) {
 		// ADR 0118 §1: plan only what the floating pool is missing.
 		// #2461: a plan that would not fund the cost is refused before
 		// anything taps.

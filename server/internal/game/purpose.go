@@ -1348,6 +1348,19 @@ type Purpose struct {
 	// as the inner purpose of FaceUp (a turn-face-up trigger's pump:
 	// Unstable Hulk, #3776). A pointer so Purpose stays comparable.
 	Pump *Pump
+	// AttackerPump is what a host_attacks trigger gives the equipped
+	// creature that attacked, until end of turn (#10293, ADR 0126's
+	// amendment of 2026-12-30): an Equipment's "whenever equipped creature
+	// attacks, it gets +N/+N". Pump is what a row gives its own source;
+	// this is the attacker. Nil is "no pump". Only on a triggered row whose
+	// Fires is host_attacks. A pointer so Purpose stays comparable.
+	AttackerPump *Pump
+	// AttackerPumpPerEnergy adds its controller's energy, counted as the
+	// trigger resolves after the row's own Energy, to AttackerPump's power
+	// and toughness (#10293): Razorfield Ripper's "you get {E}, then it
+	// gets +X/+X, where X is the amount of {E} you have" is AttackerPump
+	// {} with this and Energy 1. Only beside an AttackerPump.
+	AttackerPumpPerEnergy bool
 	// ExtraCombat is the additional combat phases it adds ("after this
 	// phase, there is an additional combat phase"): Combat Celebrant 1.
 	ExtraCombat int
@@ -4417,6 +4430,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureEnterPayoff:         p.CreatureEnterPayoff,
 		LifeGainPayoff:              p.LifeGainPayoff,
 		Pump:                        p.Pump,
+		AttackerPump:                cmp.Or(p.AttackerPump, o.AttackerPump),
+		AttackerPumpPerEnergy:       p.AttackerPumpPerEnergy || o.AttackerPumpPerEnergy,
 		ExtraCombat:                 p.ExtraCombat + o.ExtraCombat,
 		ExtraCombatAttackers:        cmp.Or(p.ExtraCombatAttackers, o.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns + o.ExtraTurns,

@@ -509,6 +509,33 @@ func (g *Game) autoTapTopUpMemoLocked(
 		plan, ok := g.autoTapWishedLocked(controller, cost, xValue, excluded, wish)
 		return plan, cost.unfolded(), ok
 	}
+	// own-pool (#9932): lands before the mana a static keeps past this
+	// step (autotap_kept_pool.go). Never for a probe: payability is the
+	// full pool's.
+	if !probe {
+		if plan, short, ok := g.keptPoolLastLocked(p, cost, xValue, ctx, excluded, wish); ok {
+			return plan, short, true
+		}
+	}
+	return g.autoTapTopUpPoolLocked(p, cost, xValue, ctx, excluded, wish, probe)
+}
+
+// autoTapTopUpPoolLocked is autoTapTopUpMemoLocked once the sources are
+// screened and the wish is built: the plan that tops up `p.ManaPool`.
+// own-pool (#9932) asks it with a `p` whose pool leaves out the mana a
+// static keeps (keptPoolLastLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapTopUpPoolLocked(
+	p *Player,
+	cost ParsedCost,
+	xValue int,
+	ctx ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+	wish *autoTapWish,
+	probe bool,
+) (tapPlan, ParsedCost, bool) {
+	controller := p.ID
 	if p.ManaPool.CanPayFor(cost, xValue, ctx) {
 		return nil, ParsedCost{}, true
 	}
