@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -62,6 +63,8 @@ import (
 // writes a digest of the full projection and of the enumerated moves
 // into the move log: two builds whose logs match made the same moves
 // AND showed the same views and offered the same moves at every sample.
+// It also pins the engine's entry and layer clock to a per-game counter
+// (perfFixClock), because some IDs hash a clock stamp (#10326).
 func TestPerfBigBoardTable(t *testing.T) {
 	if os.Getenv("BOTARENA_PERF") == "" {
 		t.Skip("big-board table measurement: set BOTARENA_PERF=1 to run")
@@ -123,6 +126,8 @@ func TestPerfBigBoardTable(t *testing.T) {
 	fixedIDs := os.Getenv("BOTARENA_PERF_FIXED_IDS") != ""
 	if fixedIDs {
 		t.Cleanup(func() { uuid.SetRand(nil) })
+		restoreClock := perfFixClock(0)
+		t.Cleanup(func() { restoreClock() })
 	}
 	var total perfSamples
 	for _, tb := range tables {
@@ -137,6 +142,7 @@ func TestPerfBigBoardTable(t *testing.T) {
 				var rs [32]byte
 				rs[0], rs[1] = byte(seed), byte(seed>>8)
 				uuid.SetRand(rand.NewChaCha8(rs))
+				perfFixClock(seed)
 			}
 			s, moves := perfPlay(t, cfg, seed, minBoard, fixedIDs)
 			t.Logf("%s seed %d: %s", tb.name, seed, s.line())
@@ -202,6 +208,39 @@ func (s perfSamples) line() string {
 		s.play.Round(time.Millisecond), s.moves, s.maxBoard,
 		f("botWindow", s.botWindow), f("decide", s.decide), f("view", s.view), f("enum", s.enum), f("humanWait", s.humanWait))
 }
+
+// perfFixClockBase is where a fixed clock starts: an instant in 2026,
+// so a stamp still reads as UnixNano and is never 0 (the engine's "not
+// on the battlefield").
+const perfFixClockBase int64 = 1_790_000_000_000_000_000
+
+// perfFixClock pins the engine's clock (game.SetClockForTest) to a
+// counter that starts at perfFixClockBase plus the seed's offset and
+// steps 1000 ns a call, and returns what puts the real clock back. The
+// engine stamps battlefield entries and layer effects with that clock,
+// and an ID can hash a stamp: the earthbend return trigger's does
+// (earthbendReturnTriggerID), so with the wall clock its view digest
+// differed between two runs of one build (#10326). A counter keeps
+// every stamp's order, which is all the engine reads from it besides
+// that hash. Calling it again only resets the counter, so each game
+// starts from its own seed's base, as the UUID stream does.
+func perfFixClock(seed uint64) (restore func()) {
+	perfFixClockNow.Store(perfFixClockBase + int64(seed%1_000_000)*1_000_000_000)
+	if perfFixClockRestore == nil {
+		perfFixClockRestore = game.SetClockForTest(func() int64 { return perfFixClockNow.Add(1000) })
+	}
+	return func() {
+		if perfFixClockRestore != nil {
+			perfFixClockRestore()
+			perfFixClockRestore = nil
+		}
+	}
+}
+
+var (
+	perfFixClockNow     atomic.Int64
+	perfFixClockRestore func()
+)
 
 // perfClock is a wall-clock timestamp in a marshalled view: the one
 // thing two runs of the same lockstep game legitimately differ in.
