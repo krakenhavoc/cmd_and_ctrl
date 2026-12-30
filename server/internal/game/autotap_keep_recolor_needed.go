@@ -30,18 +30,36 @@ type planSlotRef struct{ entry, slot int }
 // trigger) is left out, which can only make a slot look needed: a slot
 // every larger set needs is needed by this one too.
 func planColourNeeded(plan tapPlan, ledger []ColorRequirement, at planSlotRef, freed map[planSlotRef]bool) bool {
-	var colours []string
+	return planColourNeededKinds(plan, ledger, at, freed, nil)
+}
+
+// planColourNeededKinds is planColourNeeded with the plan's source kinds:
+// kinds(i) is what plan entry i's mana carries (snow, legendary,
+// rainbow), and `ledger` may then hold the pips only a kind of source
+// pays ({S}, {L}, {Z}), each matched by ColorRequirement.PaidBy.
+//
+// tap126 (#10282): without them a snow source's {W} booked for an {S}
+// looked free to cover the {W} pip. With Snowfield Sinkhole for an {S}
+// and Scrubland for the {W} of {S}{S}{W}, a held {B} card had Scrubland
+// make {B}, the clone check refused the plan, and a payable cast was
+// refused. A nil kinds matches by colour alone, as before.
+func planColourNeededKinds(plan tapPlan, ledger []ColorRequirement, at planSlotRef, freed map[planSlotRef]bool, kinds func(entry int) ManaSourceKinds) bool {
+	var colours []kindedColour
 	self := -1
 	for i, pt := range plan {
-		for k, ps := range pt.Slots {
-			ref := planSlotRef{i, k}
+		var k ManaSourceKinds
+		if kinds != nil {
+			k = kinds(i)
+		}
+		for j, ps := range pt.Slots {
+			ref := planSlotRef{i, j}
 			if ps.Funds || ps.Color == "" || freed[ref] {
 				continue
 			}
 			if ref == at {
 				self = len(colours)
 			}
-			colours = append(colours, ps.Color)
+			colours = append(colours, kindedColour{ps.Color, k})
 		}
 	}
 	if self < 0 {
@@ -50,10 +68,26 @@ func planColourNeeded(plan tapPlan, ledger []ColorRequirement, at planSlotRef, f
 	return pipMatching(colours, ledger, -1) > pipMatching(colours, ledger, self)
 }
 
+// kindedColour is one booked mana: its colour and its source's kinds.
+type kindedColour struct {
+	color string
+	kinds ManaSourceKinds
+}
+
+// pays reports whether the mana can pay `req`: a source-kind pip by its
+// source (PaidBy), any other as the executor books it (preferredOption).
+func (c kindedColour) pays(req ColorRequirement) bool {
+	if req.SourceOnly() || (req.SnowAny && c.kinds.Has(ManaSourceSnow)) {
+		return req.PaidBy(c.color, c.kinds)
+	}
+	_, _, ok := preferredOption([]string{c.color}, req)
+	return ok
+}
+
 // pipMatching is the most pips of `ledger` that `colours` cover, one pip
 // each, leaving out colours[skip] (none when skip < 0). Kuhn's augmenting
 // paths: a cost has a handful of pips and a plan a handful of mana.
-func pipMatching(colours []string, ledger []ColorRequirement, skip int) int {
+func pipMatching(colours []kindedColour, ledger []ColorRequirement, skip int) int {
 	owner := make([]int, len(ledger))
 	for j := range owner {
 		owner[j] = -1
@@ -64,7 +98,7 @@ func pipMatching(colours []string, ledger []ColorRequirement, skip int) int {
 			if seen[j] {
 				continue
 			}
-			if _, _, ok := preferredOption(colours[c:c+1], req); !ok {
+			if !colours[c].pays(req) {
 				continue
 			}
 			seen[j] = true

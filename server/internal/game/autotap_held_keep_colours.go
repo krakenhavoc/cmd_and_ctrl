@@ -38,7 +38,16 @@ import (
 
 // keepFromHeld is the most of each colour (W U B R G) that any one held
 // card the player can cast in this step asks for (heldCardsFor), by its
-// single-colour pips. A hybrid pip is left out: either colour pays it.
+// coloured pips.
+//
+// tap126 (#10283): a two-colour hybrid pip ({W/U}) counts toward each of
+// its colours. It used to be left out because either colour pays it, but
+// that holds only while the other colour is still to be had: Mountain
+// funding Rugged Prairie for a {W/U} made {R}{W} and floated the {R}
+// beside a held {W/U}, and Simic Growth Chamber and a Mountain paid a
+// {1}{G} with the {U}, which strands a held {W/U} the {U} pays. Keeping
+// both colours is still ORDERING ONLY: the kept colours are the ones the
+// generic pass spends last and the free pick makes first.
 func keepFromHeld(held []heldCard) [5]int {
 	var keep [5]int
 	for _, h := range held {
@@ -47,11 +56,13 @@ func keepFromHeld(held []heldCard) [5]int {
 		}
 		var n [5]int
 		for _, r := range h.cost.Required {
-			if len(r.Options) != 1 {
+			if len(r.Options) > 1 && (r.AnyMana || r.HasNumericAlt) {
 				continue
 			}
-			if k := strings.Index("WUBRG", r.Options[0]); len(r.Options[0]) == 1 && k >= 0 {
-				n[k]++
+			for _, opt := range r.Options {
+				if k := strings.Index("WUBRG", opt); len(opt) == 1 && k >= 0 {
+					n[k]++
+				}
 			}
 		}
 		for k := range keep {
