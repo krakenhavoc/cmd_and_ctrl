@@ -29,7 +29,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     Veyran's extra triggers for an instant or sorcery, and times the
 //     copies its copy engines and storm make of it), and one card for
 //     each Lock and Load waiting under it would leave no card in the
-//     library.
+//     library. Under Config.CastCopiesCountOwnDraws (#10256) each copy
+//     draws the spell's own declared draw as well: data179's
+//     izzet-spellslinger cast Treasure Cruise at a library of 40 under
+//     Thousand-Year Storm and Veyran (seed 17910804, seq 2755), and
+//     its fourteen resolutions drew 42.
 //
 // Veyran's extra trigger is counted on the copy engines' triggers too (a
 // cast of an instant or sorcery sets them off), and Harmonic Prodigy's
@@ -248,23 +252,35 @@ func (st *state) castDecksOwnLibrary(cfg Config, c *protocol.CardView) bool {
 		return false
 	}
 	spell := isType(c, "instant") || isType(c, "sorcery")
-	n := 0
+	n, copies := 0, -1
+	copiesOf := func() int {
+		if copies < 0 {
+			copies = st.castCopiesOf(cfg, c)
+		}
+		return copies
+	}
 	if each := st.castTriggerDrawsEach(c); each > 0 {
 		n += each
 		if spell {
-			n += each * st.castCopiesOf(cfg, c)
+			n += each * copiesOf()
 		}
 	}
 	pending, growers := st.pendingOwnDraws()
 	if spell {
 		n += growers
 	}
+	own := ownDeclaredDraws(c.Purpose, 0, st.ownInstantsSorceriesCast(c))
+	if cfg.CastCopiesCountOwnDraws && spell && own > 0 && copiesOf() > 0 {
+		// #10256: each copy draws the spell's own draw too (Treasure
+		// Cruise under Thousand-Year Storm and Veyran).
+		n += own * copies
+	}
 	if n <= 0 {
 		// Nothing the cast sets off draws: its own declared draw is
 		// libraryDraws', priced with the stack's draws taken off.
 		return false
 	}
-	n += ownDeclaredDraws(c.Purpose, 0, st.ownInstantsSorceriesCast(c))
+	n += own
 	left := st.seat.Library.Count - pending - n
 	if cfg.DrawsKeepNextTurn {
 		// #7174: a library its next draw step empties is lost as well.
