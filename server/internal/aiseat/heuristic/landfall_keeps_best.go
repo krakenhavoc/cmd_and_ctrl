@@ -57,7 +57,7 @@ func (p *Policy) payoffCrowdsOut(st *state, moves []legal.Move, i int, land *pro
 	mm := p.landSpendModel(st)
 	after := st.manaAvailable(mm)
 	if untapped {
-		after = st.withUntappedLand(land).manaAvailable(mm)
+		after = st.manaAfterLands(mm, false, land)
 	}
 	after = withAnyMana(after, st.boardLandfallMana(p.cfg))
 	if _, ok := payMana(append([]manaUnit(nil), after...), topCost, nil); !ok {

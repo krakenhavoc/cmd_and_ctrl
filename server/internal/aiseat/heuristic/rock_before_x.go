@@ -74,7 +74,7 @@ func (p *Policy) rockBeforeX(st *state, moves []legal.Move, d aiseat.Decision) (
 		if _, ok := payMana(now, cost, nil); !ok {
 			continue
 		}
-		made := unitsAdded(now, st.withUntappedLand(c).manaAvailable(mm))
+		made := unitsAdded(now, st.manaAfterLands(mm, false, c))
 		gain := len(made) - cost.total()
 		if gain < xs {
 			continue

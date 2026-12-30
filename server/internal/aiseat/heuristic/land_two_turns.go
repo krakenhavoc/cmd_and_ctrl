@@ -205,28 +205,6 @@ func withCastSources(units []manaUnit, cards []spendCard, set uint) []manaUnit {
 	return append(append([]manaUnit(nil), units...), unitsOf(srcs)...)
 }
 
-// nextTurnWith is the bot's state at its next main phase for the spend
-// search: every permanent it controls untapped and no longer summoning
-// sick, plus lands, untapped.
-func (st *state) nextTurnWith(lands ...*protocol.CardView) *state {
-	view := *st.view
-	view.Battlefield.Cards = append([]protocol.CardView(nil), st.view.Battlefield.Cards...)
-	for i := range view.Battlefield.Cards {
-		c := &view.Battlefield.Cards[i]
-		if c.Controller == st.me {
-			c.Tapped, c.SummoningSick = false, false
-		}
-	}
-	future := *st
-	future.view = &view
-	for _, l := range lands {
-		if l != nil {
-			future = *future.withUntappedLand(l)
-		}
-	}
-	return &future
-}
-
 // commanderTurn is 0 when the set now casts the commander, 1 when next
 // turn's does, 2 when neither does.
 func commanderTurn(cards []spendCard, now, next uint) int {
@@ -272,10 +250,10 @@ func (p *Policy) taplandNowOverTwoTurns(st *state, slow, fast *protocol.CardView
 			break
 		}
 	}
-	nowFast, setFast := maxSpendSet(st.withUntappedLand(fast).manaAvailable(mm), cards, 0, true)
-	nextFast, setFast2 := maxSpendSet(withCastSources(st.nextTurnWith(fast, after).manaAvailable(mm), cards, setFast), cards, setFast, false)
+	nowFast, setFast := maxSpendSet(st.manaAfterLands(mm, false, fast), cards, 0, true)
+	nextFast, setFast2 := maxSpendSet(withCastSources(st.manaAfterLands(mm, true, fast, after), cards, setFast), cards, setFast, false)
 	nowSlow, setSlow := maxSpendSet(st.manaAvailable(mm), cards, 0, true)
-	nextSlow, setSlow2 := maxSpendSet(withCastSources(st.nextTurnWith(slow, fast).manaAvailable(mm), cards, setSlow), cards, setSlow, false)
+	nextSlow, setSlow2 := maxSpendSet(withCastSources(st.manaAfterLands(mm, true, slow, fast), cards, setSlow), cards, setSlow, false)
 	if p.cfg.LandTwoTurnsOneMana && nowFast-nowSlow > 1 && nowFast+nextFast == nowSlow+nextSlow {
 		st.landTwoTurns[key] = false
 		return false

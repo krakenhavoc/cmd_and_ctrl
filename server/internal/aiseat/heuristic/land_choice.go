@@ -68,7 +68,7 @@ func (p *Policy) landRaisesX(st *state, land *protocol.CardView) bool {
 		if before < 0 {
 			mm := p.landSpendModel(st)
 			before = len(st.manaAvailable(mm))
-			after = len(st.withUntappedLand(land).manaAvailable(mm))
+			after = len(st.manaAfterLands(mm, false, land))
 		}
 		base := manaValue(cost, 0)
 		if (before-base)/per != cp.XValue || (after-base)/per <= cp.XValue {
