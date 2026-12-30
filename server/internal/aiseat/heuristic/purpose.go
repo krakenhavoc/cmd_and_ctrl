@@ -143,6 +143,10 @@ type purposeSet struct {
 	// xTokenBody is the body of the creature tokens it makes X of (#8015,
 	// x_tokens.go): made at the cast's X under Config.PriceXTokens.
 	xTokenBody *protocol.CardView
+	// oppCountTokenBody is the body of the creature tokens it makes one
+	// of per creature its target opponents control (#10117,
+	// target_opponent_tokens.go): counted from the cast's targets.
+	oppCountTokenBody *protocol.CardView
 	// xSizedTokenBody is the body, keywords only, of the one creature
 	// token it makes X/X (#8705, cycled_payoff.go).
 	xSizedTokenBody *protocol.CardView
@@ -245,6 +249,11 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	if p.TokensCounted == tokensCountedX && p.CreatureTokenToughness > 0 {
 		// #8015 (x_tokens.go): X tokens, made at the cast's X.
 		ps.xTokenBody = declaredTokenBody(p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords)
+	}
+	if p.TokensCounted == tokensCountedTargetOpponents && p.CreatureTokenToughness > 0 {
+		// #10117 (target_opponent_tokens.go): one per creature its
+		// target opponents control.
+		ps.oppCountTokenBody = declaredTokenBody(p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords)
 	}
 	ps.faceDown += p.FaceDown
 	ps.faceDownFromHand = ps.faceDownFromHand || p.FaceDownFromHand
@@ -422,6 +431,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
 		(p.cfg.PriceXTokens && ps.xTokenBody != nil) ||
+		(p.cfg.PriceTargetOpponentTokens && ps.oppCountTokenBody != nil) ||
 		(p.cfg.PriceCycledPayoffs && ps.xSizedTokenBody != nil) ||
 		(p.cfg.PriceEntersLandTokens && ps.landTokenBody != nil) ||
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||

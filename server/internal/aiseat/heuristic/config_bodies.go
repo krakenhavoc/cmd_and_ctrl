@@ -721,6 +721,14 @@ type BodyConfig struct {
 	// `heuristic-without:PriceXTokens`) the cast is priced as before the
 	// tokens were declared.
 	PriceXTokens bool
+	// PriceTargetOpponentTokens prices the creature tokens a spell makes
+	// one of for each creature its target opponents control
+	// (Purpose.TokensCounted "target_opponents_creatures",
+	// target_opponent_tokens.go, #10117): Call the Coppercoats' 1/1
+	// Soldiers, counted from the opponents the cast names. Off
+	// (BaselineConfig and `heuristic-without:PriceTargetOpponentTokens`)
+	// the cast keeps the flat price of a card that declares no tokens.
+	PriceTargetOpponentTokens bool
 	// EarlyDeathGrowth keeps a blocker's sacrifice before combat damage
 	// off sacrifice.go's "dying anyway" bar when an opposing team-counter
 	// death payoff (Cordial Vampire) would grow the unblocked attackers
@@ -1272,6 +1280,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ChargeGrantedSacrifice = true
 	// #8015: "create X tokens" by its X.
 	c.PriceXTokens = true
+	// #10117: Call the Coppercoats by the creatures its targets control.
+	c.PriceTargetOpponentTokens = true
 	// #6700: a blocker sacrificed before damage pumps the attackers.
 	c.EarlyDeathGrowth = true
 	// #6595, round 6: Bristly Bill's doubling and the deaths of the
@@ -1511,6 +1521,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.MonstrousIdleEveryWindow = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceXTokens = false
+	c.PriceTargetOpponentTokens = false
 	c.EarlyDeathGrowth = false
 	c.PriceTeamCounters = false
 	c.CounterTeamPumps = false
