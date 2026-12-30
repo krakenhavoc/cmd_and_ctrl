@@ -394,6 +394,13 @@ type plannedTap struct {
 	// before the plan began. Nil on every other entry.
 	FundedBy []fundToken
 
+	// FundsFor is the Costed entry a funder's restricted mana pays for
+	// (tap81, #9110): a Powerstone funding a Signet. The executor
+	// re-finds the funder's ability under that entry's activation, the
+	// payment its mana may be spent on (plannedAbilityLocked). Nil on
+	// every other entry.
+	FundsFor uuid.UUID
+
 	// Slots is the colour the plan booked for each mana this entry
 	// makes, in slot order, and whether that mana funds a Costed
 	// entry rather than the cost being paid (#2455). A plan with a

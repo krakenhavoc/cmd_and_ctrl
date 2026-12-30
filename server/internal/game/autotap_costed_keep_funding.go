@@ -36,6 +36,11 @@ func (s *costedSolver) keepFunding(keep [5]int) {
 	}
 	float := s.floatingColours()
 	for i := range s.srcs {
+		// A funder (tap81, #9110) never moves: rebook may hand the slot
+		// the spell's own generic, which its mana may not pay.
+		if s.srcs[i].fundsOnly {
+			continue
+		}
 		for k := range s.srcs[i].Slots {
 			if !s.gen[i][k] || s.owner[i][k] >= s.m {
 				continue
