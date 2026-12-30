@@ -444,6 +444,24 @@ var footprintConformanceCases = map[string]conformanceCase{
 				}
 			})
 		}},
+	// #8852: Kangee, Sky Warden's "attacking creatures with flying get
+	// +2/+0": of two attackers, only the one with flying grows.
+	"AttackingCreaturesGetUntilEOT:flying": {step: effects.AttackingCreaturesGetUntilEOT{Power: 2, WithKeyword: "flying", Label: "probe pump"}, pumpsOther: true,
+		board: func(g *game.Game, _ *game.Player) {
+			flier := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bird", "", 2, 2)
+			walker := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Walker", "Creature — Bear", "", 2, 2)
+			g.WithWriteLock(func() {
+				for i := range g.Battlefield.Cards {
+					c := &g.Battlefield.Cards[i]
+					if c.InstanceID == flier || c.InstanceID == walker {
+						c.AttackingTarget = g.Seats[0].ID
+					}
+					if c.InstanceID == flier {
+						c.Keywords = append(c.Keywords, "flying")
+					}
+				}
+			})
+		}},
 	// #8508: Pyrogoyf's "that creature deals damage equal to its power to
 	// any target", at a player, at a creature that dies and at one that
 	// lives.
