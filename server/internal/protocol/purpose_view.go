@@ -652,6 +652,10 @@ type PurposeView struct {
 	// DrawerAnyPlayer: the opponent_draw row fires on every player's draw,
 	// its controller's too (#6610). Not an amount.
 	DrawerAnyPlayer bool `json:"drawer_any_player,omitempty"`
+	// CasterDamagedByPower: an opponent_cast row deals the opponent whose
+	// cast fired it damage equal to its source's power (#10317): Gleeful
+	// Arsonist. Priced ignores it.
+	CasterDamagedByPower bool `json:"caster_damaged_by_power,omitempty"`
 	// EntererLosesLife: an opponent_creature_enters row makes the opponent
 	// whose creature entered lose this much life, damage included (#9415).
 	// Priced ignores it.
@@ -689,7 +693,8 @@ type PurposeView struct {
 	// SacrificedNoncreatureToken: an opponent_sacrifice row fires only
 	// for a noncreature token (#7023).
 	SacrificedNoncreatureToken bool `json:"sacrificed_noncreature_token,omitempty"`
-	// CastSpells narrows a "you_cast" row to "instant_or_sorcery",
+	// CastSpells narrows a "you_cast" row, or an "opponent_cast" row
+	// (#10317), to "instant_or_sorcery",
 	// "noncreature", "legendary", "treasure_paid" (#7080), "artifact",
 	// "creature", "enchantment", "historic" (#6696) or
 	// "colorless_creature" (#7331) spells; empty is any spell. Not an
@@ -1208,6 +1213,7 @@ func (p *PurposeView) Priced() bool {
 	// Nor the life an opponent's entering creature costs it, which that
 	// opponent's own cast reads (#9415, entry_punisher.go).
 	q.EntererLosesLife, q.EntererAnyPlayer = 0, false
+	q.CasterDamagedByPower = false
 	// Nor who an upkeep edict takes from, nor what a permanent needs to
 	// stay, which a creature's cast reads (#7617).
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
@@ -2496,6 +2502,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawerAnyPlayer:             p.DrawerAnyPlayer,
 		EntererLosesLife:            p.EntererLosesLife,
 		EntererAnyPlayer:            p.EntererAnyPlayer,
+		CasterDamagedByPower:        p.CasterDamagedByPower,
 		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		GainLifeThatMuch:            p.GainLifeThatMuch,

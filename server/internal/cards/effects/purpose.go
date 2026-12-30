@@ -1135,6 +1135,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.CastSpells != "" {
 			fail("sets CastSpells without Fires you_cast (#7080)")
 		}
+		if p.CasterDamagedByPower {
+			fail("sets CasterDamagedByPower without Fires opponent_cast (#10317)")
+		}
 		// #7975: a turned-face-up trigger's return rides Purpose.FaceUp,
 		// which fires once, as the permanent turns up.
 		if p.DamageEachOpponentCastMV || p.TargetCounters != 0 || (p.GraveyardReturn != nil && slot != PurposeOnFaceUp) || p.CopiesToken {
@@ -1199,8 +1202,11 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")
 	}
-	if p.CastSpells != "" && p.Fires != game.FiresYouCast {
-		fail("sets CastSpells on a row that does not fire on its controller casting a spell (#7080)")
+	if p.CastSpells != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresOpponentCast {
+		fail("sets CastSpells on a row that does not fire on a spell being cast (#7080, #10317)")
+	}
+	if p.CasterDamagedByPower && p.Fires != game.FiresOpponentCast {
+		fail("sets CasterDamagedByPower on a row that does not fire on an opponent casting a spell (#10317)")
 	}
 	switch p.CastSpells {
 	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid,
@@ -1285,11 +1291,11 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	once.EnteringDamage, once.AttackerMinPower = 0, 0
-	once.EntererLosesLife = 0
+	once.EntererLosesLife, once.CasterDamagedByPower = 0, false
 	once.FiresIf = ""
 	once.GainLifeThatMuch = false
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
-	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.EntererLosesLife == 0 && p.SacrificerPoison == 0 {
+	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.EntererLosesLife == 0 && !p.CasterDamagedByPower && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
 	}
 }

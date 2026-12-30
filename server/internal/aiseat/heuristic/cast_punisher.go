@@ -1,6 +1,9 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // cast_punisher.go is Config.PriceCastPunishers (#8273): a cast the bot
 // makes under an opponent's per-cast punisher costs it the life that
@@ -24,36 +27,59 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 
 // castPunishLoss is the most life m's cast can cost the bot to its
 // opponents' declared per-cast punishers.
+//
+// #10317: a row that deals the caster damage equal to its source's power
+// (CasterDamagedByPower: Gleeful Arsonist's "whenever an opponent casts a
+// noncreature spell, this creature deals damage equal to its power to
+// that player") takes that power for each cast of its CastSpells kind.
+// In judged156's seed 15600202, round 8, heuristic0 at 11 life cast Sol
+// Ring, Bident of Thassa and Cemetery Tampering into a 2-power Arsonist
+// with none of it charged, and died the next round at 1.
 func (p *Policy) castPunishLoss(st *state, m legal.Move) int {
 	if !p.cfg.PriceCastPunishers || m.Kind != legal.KindCast || st.view == nil || st.myEval == nil || st.myEval.CantLoseLife {
 		return 0
 	}
-	rows := 0
+	cp := decode[castParams](m.Params)
+	var card *protocol.CardView
+	mvRows, loss := 0, 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if c.Controller == st.me || c.Unimplemented {
 			continue
 		}
 		for _, r := range c.AbilityRows {
-			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "opponent_cast" || r.Purpose.Targets == nil {
+			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "opponent_cast" {
+				continue
+			}
+			if r.Purpose.CasterDamagedByPower && c.Power > 0 {
+				if card == nil {
+					if card = st.castCard(cp); card == nil {
+						return 0
+					}
+				}
+				if castKindMatches(card, r.Purpose.CastSpells) {
+					loss += c.Power
+				}
+			}
+			if r.Purpose.Targets == nil {
 				continue
 			}
 			for _, t := range *r.Purpose.Targets {
 				if t.DamageIsCastMV {
-					rows++
+					mvRows++
 				}
 			}
 		}
 	}
-	if rows == 0 {
-		return 0
+	if mvRows == 0 {
+		return loss
 	}
-	cp := decode[castParams](m.Params)
-	card := st.castCard(cp)
 	if card == nil {
-		return 0
+		if card = st.castCard(cp); card == nil {
+			return loss
+		}
 	}
-	return rows * manaValue(card.ManaCost, cp.XValue)
+	return loss + mvRows*manaValue(card.ManaCost, cp.XValue)
 }
 
 // chargeCastPunishers takes the life m's cast may cost the bot to its

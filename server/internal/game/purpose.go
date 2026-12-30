@@ -1222,6 +1222,12 @@ type Purpose struct {
 	// whoever drew (#6610): Spiteful Visions. Refused without
 	// DrawerLosesLife.
 	DrawerAnyPlayer bool
+	// CasterDamagedByPower: on an opponent_cast row, the opponent whose
+	// cast fired it is dealt damage equal to the row's source's power
+	// (#10317): Gleeful Arsonist. CastSpells narrows the spells it fires
+	// on. Refused unless Fires is opponent_cast. Not an amount for its
+	// controller, so a reader's proxy price stands.
+	CasterDamagedByPower bool
 	// EntererLosesLife: on an opponent_creature_enters row, the opponent
 	// whose creature entered loses this much life, or is dealt this much
 	// damage (#9415): Blood Seeker 1. A "you may have that player lose" is
@@ -1293,7 +1299,9 @@ type Purpose struct {
 	// Class 3), CastSpellsArtifact (Vedalken Archmage), CastSpellsCreature
 	// (Beast Whisperer), CastSpellsEnchantment (Argothian Enchantress),
 	// CastSpellsHistoric (Jhoira, Weatherlight Captain), or "" for any
-	// spell (Leader's Talent 3). Refused unless Fires is you_cast. CastSpellsTreasurePaid
+	// spell (Leader's Talent 3). Refused unless Fires is you_cast, or
+	// opponent_cast for the spells an opponent's cast fires it on (#10317:
+	// Gleeful Arsonist's CastPayoffNoncreature). CastSpellsTreasurePaid
 	// (Alchemist's Talent 3) is any spell that mana from a Treasure was
 	// spent to cast. CastSpellsColorlessCreature (#7331) is Ugin's Mastery's.
 	CastSpells string
@@ -4455,6 +4463,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
 	out.EntererLosesLife, out.EntererAnyPlayer = p.EntererLosesLife, p.EntererAnyPlayer
 	out.GainLifeThatMuch = p.GainLifeThatMuch
+	out.CasterDamagedByPower = p.CasterDamagedByPower
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
@@ -4472,6 +4481,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
 		out.EntererLosesLife, out.EntererAnyPlayer = o.EntererLosesLife, o.EntererAnyPlayer
 		out.GainLifeThatMuch = o.GainLifeThatMuch
+		out.CasterDamagedByPower = o.CasterDamagedByPower
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 		out.FiresSubtype = o.FiresSubtype

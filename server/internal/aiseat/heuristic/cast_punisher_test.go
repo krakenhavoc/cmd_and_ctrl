@@ -86,3 +86,73 @@ func TestKaervekChargesTheCastsManaValue(t *testing.T) {
 		t.Errorf("the bot's own Kaervek charged its cast: %.2f on, %.2f off", on, off)
 	}
 }
+
+// #10317: Gleeful Arsonist deals each opponent who casts a noncreature
+// spell damage equal to its power, its row declared as the catalog
+// declares it.
+func arsonist(id string, power int) protocol.CardView {
+	a := creature(id, 1, "Gleeful Arsonist", power, 3)
+	a.AbilityRows = []protocol.AbilityRowView{{
+		Kind:  "triggered",
+		Label: "Damage equal to its power to that player",
+		Purpose: &protocol.PurposeView{
+			Fires:                "opponent_cast",
+			CastSpells:           "noncreature",
+			CasterDamagedByPower: true,
+		},
+	}}
+	return a
+}
+
+// mineTable is the bot's main phase with Howling Mine, a noncreature
+// spell, in hand, the mana to cast it, and `theirs` on seat 1's board.
+func mineTable(t *testing.T, life int, theirs ...protocol.CardView) aiseat.Input {
+	t.Helper()
+	mine := artifact(cardID(21), 0, "Howling Mine")
+	mine.ManaCost = "{2}"
+	in := handTable(mine, theirs, withMana(castMove(t, 0, mine.InstanceID, "Cast Howling Mine"), "{2}"), onStep("precombat_main"))
+	in.View.Seats[0].Life = life
+	return in
+}
+
+// Seed 15600202, round 8: noncreature casts into a 2-power Arsonist took
+// 2 life each, none of it priced.
+func TestArsonistChargesNoncreatureCasts(t *testing.T) {
+	at := func(p *heuristic.Policy, life int, theirs ...protocol.CardView) float64 {
+		return valueOfMove(t, p, mineTable(t, life, theirs...), 1)
+	}
+	a := arsonist(cardID(30), 2)
+	if on, off := at(heuristic.New(), 7, a), at(freeCastPunishers(), 7, a); on >= off {
+		t.Errorf("at 7 life under a 2-power Arsonist the noncreature cast scored %.2f, %.2f with the switch off", on, off)
+	}
+	if hi, lo := at(heuristic.New(), 40, a), at(heuristic.New(), 7, a); lo >= hi {
+		t.Errorf("under the Arsonist the cast scored %.2f at 7 life and %.2f at 40", lo, hi)
+	}
+	// A 0-power Arsonist deals nothing.
+	if on, off := at(heuristic.New(), 7, arsonist(cardID(30), 0)), at(freeCastPunishers(), 7, arsonist(cardID(30), 0)); on != off {
+		t.Errorf("a 0-power Arsonist charged the cast: %.2f on, %.2f off", on, off)
+	}
+	// Its last life is never paid.
+	in := mineTable(t, 2, a)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != passIt {
+		t.Errorf("at 2 life under a 2-power Arsonist chose %q", got)
+	}
+}
+
+// A creature spell does not fire it, and the bot's own Arsonist charges
+// nothing.
+func TestArsonistSparesCreatureCasts(t *testing.T) {
+	at := func(p *heuristic.Policy, life int, theirs ...protocol.CardView) float64 {
+		return valueOfMove(t, p, battlesphereTable(t, life, theirs...), 1)
+	}
+	a := arsonist(cardID(30), 2)
+	if on, off := at(heuristic.New(), 3, a), at(freeCastPunishers(), 3, a); on != off {
+		t.Errorf("the creature cast was charged: %.2f on, %.2f off", on, off)
+	}
+	mine := arsonist(cardID(30), 2)
+	mine.Controller, mine.Owner = seatID(0).String(), seatID(0).String()
+	mineAt := func(p *heuristic.Policy) float64 { return valueOfMove(t, p, mineTable(t, 7, mine), 1) }
+	if on, off := mineAt(heuristic.New()), mineAt(freeCastPunishers()); on != off {
+		t.Errorf("the bot's own Arsonist charged its cast: %.2f on, %.2f off", on, off)
+	}
+}

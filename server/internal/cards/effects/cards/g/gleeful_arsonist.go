@@ -35,12 +35,19 @@ func init() {
 		Name:            "Gleeful Arsonist",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordUndying},
-		Triggered: []game.TriggeredAbility{{
+		// #10317: the row declares what each noncreature cast of an
+		// opponent's costs that opponent, so a caster prices it
+		// (cast_punisher.go).
+		Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(game.TriggeredAbility{
 			Watches:   []game.EventKind{game.EventCast},
 			AppliesTo: effects.AnOpponentCast(effects.Noncreature()),
 			Key:       "Gleeful Arsonist — damage equal to its power to that player",
 			// A declared step (#8680), so the row has a footprint.
 			Effect: effects.Do(effects.DamageTheCasterEqualToItsPower{}),
-		}},
+		}, game.Purpose{
+			Fires:                game.FiresOpponentCast,
+			CastSpells:           game.CastPayoffNoncreature,
+			CasterDamagedByPower: true,
+		})},
 	})
 }
