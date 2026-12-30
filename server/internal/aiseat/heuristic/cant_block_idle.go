@@ -24,6 +24,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //   - this turn's blockers are already declared, or its combat is over
 //     (CR 509.1: blocks are declared as the step begins).
 //
+// With Config.CantBlockNeedsAttacker it is worth nothing, too, off the
+// bot's own turn, or on it when no creature of the bot's attacks, or could,
+// into a block the pick could make: a "can't block" stops only blocks of
+// the bot's own attackers. The audit of #9336 found such a sorcery priced
+// as removal, at 9.58 on a 5/5 beside an empty board of the bot's.
+//
 // A declared -N/-N is still priced by whether it kills, and with
 // PriceCantBlock on cant_block.go prices the pick before this is read
 // (its openedAttack already skips a tapped pick).
@@ -37,5 +43,31 @@ func (p *Policy) idleCantBlock(st *state, c *protocol.CardView, pump *protocol.P
 	if pump.Power != 0 || pump.Toughness != 0 || len(pump.Keywords) > 0 || len(pump.OneOf) > 0 || pump.CantBeBlocked {
 		return false
 	}
-	return c.Tapped || hasRestriction(c, "cant_block") || blocksDeclaredStep(st.step) || combatOverStep(st.step)
+	if c.Tapped || hasRestriction(c, "cant_block") || blocksDeclaredStep(st.step) || combatOverStep(st.step) {
+		return true
+	}
+	return p.cfg.CantBlockNeedsAttacker && !st.attackerItBlocks(c)
+}
+
+// attackerItBlocks reports whether, on the bot's own turn, the bot has a
+// creature attacking, or able to attack, that c could block
+// (Config.CantBlockNeedsAttacker). Off the bot's turn the bot attacks
+// nothing this turn (CR 506.2), so c's blocks stop nothing it does.
+func (st *state) attackerItBlocks(c *protocol.CardView) bool {
+	if !st.myTurn {
+		return false
+	}
+	for _, b := range st.bf {
+		if b.Controller != st.me || !isCreature(b) || hasRestriction(b, "cant_attack") {
+			continue
+		}
+		attacking := b.AttackingTarget != ""
+		if !attacking && (st.step == "declare_attackers" || !couldAttack(b)) {
+			continue
+		}
+		if couldBlockNow(st, c.Controller, b, c) {
+			return true
+		}
+	}
+	return false
 }

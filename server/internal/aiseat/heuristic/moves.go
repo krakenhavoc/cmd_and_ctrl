@@ -2004,6 +2004,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced && !helpsEnchantedPlayer(card, targets) {
 		// #3309: an Aura that declares a buff or a curse (aura_host.go).
 		targetV = st.auraTargetsValue(p.cfg, a, targets)
+		// #9304: a Pacifism on a creature that can't attack or block
+		// already; #9336: priced by what it takes (restriction_aura.go).
+		if rv, idle, ok := st.restrictionAuraTargetsValue(p.cfg, card, targets); idle {
+			return restrictedAuraDeclined, "cast declined: its restrictions take nothing the host does"
+		} else if ok {
+			targetV = rv
+		}
 		// #7205: a buff Aura is charged what the best of the bot's
 		// creatures would gain over its target (attach_host.go).
 		if hs, ok := p.buffAuraShortfall(st, card, targets); ok {
