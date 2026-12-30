@@ -45,7 +45,9 @@ func init() {
 				effects.YouControl(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1))),
 			Effect: effects.Do(effects.AttackingCopyOfTargetAndEnergy{N: 2, Name: "Satya, Aetherflux Genius", Then: satyaTokenMade}),
 			// #7381: declared, so the bot sees what the copy's entry does.
-			Purpose: game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Nontoken: true}},
+			// #10293: and the {E}{E} an attack gives before a Razorfield
+			// Ripper's +X/+X counts it.
+			Purpose: game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Nontoken: true}, Energy: 2},
 		}},
 	})
 }
