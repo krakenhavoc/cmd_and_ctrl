@@ -3366,6 +3366,13 @@ type StackItemView struct {
 	// triggered once for each player of the active team (CR 805.4d,
 	// #9448): the instances have one label. Absent otherwise.
 	AboutPlayer string `json:"about_player,omitempty"`
+	// EventDamage is the damage a triggered item deals to each target
+	// whose clause declares it is the triggering event's amount
+	// (DamageIsEventAmount, #10231): the 8 Brash Taunter's "that much
+	// damage to target opponent" deals after it fought an 8/8. Public:
+	// the event happened in front of the table. Absent on every other
+	// item.
+	EventDamage int `json:"event_damage,omitempty"`
 
 	// ManaSpent / ColorsSpent are what paid for this spell (#761):
 	// how many mana, and the distinct COLOURS among them in WUBRG
@@ -14332,6 +14339,7 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 	}
 	if it.Kind == game.StackItemTriggered {
 		view.ModePurposes = modePurposesOf(it)
+		view.EventDamage = it.EventDamageForEffect() // #10231
 	}
 	if it.BaseController != uuid.Nil && it.BaseController != it.Controller {
 		view.DefaultController = it.BaseController.String()

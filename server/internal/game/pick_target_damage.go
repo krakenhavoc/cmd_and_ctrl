@@ -22,3 +22,27 @@ func PickTargetDamageForEffect(c *PendingChoice) int {
 	}
 	return 0
 }
+
+// EventDamageForEffect is how much damage a triggered item on the stack
+// deals to each target whose clause declares that it is the triggering
+// event's amount (TargetPurpose.DamageIsEventAmount, #10231): Brash
+// Taunter's "it deals that much damage to target opponent", with the
+// total its batch was dealt (AtBatchEnd). It is the number the trigger
+// resolves with, read off the item's TriggerContext. 0 for a spell or
+// an activated item, for a row that declares no such clause or can't be
+// found, and when the event carries no amount.
+func (s *StackItem) EventDamageForEffect() int {
+	if s == nil || s.Kind != StackItemTriggered || s.Trigger == nil || s.Trigger.Event.Amount <= 0 {
+		return 0
+	}
+	p, ok := s.AbilityPurpose(nil)
+	if !ok {
+		return 0
+	}
+	for _, e := range p.Targets.List() {
+		if e.DamageIsEventAmount {
+			return s.Trigger.Event.Amount
+		}
+	}
+	return 0
+}
