@@ -1003,8 +1003,12 @@ export const LABEL_SPECS = {
     name: "Your team",
     kind: "text",
     role: "generic",
-    owners: [`${BOARD}PlayerIdentity.svelte`, `${BOARD}TeamPlate.svelte`],
-    doc: "#9950: the team tag on the viewer's own seat and their teammates' at a team table (Two-Headed Giant, Emperor), and the viewer's team plate on the board, in place of the team's number",
+    owners: [
+      `${BOARD}PlayerIdentity.svelte`,
+      `${BOARD}TeamPlate.svelte`,
+      `${BOARD}TeamLife.svelte`,
+    ],
+    doc: "#9950: the team tag on the viewer's own seat and their teammates' at a team table (Two-Headed Giant, Emperor), the viewer's team plate on the board, and (#10194) the viewer's entry in the command bar's team life, in place of the team's number",
   }),
   teamPlate: dynamicLabel({
     stem: "Team ",

@@ -123,6 +123,9 @@ export function playerNames(seats: readonly PlayerView[]): string {
 /** One team's entry in the command bar's shared-life readout. */
 export interface TeamReadout {
   team: number;
+  // The viewer's own team (#10194): it reads "Your team" and comes first,
+  // as on the board's team plates. Always false for a spectator.
+  mine: boolean;
   // The members' names in seat order, the primary player first (CR 805.2).
   names: string[];
   life: number;
@@ -134,25 +137,31 @@ export interface TeamReadout {
 
 /**
  * The shared life readout, once per team (CR 810.4, 810.10), from
- * GameView.teams. Empty at a table without teams.
+ * GameView.teams, the viewer's team first and the rest in team order
+ * (#10194, as teamPlates orders the board's plates). A spectator, or a
+ * caller that names no viewer, keeps team order. Names are the ones the
+ * board shows. Empty at a table without teams.
  */
 export function teamReadouts(
   teams: readonly TeamView[] | undefined,
   seats: readonly PlayerView[],
   activeTeam: number | undefined,
+  viewerID: string | null = null,
 ): TeamReadout[] {
   if (!teams?.length) return [];
-  const nameOf = new Map(seats.map((s) => [s.id, s.name]));
+  const nameOf = new Map(seats.map((s) => [s.id, s.display_name ?? s.name]));
+  const myTeam = viewerID ? seats.find((s) => s.id === viewerID)?.team : undefined;
   return [...teams]
-    .sort((a, b) => a.team - b.team)
     .map((t) => ({
       team: t.team,
+      mine: myTeam !== undefined && t.team === myTeam,
       names: t.players.map((id) => nameOf.get(id) ?? id.slice(0, 8)),
       life: t.life,
       poison: t.poison ?? 0,
       lost: t.lost === true,
       active: activeTeam !== undefined && t.team === activeTeam,
-    }));
+    }))
+    .sort((a, b) => Number(b.mine) - Number(a.mine) || a.team - b.team);
 }
 
 /**
