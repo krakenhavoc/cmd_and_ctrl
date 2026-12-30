@@ -251,7 +251,14 @@ func (st *state) threatDamageScale(def string) float64 {
 		return 1
 	}
 	f := float64(len(t.Ranked)) * max(t.Score(def), 0) / sum
-	return min(max(f, threatScaleMin), threatScaleMax)
+	f = min(max(f, threatScaleMin), threatScaleMax)
+	if st.runawayFocus {
+		// #9057 (runaway_leader.go): a seat losing to the same leader.
+		if l := st.runawayLeader(); l != "" && l != def {
+			f *= runawayTrailerScale
+		}
+	}
+	return f
 }
 
 // threatScaleMin and threatScaleMax bound threatDamageScale (#8030).
