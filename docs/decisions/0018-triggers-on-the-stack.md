@@ -11281,7 +11281,7 @@ A negative value still declares nothing, as for every pump step: it can kill. `e
 
 **Back-out.** Putting the `BoostUntilEOT` back on the six rows brings the prompts back.
 
-## Amendment 2026-12-30 (hundred and forty-third) — Ukkima's leave trigger and Jyoti's land-creature pump (#9903) · Accepted · S75
+## Amendment 2026-12-30 (hundred and forty-fourth) — Ukkima's leave trigger and Jyoti's land-creature pump (#9903) · Accepted · S75
 
 The bot291 lane's precon games (#9903) asked "The game can't yet compare X's trigger with the others" for two closures
 whose batch couldn't change with the order: Ukkima, Stalking Shadow's leave trigger beside Skullclamp's draw and Mari's
@@ -11296,7 +11296,7 @@ Warriors (91204 t10).
   `effects.ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch` declares both. A step with the flag is never folded
   into a token's maker (`foldableTokenEntryStep`).
 - **Jyoti** ("land creatures you control get +X/+X until end of turn, where X is Jyoti's power"). A new
-  `FootprintStep.LandCreatures` narrows `FootprintPumpEachCreature` (the hundred and forty-second amendment) to the land
+  `FootprintStep.LandCreatures` narrows `FootprintPumpEachCreature` (the hundred and forty-third amendment) to the land
   creatures: every land and creature the controller controls is read (an item that animates a land, or makes a creature
   a land, writes it), every creature of theirs is declared pumped, which can only ask more, and the set that can grow is
   a land entering (`landSetReads`). `AmountFromSourcePower` on the step reads the source's power through the layers
