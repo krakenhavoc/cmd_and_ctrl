@@ -54,20 +54,8 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && (c.InstanceID == source.InstanceID || c.HasSubtype(source.TextSubtype("Pirate")))
 			}, "Coercive Recruiter — gain control of target creature until end of turn",
-				coerciveRecruiterEffect), effects.TargetCreature("target creature")), effects.ForTargets(effects.ThreatensTarget(0))),
+				effects.Do(effects.ThreatenAndPaintEachTarget{Name: "Coercive Recruiter", Subtype: "Pirate"})), effects.TargetCreature("target creature")), effects.ForTargets(effects.ThreatensTarget(0))),
 				game.CreatureEnterPayoff{CreatureSubtype: "Pirate"}),
 		},
 	})
-}
-
-// coerciveRecruiterEffect is the resolution body: steal, untap, grant
-// haste, grant the Pirate type — in printed order.
-//
-// Caller holds g.mu.
-func coerciveRecruiterEffect(g *game.Game, item *game.StackItem) error {
-	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-		return nil
-	}
-	ctx := effects.NewContext(g, item)
-	return effects.Msc13ThreatenAndPaint(ctx, item.Targets[0].ID, "Coercive Recruiter", ctx.TextSubtype("Pirate"))
 }

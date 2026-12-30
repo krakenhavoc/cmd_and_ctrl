@@ -674,6 +674,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ReturnChosenTargetToHand":           {step: effects.ReturnChosenTargetToHand{}, target: true},
 	"UntapChosenTarget":                  {step: effects.UntapChosenTarget{}, target: true, setup: conformanceTapAll},
 	"ThreatenEachTarget":                 {step: effects.ThreatenEachTarget{Name: "Conformance", Keywords: []string{"trample", "haste", "annihilator 1"}}, target: true, setup: conformanceTapAll},
+	"ThreatenAndPaintEachTarget":         {step: effects.ThreatenAndPaintEachTarget{Name: "Conformance", Subtype: "Pirate"}, target: true, setup: conformanceTapAll},
 	"TapOrUntapChosenTarget":             {step: effects.TapOrUntapChosenTarget{CardName: "Conformance"}, target: true},
 	"TheTargetLosesAllAbilitiesUntilEOT": {step: effects.TheTargetLosesAllAbilitiesUntilEOT{Toughness: 1, Label: "probe"}, target: true, ptTarget: true},
 	"TypeCounterOnTheTargets":            {step: effects.TypeCounterOnTheTargets{Kind: "everything"}, target: true},

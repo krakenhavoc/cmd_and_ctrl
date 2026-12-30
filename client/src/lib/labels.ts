@@ -3725,6 +3725,13 @@ export const LABEL_SPECS = {
     owners: ["lib/components/board/PhaseDisplay.svelte"],
     doc: "the step label while the turn change waits on the which-skip question (turn.between_turns, ADR 0188 Decision 12): the old turn is over and the next has not begun",
   }),
+  loneAnswerNotice: label({
+    name: "only-choice notice",
+    kind: "aria",
+    role: "dialog",
+    owners: ["lib/loneCardSet.ts"],
+    doc: 'the dock\'s notice after the client answered a discard, sacrifice or "choose a permanent" prompt that had one answer (#9902): "Necrogoyf: Llanowar Elves, your only choice", for about six seconds; nothing to undo',
+  }),
   automaticAnswer: label({
     name: "automatic answer",
     kind: "aria",

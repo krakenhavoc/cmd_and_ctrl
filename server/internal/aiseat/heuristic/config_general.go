@@ -124,6 +124,15 @@ type GeneralConfig struct {
 	// ally and every other table are unchanged. On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:StarAllyRemoval`.
 	StarAllyRemoval bool
+	// StarAllyChipAttacks declares no attack at a Star ally of
+	// convenience (an ally whose own enemies are both still in) unless
+	// the aggression rotation has turned to it, or the attacker's own
+	// attack triggers pay for the swing (star_ally_chip.go, #10183):
+	// chip damage at such an ally wins the bot nothing (ADR 0252 §6).
+	// A kill there is already spared (StarSparesAllies), and a racing
+	// ally and every other table are unchanged. On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:StarAllyChipAttacks`.
+	StarAllyChipAttacks bool
 	// EmperorSweepRange prices a wipe at a table with limited ranges of
 	// influence by what it can reach (emperor_range.go, #8523): CR 801.10
 	// spares every permanent whose controller is out of the caster's
@@ -805,6 +814,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.StarAware = true
 	// #9888: removal goes at an enemy before an ally of convenience.
 	c.StarAllyRemoval = true
+	// #10183: and no chip attack at an ally of convenience.
+	c.StarAllyChipAttacks = true
 	// #8523: and a wipe is priced by what its range reaches.
 	c.EmperorSweepRange = true
 	c.StarKingmakerSeat = true
@@ -951,6 +962,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.EmperorAware = false
 	c.StarAware = false
 	c.StarAllyRemoval = false
+	c.StarAllyChipAttacks = false
 	c.EmperorSweepRange = false
 	c.StarKingmakerSeat = false
 	c.StarSparesAllies = false

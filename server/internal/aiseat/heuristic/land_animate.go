@@ -128,6 +128,11 @@ func (p *Policy) landAnimateValue(st *state, src *protocol.CardView, row *protoc
 		life := st.myEval.Life
 		have := st.untappedBlockers()
 		if landBlockThrough(st, have) >= life && landBlockThrough(st, append(have, animated)) < life {
+			if p.heldShieldNeedsMana(st, row) {
+				// #10200 (land_animate_shield.go): the held flash shield
+				// prevents it all, after blocks.
+				return 0, "activate (animate the land: its mana casts the held shield)", true
+			}
 			return shieldLethalSave, "activate (animate the land to block lethal damage)", true
 		}
 		return 0, "", false

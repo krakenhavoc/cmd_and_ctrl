@@ -514,7 +514,8 @@ func loopCycleName(period []LoopBeat) string {
 }
 
 // loopShapeLocked fingerprints the board's structure for a beat: the
-// turn and step, the live seats, the stack and the waiting triggers by
+// turn and step, how many steps are still to come in the turn, the live
+// seats, the stack and the waiting triggers by
 // kind, label and controller, the open prompts, and every nontoken
 // permanent's state. Tokens are counted in the numbers instead, so a
 // loop that makes one each time round keeps its shape. Caller must
@@ -532,6 +533,7 @@ func (g *Game) loopShapeLocked() string {
 		Turn    int              `json:"turn"`
 		Step    Step             `json:"step"`
 		Active  int              `json:"active"`
+		Plan    int              `json:"plan,omitempty"`
 		Live    int              `json:"live"`
 		Stack   []LoopStackEntry `json:"stack,omitempty"`
 		Waiting []LoopStackEntry `json:"waiting,omitempty"`
@@ -539,6 +541,15 @@ func (g *Game) loopShapeLocked() string {
 		Board   []perm           `json:"board,omitempty"`
 	}
 	shape.Turn, shape.Step, shape.Active, shape.Live = g.Turn.Seq, g.Turn.Step, g.Turn.ActiveSeat, g.liveSeatsLocked()
+	// #10182: the rest of the turn. A run of extra phases or steps
+	// (Moraug's landfall combats, each with the same begin-combat
+	// trigger and nobody attacking) uses up one queued phase per time
+	// round, so it ends by itself, and CR 104.4b draws only a loop
+	// repeating "with no way to stop". Counting the queue makes each time round
+	// a different shape, so it is no cycle. A loop inside one step
+	// leaves the queue alone and is still seen, and so is one that
+	// adds a phase every time it uses one up.
+	shape.Plan = len(g.TurnPlan)
 	for _, item := range g.stackItemsBySeqLocked() {
 		shape.Stack = append(shape.Stack, LoopStackEntry{Kind: item.Kind, Label: item.Label, Controller: item.Controller})
 	}

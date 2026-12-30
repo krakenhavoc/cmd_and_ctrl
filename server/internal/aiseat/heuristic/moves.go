@@ -498,6 +498,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.graveyardExileHold(st, cp); ok {
 			return v, why
 		}
+		// #9678: Relic's one-card exile is priced by the graveyard it picks
+		// (graveyard_exile_one_card.go).
+		if v, why, ok := p.oneCardGraveyardExile(st, cp); ok {
+			return v, why
+		}
 		// #7150: a free outlet's creature the bot's end step brings back
 		// (recurred_sacrifice.go).
 		if v, ok := p.recurredOutletValue(st, st.bf[cp.SourceCardID], rowAt(st.bf[cp.SourceCardID], cp.AbilityIndex), cp); ok {
@@ -3069,6 +3074,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.anthemLoss(cfg, c)
 		// #8402 (commander_grant.go): what a Background gives.
 		base += st.commanderGrantLoss(cfg, c)
+		// #9899 (granted_mana_removal.go): the mana rows it grants.
+		base += st.grantedManaRemoval(cfg, c)
 		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
 		base = max(base, st.rockRemovalFloor(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to

@@ -614,6 +614,15 @@ type GraveyardConfig struct {
 	// `heuristic-without:PriceGraveyardCount`) each binned card is priced
 	// by its draw alone.
 	PriceGraveyardCount bool
+	// PriceOneCardGraveyardExile prices an activation of the bot's own that
+	// makes its target player exile a card from their graveyard (Relic of
+	// Progenitus's {T}) by that graveyard: below passing when it is empty
+	// or the bot's own, else the least card its owner can give up
+	// (graveyard_exile_one_card.go, #9678, bot276: the row was priced as a
+	// player target, +2.30 every upkeep, at empty graveyards). Off (the
+	// baseline and `heuristic-without:PriceOneCardGraveyardExile`) it keeps
+	// the player-target price.
+	PriceOneCardGraveyardExile bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -775,10 +784,13 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.StackExileIsNoReanimation = true
 	// #9163: a surveil beside Grim Flayer bins what turns delirium on.
 	c.PriceGraveyardCount = true
+	// #9678: Relic's one-card exile is priced by the graveyard it picks.
+	c.PriceOneCardGraveyardExile = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
 func graveyardBaseline(c *GraveyardConfig) {
+	c.PriceOneCardGraveyardExile = false
 	c.PriceHandFlashback = false
 	c.ExileReadsDredge = false
 	c.ModeGraveyardExileReadsYard = false

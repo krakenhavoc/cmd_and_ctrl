@@ -64,6 +64,7 @@ func LookaheadConfig() Config {
 	c.LookaheadKeepPrices = true
 	c.LookaheadChannelsOffset = true
 	c.LookaheadKeepsCommander = true
+	c.LookaheadReadsBestPick = true
 	return c
 }
 
@@ -404,7 +405,7 @@ func (p *Policy) lookaheadPrices(ctx context.Context, st *state, moves []legal.M
 			(p.cfg.SinkManaLast && p.manaSink(st, moves[i])) {
 			continue
 		}
-		cands = append(cands, lookCand{index: i, value: v, reason: reason, move: moves[i]})
+		cands = append(cands, lookCand{index: i, value: v, reason: reason, move: p.lookaheadMove(st, moves, i, v)})
 	}
 	out := map[int]float64{}
 	if !land {
