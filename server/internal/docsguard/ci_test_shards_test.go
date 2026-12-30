@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -167,8 +168,22 @@ func TestOnlyCardPackagesSkipTheRaceDetector(t *testing.T) {
 	}
 }
 
+// shardScriptOut keeps each argument's output for the test binary's
+// life. Every call runs `go list ./...`, which takes seconds,
+// and the two guards above asked for the same ten answers twice. A failed
+// call is not kept: it fails its test and is run again by the next one.
+var (
+	shardScriptMu  sync.Mutex
+	shardScriptOut = map[string]string{}
+)
+
 func runShardScript(t *testing.T, arg string) string {
 	t.Helper()
+	shardScriptMu.Lock()
+	defer shardScriptMu.Unlock()
+	if out, ok := shardScriptOut[arg]; ok {
+		return out
+	}
 	cmd := exec.Command("bash", shardScript, arg)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
@@ -176,6 +191,7 @@ func runShardScript(t *testing.T, arg string) string {
 	if err != nil {
 		t.Fatalf("%s %s: %v\n%s", shardScript, arg, err, stderr.String())
 	}
+	shardScriptOut[arg] = string(out)
 	return string(out)
 }
 
