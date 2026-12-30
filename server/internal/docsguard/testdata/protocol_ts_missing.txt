@@ -101,6 +101,7 @@ PurposeView.damage_defender
 PurposeView.damage_each_opponent_cast_mv
 PurposeView.damage_each_player
 PurposeView.damages_controller
+PurposeView.decline_empties_library
 PurposeView.destroys_target
 PurposeView.devotion_drain
 PurposeView.discard_payoff
