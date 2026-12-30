@@ -18,12 +18,13 @@ import (
 //     opponent's Sheoldred. Told its list, the bot casts it; with the
 //     switch off it casts Vile Entomber.
 //   - judged-b0ec6ca0-1089-s1, judged-fa5d050d-442-s1: Diabolic Tutor at
-//     sorcery speed is wrong while instants should stay up. With the
-//     switch off the bot passes; with it on it taps out, a known miss
-//     (#10202).
+//     sorcery speed is wrong while instants should stay up. With
+//     PriceTutorCasts off the bot passes. With it on and #10202's
+//     HoldTutorWaits off it taps out; with both on (tutor_hold.go) it
+//     holds the mana again.
 
 var judgedTutorPositions = map[string]bool{
-	"judged-15429854-180-s1":  true, // the switch gets it right
+	"judged-15429854-180-s1":  true, // PriceTutorCasts gets it right
 	"judged-b0ec6ca0-1089-s1": false,
 	"judged-fa5d050d-442-s1":  false,
 }
@@ -46,6 +47,9 @@ func TestJudgedTutorPositionsGradePriceTutorCasts(t *testing.T) {
 	cfg := heuristic.DefaultConfig()
 	cfg.PriceTutorCasts = false
 	off := Run(ctx, ps, heuristic.NewWithConfig(cfg), RunOptions{})
+	noWait := heuristic.DefaultConfig()
+	noWait.HoldTutorWaits = false
+	waits := Run(ctx, ps, heuristic.NewWithConfig(noWait), RunOptions{})
 	for i, p := range ps {
 		onOK, offOK := on.Results[i].Outcome == OutcomeAgree, off.Results[i].Outcome == OutcomeAgree
 		if judgedTutorPositions[p.ID] {
@@ -56,10 +60,14 @@ func TestJudgedTutorPositionsGradePriceTutorCasts(t *testing.T) {
 			}
 			continue
 		}
-		// Today's miss is the switch's (#10202): off passes. The ledger
-		// in known-misses holds the on side.
-		if !offOK {
-			t.Errorf("%s: with PriceTutorCasts off the bot chose %q; the judged answer was %v", p.ID, off.Results[i].Label, off.Results[i].Want)
+		// #10202: today's heuristic holds, as the switch off does; with
+		// HoldTutorWaits off the premium taps out.
+		if !onOK || !offOK {
+			t.Errorf("%s: on chose %q (agree %v), off chose %q (agree %v); want both to hold",
+				p.ID, on.Results[i].Label, onOK, off.Results[i].Label, offOK)
+		}
+		if waits.Results[i].Outcome == OutcomeAgree {
+			t.Errorf("%s: with HoldTutorWaits off the bot chose %q, a judged answer; the position no longer shows #10202", p.ID, waits.Results[i].Label)
 		}
 	}
 }

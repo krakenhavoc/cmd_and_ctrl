@@ -1797,7 +1797,9 @@ export interface LogEvent {
   // Instance ID of the CARD the entry acts on (a counterspell's
   // victim, a blocker's attacker). Player targets use target_seat.
   target?: string;
-  // Signed / counting payload: life delta, damage dealt, cards drawn.
+  // Signed / counting payload: life delta, damage dealt, cards drawn. On
+  // a "poison" `eliminated` entry, the poison count that lost the game
+  // when it was not ten (15 for a Two-Headed Giant team, #9351).
   amount?: number;
   // #10167: on an `eliminated` entry, the life the player ended on,
   // negative included (CR 119.3), the team's shared total at a Two-Headed

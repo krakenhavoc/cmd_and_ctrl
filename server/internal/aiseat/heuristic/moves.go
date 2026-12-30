@@ -1823,7 +1823,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	}
 	// #8375 (enters_self_mill.go): a permanent whose enters trigger mills
 	// the library under the floor. Face down it has no such trigger.
-	if !castFaceDown(cp) && p.castMillsShort(st, card) {
+	if !castFaceDown(cp) && p.castMillsShort(st, card, cp.XValue) {
 		return millCostDeclined, "cast declined: its enters trigger would mill the library too short (#8375)"
 	}
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth

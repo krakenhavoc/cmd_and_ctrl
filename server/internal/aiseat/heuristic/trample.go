@@ -107,13 +107,19 @@ func overflowPast(a, b *protocol.CardView, left int) int {
 // only asks when a trampler is in the swing; without one there are no
 // slots and the answer is the matching's.
 func trampleBound(st *state, defender string, attackers, blockers []*protocol.CardView) int {
-	return trampleBoundTeam(attackers, blockers, func(a, b *protocol.CardView) bool { return couldBlock(st, defender, a, b) }, st != nil && st.firstStrikeTeam)
+	return trampleBoundScaled(st, defender, attackers, blockers, nil)
+}
+
+// trampleBoundScaled is trampleBound with each trampler's credit for a
+// blocker passed through scale (trample_amps.go): nil leaves it as it is.
+func trampleBoundScaled(st *state, defender string, attackers, blockers []*protocol.CardView, scale func(t *protocol.CardView, absorb int) int) int {
+	return trampleBoundTeam(attackers, blockers, func(a, b *protocol.CardView) bool { return couldBlock(st, defender, a, b) }, st != nil && st.firstStrikeTeam, scale)
 }
 
 // trampleBoundBy is trampleBoundTeam without #6729's first-strike team
 // test.
 func trampleBoundBy(attackers, blockers []*protocol.CardView, blockable func(a, b *protocol.CardView) bool) int {
-	return trampleBoundTeam(attackers, blockers, blockable, false)
+	return trampleBoundTeam(attackers, blockers, blockable, false, nil)
 }
 
 // firstStrikeTeamKills is #6729's test (Config.FirstStrikeTeam): can the
@@ -146,7 +152,10 @@ func firstStrikeTeamKills(t *protocol.CardView, blockers []*protocol.CardView, b
 // race's free answer asks it about the free blocks alone (#2400). With
 // team set, a first striker holds a trampler in full only when the
 // first strikers together can kill it (firstStrikeTeamKills).
-func trampleBoundTeam(attackers, blockers []*protocol.CardView, blockable func(a, b *protocol.CardView) bool, team bool) int {
+//
+// scale, when not nil, turns a blocker's absorb into the damage it
+// stops of t's amplified power (trample_amps.go).
+func trampleBoundTeam(attackers, blockers []*protocol.CardView, blockable func(a, b *protocol.CardView) bool, team bool, scale func(t *protocol.CardView, absorb int) int) int {
 	// profit[bi] is what blocker bi saves in each target: first the
 	// non-tramplers, then every trampler's slots. Zero is no edge.
 	profit := make([][]int, len(blockers))
@@ -183,11 +192,14 @@ func trampleBoundTeam(attackers, blockers []*protocol.CardView, blockable func(a
 			if !blockable(t, b) {
 				continue
 			}
+			absorb := trampleAbsorb(t, b)
 			if weak {
-				credit[bi] = min(t.Power, toughAbsorb(t, b))
-			} else {
-				credit[bi] = min(t.Power, trampleAbsorb(t, b))
+				absorb = toughAbsorb(t, b)
 			}
+			if scale != nil {
+				absorb = scale(t, absorb)
+			}
+			credit[bi] = min(t.Power, absorb)
 			if able == 0 || credit[bi] < least {
 				least = credit[bi]
 			}

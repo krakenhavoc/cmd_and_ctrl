@@ -82,3 +82,51 @@ func TestAFaceDownCastIgnoresTheEntersMill(t *testing.T) {
 		}
 	}
 }
+
+// masterOfKeysBoard is data173's seed 17305027, round 22, made small:
+// seat 0's draw step with The Master of Keys revealed by a granted miracle
+// at X, `library` cards left. counted says whether its enters row declares
+// its mill of twice X (#10208).
+func masterOfKeysBoard(t *testing.T, library, x int, counted bool) ([]legal.Move, protocol.GameView) {
+	t.Helper()
+	keys := protocol.CardView{InstanceID: cardID(41), Name: "The Master of Keys", TypeLine: "Legendary Enchantment Creature — Horror",
+		ManaCost: "{X}{W}{U}{B}", Power: 3, Toughness: 3, Abilities: []string{"flying"},
+		Owner: seatID(0).String(), Controller: seatID(0).String(), KnownByYou: true,
+		Purpose: &protocol.PurposeView{EntryCounters: &[]protocol.EntryCounterView{{Kind: "+1/+1", AmountIsX: true}}},
+		AbilityRows: []protocol.AbilityRowView{
+			{Kind: "triggered", Label: "Put X +1/+1 counters on it and mill twice X cards", Enters: true},
+		}}
+	if counted {
+		keys.AbilityRows[0].Purpose = &protocol.PurposeView{SelfMillsCounted: "twice_cast_x"}
+	}
+	v := newView([]protocol.PlayerView{newSeat(0, withLife(22), withLibraryCount(library), withHand(keys)), newSeat(1, withLife(9))},
+		withBattlefield(swamps(6, 40)...), withTurn(85, 0, "precombat_main"))
+	return []legal.Move{passMove(0), castXPermanentMove(t, keys.InstanceID, "Cast The Master of Keys", x)}, v
+}
+
+// 17305027 r22: X=20 from a library of 33 milled 40, and the seat lost to
+// its next draw at 23 life.
+func TestAnEntersMillCountedInXKeepsTheLibrary(t *testing.T) {
+	for _, tc := range []struct {
+		library, x int
+		want       string
+	}{
+		{33, 20, "Pass priority"},
+		{33, 3, "Cast The Master of Keys"},
+	} {
+		moves, v := masterOfKeysBoard(t, tc.library, tc.x, true)
+		if got := chosen(t, heuristic.New(), v, moves...); got != tc.want {
+			t.Errorf("library %d, X=%d: chose %q, want %q", tc.library, tc.x, got, tc.want)
+		}
+	}
+	moves, v := masterOfKeysBoard(t, 33, 20, true)
+	off := withConfig(func(c *heuristic.Config) { c.CastMillsCountX = false })
+	if got := chosen(t, off, v, moves...); got != "Cast The Master of Keys" {
+		t.Errorf("switch off: chose %q, want the old cast; the test no longer shows the difference", got)
+	}
+	// A row that declares no counted mill is cast as before.
+	moves, v = masterOfKeysBoard(t, 33, 20, false)
+	if got := chosen(t, heuristic.New(), v, moves...); got != "Cast The Master of Keys" {
+		t.Errorf("no declared mill: chose %q, want the cast", got)
+	}
+}

@@ -179,6 +179,11 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		}
 	}
 	devs := p.eligibleCasts(st, moves, vals)
+	// #10202 (tutor_hold.go): a tutor that waits a turn finds the same
+	// card, so for a hold worth more than it, its find is worth only what
+	// waiting loses.
+	waitFor := p.bestHoldValue(st, base, holds)
+	devs, _ = p.withTutorsWaiting(st, devs, waitFor)
 	// #6770 (holdup_tapped_sources.go): the line pays from the mana its
 	// activations' tap costs leave.
 	lineBase := base
@@ -195,9 +200,13 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			continue
 		}
 		hc := &planCandidate{index: -1, card: anchor.card, value: h, cost: anchor.cost, instant: true, annotated: true, class: 3, baseClass: 3}
+		// #10205 (hold_keep_colours.go): the auto-tapper keeps its colours.
+		hc.keepsColours = p.cfg.HoldKeepsHeldColours
 		if p.holdLineLeaves(lineBase, lineCands, hc) {
-			// The decision keeps this hold's mana open already.
-			return d, false
+			// The decision keeps this hold's mana open already. judged146
+			// (removal_over_line.go): unless it strands held removal
+			// worth more than it, and the removal keeps that mana too.
+			return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, p.keptHolds(st, holds, base, lineBase, lineCands))
 		}
 		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base, anchor.picks())
 		if ok && (best.cands == nil || c.value > best.value) {
@@ -205,12 +214,16 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		}
 	}
 	if best.cands == nil {
-		return d, false
+		// judged146 (removal_over_line.go): no hold wins, so held
+		// removal worth more than the line it would lose its mana to is
+		// cast now.
+		return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, nil)
 	}
-	full := max(lineVal, p.fullSetValue(ctx, st, devs, base))
+	_, lineOff := p.withTutorsWaiting(st, lineCands, waitFor)
+	full := max(lineVal-lineOff, p.fullSetValue(ctx, st, devs, base))
 	// #6770 (holdup_turn.go): the margin is charged once a turn.
 	if best.value <= full+p.holdUpMargin(st, best.hold) {
-		return d, false
+		return p.removalOverLine(st, moves, d, lineCands, lineVal, base, lineBase, nil)
 	}
 	hold := best.hold
 	p.noteHoldUp(st, hold)
@@ -543,6 +556,9 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 					// #8045 (hold_removal_picks.go): every pick of a
 					// cast with several.
 					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: picks[0], morePicks: picks[1:]})
+				} else if untargetedRemovalHold(card, cp) {
+					// #10228 (held_wipe_hold.go): a wipe, at no pick.
+					add(heldWipeCard(card, cost, vals[i]))
 				}
 			}
 		case vals[i] > p.cfg.PassThreshold && p.holdsFuel(st, moves, m, vals[i]):
