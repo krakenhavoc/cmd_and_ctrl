@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 //
 // #9355: the create form and the settings panel offer one team option at a
-// time, and none in a two-seat format.
+// time, and none in a two-seat format. #10196: the create form groups them
+// under Seating, and a box that can't be ticked says why.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -87,6 +88,48 @@ describe("the new-table form", () => {
     }
   });
 
+  it("groups them under Seating and says why a box can't be ticked", async () => {
+    const f = await form();
+    const group = f.querySelector<HTMLFieldSetElement>("fieldset.nt-seating")!;
+    expect(group.querySelector("legend")?.textContent).toBe(L.tableSeating);
+    expect(group.textContent).toContain(L.tableSeatingSummary);
+    for (const name of [L.twoHeadedGiantSetting, L.emperorSetting, L.starSetting]) {
+      expect(group.contains(box(f, name))).toBe(true);
+    }
+    expect(group.querySelector(".why")).toBeNull();
+    click(box(f, L.twoHeadedGiantSetting)!);
+    flushSync();
+    const why = (name: string) => box(f, name)!.closest("label")!.querySelector(".why");
+    expect(why(L.twoHeadedGiantSetting)).toBeNull();
+    for (const other of [L.emperorSetting, L.starSetting]) {
+      expect(why(other)?.textContent).toBe(`Turn off ${L.twoHeadedGiantSetting} first.`);
+    }
+    click(box(f, L.twoHeadedGiantSetting)!);
+    flushSync();
+    expect(group.querySelector(".why")).toBeNull();
+    click(box(f, L.starSetting)!);
+    flushSync();
+    expect(why(L.emperorSetting)?.textContent).toBe(`Turn off ${L.starSetting} first.`);
+    f.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }));
+    await settle();
+    expect(posted).toHaveLength(1);
+    expect(posted[0].star).toBe(true);
+    expect(posted[0].emperor).toBeUndefined();
+  });
+
+  it("names the five- and six-seat variants in a four-seat format's line", async () => {
+    const f = await form();
+    const line = (id: string) =>
+      f.querySelector(`input[value="${id}"]`)!.closest("label")!.querySelector(".format-sum")!
+        .textContent;
+    for (const id of ["commander", "oathbreaker"]) {
+      expect(line(id)).toContain(
+        `up to 4 players (5 with the ${L.starSetting}, 6 with the ${L.emperorSetting})`,
+      );
+    }
+    expect(line("standard")).toMatch(/^2 players, /);
+  });
+
   it("offers none in Standard, and doesn't send one ticked before", async () => {
     const f = await form();
     click(box(f, L.twoHeadedGiantSetting)!);
@@ -95,6 +138,7 @@ describe("the new-table form", () => {
     expect(box(f, L.twoHeadedGiantSetting)).toBeNull();
     expect(box(f, L.emperorSetting)).toBeNull();
     expect(box(f, L.starSetting)).toBeNull();
+    expect(f.querySelector("fieldset.nt-seating")).toBeNull();
     f.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }));
     await settle();
     expect(posted).toHaveLength(1);

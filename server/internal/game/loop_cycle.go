@@ -73,13 +73,27 @@ const (
 	// answered prompt. It makes the loop optional (CR 104.4b).
 	loopBeatDecision = "d"
 	// loopBeatTarget: a target picked for an ability as it goes on the
-	// stack. The ability is still mandatory: every target keeps the loop
-	// going, so the pick is no way to stop it.
+	// stack, for a clause that needs at least one. The ability is still
+	// mandatory: every target keeps the loop going, so the pick is no way
+	// to stop it. An "up to" clause's pick is a loopBeatDecision.
 	loopBeatTarget = "t"
 	// loopBeatAuto: a prompt answered from a standing answer (ADR 0127).
 	// Somebody chose that answer, so it makes the loop optional.
 	loopBeatAuto = "a"
 )
+
+// loopBeatOfChoice is the beat an answered prompt takes. A target
+// picked for a clause that needs one (Sanguine Bond's "target
+// opponent") is loopBeatTarget: every answer keeps the loop going. An
+// "up to" clause (Apex Altisaur's "up to one target creature", #10213)
+// may be answered with no target at all, which stops the loop, so its
+// pick is an optional action like any other decision (CR 104.4b).
+func loopBeatOfChoice(c *PendingChoice) string {
+	if c != nil && c.Kind == PendingChoicePickTarget && c.PickTargetMin > 0 {
+		return loopBeatTarget
+	}
+	return loopBeatDecision
+}
 
 // LoopCycleKind says whether a detected cycle holds a choice.
 type LoopCycleKind string
@@ -470,16 +484,20 @@ func (g *Game) loopDeltaBoundsLocked(owner uuid.UUID, what string, d int) bool {
 	return d < 0
 }
 
+// loopUntappedTokens names a player's untapped tokens among the numbers
+// a loop may change (#10214).
+const loopUntappedTokens = "untapped tokens"
+
 // loopDeltaSpends reports whether one iteration's change of `d` to
-// `what` draws down a stock a repeated choice pays from: tokens, mana,
-// energy, cards in exile, or counters. A loop's draws, damage and life
-// changes are its effects, not its costs.
+// `what` draws down a stock a repeated choice pays from: tokens,
+// untapped tokens, mana, energy, cards in exile, or counters. A loop's
+// draws, damage and life changes are its effects, not its costs.
 func loopDeltaSpends(what string, d int) bool {
 	if d >= 0 {
 		return false
 	}
 	switch {
-	case what == "tokens", what == "energy", what == "exile",
+	case what == "tokens", what == loopUntappedTokens, what == "energy", what == "exile",
 		strings.HasPrefix(what, "mana:"), strings.HasPrefix(what, "counter:"), strings.HasPrefix(what, "permanent:"):
 		return true
 	}
@@ -517,9 +535,9 @@ func loopCycleName(period []LoopBeat) string {
 // turn and step, how many steps are still to come in the turn, the live
 // seats, the stack and the waiting triggers by
 // kind, label and controller, the open prompts, and every nontoken
-// permanent's state. Tokens are counted in the numbers instead, so a
-// loop that makes one each time round keeps its shape. Caller must
-// hold g.mu.
+// permanent's state. Tokens are counted in the numbers instead (how
+// many, and how many untapped), so a loop that makes one each time round
+// keeps its shape. Caller must hold g.mu.
 func (g *Game) loopShapeLocked() string {
 	type perm struct {
 		ID         uuid.UUID `json:"i"`
@@ -608,11 +626,17 @@ func (g *Game) loopShapeLocked() string {
 // parallel slices of name, owner and value, in a fixed order. Caller
 // must hold g.mu.
 func (g *Game) loopVecLocked() (names []string, owners []uuid.UUID, vals []int) {
-	damage := map[uuid.UUID]int{}
+	damage, untapped := map[uuid.UUID]int{}, map[uuid.UUID]int{}
 	if g.Battlefield != nil {
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
 			damage[c.Controller] += c.DamageMarked
+			// #10214: the shape leaves tokens out, so it can't see one
+			// tapped. Counted here, a cost that taps a different token
+			// each time round uses up a stock (loopDeltaSpends).
+			if !c.Tapped && IsTokenPtr(c) {
+				untapped[c.Controller]++
+			}
 		}
 	}
 	for _, p := range g.loopTotalsLocked().Players {
@@ -629,6 +653,7 @@ func (g *Game) loopVecLocked() (names []string, owners []uuid.UUID, vals []int) 
 		add("graveyard", p.Graveyard)
 		add("exile", p.Exile)
 		add("tokens", p.Tokens)
+		add(loopUntappedTokens, untapped[p.ID])
 		add("damage", damage[p.ID])
 		for _, k := range sortedKeys(p.Mana) {
 			add("mana:"+k, p.Mana[k])

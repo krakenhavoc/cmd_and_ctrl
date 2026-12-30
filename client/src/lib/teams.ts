@@ -83,22 +83,36 @@ export function roleOfTableSeat(g: { emperor?: boolean }, seat: number): string 
 /**
  * Whether the viewer may swap seats at this table: POST
  * /games/{id}/seats/swap's rule, the host, the creator or an admin, at
- * an unstarted Two-Headed Giant table.
+ * an unstarted table whose seats decide who plays with or against whom:
+ * Two-Headed Giant and Emperor (the teams), and Star (each seat's two
+ * enemies, fixed by the seats the game starts with, ADR 0252 §2, #10195).
  */
 export function canArrangeTeams(g: GameMeta, viewer: SeatRemovalViewer): boolean {
-  if (g.state !== "lobby" || (g.two_headed_giant !== true && g.emperor !== true)) return false;
+  if (g.state !== "lobby") return false;
+  if (g.two_headed_giant !== true && g.emperor !== true && g.star !== true) return false;
   return viewer.isAdmin || viewer.mySeat?.is_host === true || g.is_creator === true;
 }
 
-/** The seats `p` may swap with, in seat order, each named by seat, team and who sits there. */
+/**
+ * The seats `p` may swap with, in seat order, each named by seat, team
+ * (at a team table) and who sits there. A Star table has no teams, so
+ * its options are the seat and the name (#10195).
+ */
 export function swapOptions(g: GameMeta, p: SeatInfo): { id: string; label: string }[] {
   return [...g.players]
     .filter((o) => o.player_id !== p.player_id)
     .sort((a, b) => a.seat - b.seat)
-    .map((o) => ({
-      id: o.player_id,
-      label: `Seat ${o.seat + 1} · ${L.teamName(teamOfTableSeat(g, o.seat) ?? teamOfSeat(o.seat))}${roleOfTableSeat(g, o.seat) ? ` · ${roleOfTableSeat(g, o.seat)}` : ""} · ${seatName(o)}`,
-    }));
+    .map((o) => {
+      const team = teamOfTableSeat(g, o.seat);
+      const role = roleOfTableSeat(g, o.seat);
+      const parts = [
+        `Seat ${o.seat + 1}`,
+        ...(team !== undefined ? [L.teamName(team)] : []),
+        ...(role ? [role] : []),
+        seatName(o),
+      ];
+      return { id: o.player_id, label: parts.join(" · ") };
+    });
 }
 
 /**

@@ -278,6 +278,9 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// runawayFocus is Config.RunawayLeaderFocus, for threatDamageScale
+	// (#9057).
+	runawayFocus bool
 	// sweepOnlyKeyword is Config.SweepOnlyKeyword, for sweepRemoves and
 	// sweepShare (only_keyword_sweep.go, #8100).
 	sweepOnlyKeyword bool
@@ -798,6 +801,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st := &state{
 		landChoices:        in.Moves,
 		menaceBlocks:       p.cfg.MenaceBlocks,
+		runawayFocus:       p.cfg.RunawayLeaderFocus,
 		sweepOnlyKeyword:   p.cfg.SweepOnlyKeyword,
 		sweepSparesKeyword: p.cfg.SweepSparesKeyword,
 		sweepSparesCounter: p.cfg.SweepSparesCounter,
