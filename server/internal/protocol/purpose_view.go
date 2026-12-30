@@ -754,7 +754,9 @@ type PurposeView struct {
 	// it: #8300, Aggravated Assault) or "each_combat" (the creatures that
 	// attacked this turn, untapped at each combat this turn: #8300, Full
 	// Throttle) or "one_target" (the one creature it untaps and the
-	// untapped ones: #8300, Seize the Day).
+	// untapped ones: #8300, Seize the Day) or "attacking" (the creatures
+	// attacking as a free attack trigger resolves, untapped by it: #8300,
+	// Karlach, Fury of Avernus).
 	ExtraCombatAttackers string `json:"extra_combat_attackers,omitempty"`
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7, ADR 0188 Decision 10).
@@ -2638,7 +2640,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Types: tp.Types, CreatureTypes: tp.CreatureTypes, Narrow: tp.Narrow}
 	}
 	if gc := p.GraveyardCount; gc != nil {
-		v.GraveyardCount = &GraveyardCountView{CardTypes: gc.CardTypes, Cards: gc.Cards, Power: gc.Power, Toughness: gc.Toughness}
+		v.GraveyardCount = &GraveyardCountView{CardTypes: gc.CardTypes, Cards: gc.Cards, Power: gc.Power, Toughness: gc.Toughness, Keywords: gc.Keywords}
 	}
 	v.EquipCost = p.EquipCost
 	if rm := p.ResolutionMana; rm != nil {
@@ -2795,12 +2797,14 @@ func derefPurpose(p *game.Purpose) game.Purpose {
 // is the number of card types among the cards in the controller's own
 // graveyard the static waits for (delirium, 4), cards the number of cards
 // there (threshold, 7); power and toughness are what it adds to its own
-// source once met, absent for a static that grants something else.
+// source once met, absent for a static that grants something else;
+// keywords the keywords it grants its own source once met, comma-separated.
 type GraveyardCountView struct {
-	CardTypes int `json:"card_types,omitempty"`
-	Cards     int `json:"cards,omitempty"`
-	Power     int `json:"power,omitempty"`
-	Toughness int `json:"toughness,omitempty"`
+	CardTypes int    `json:"card_types,omitempty"`
+	Cards     int    `json:"cards,omitempty"`
+	Power     int    `json:"power,omitempty"`
+	Toughness int    `json:"toughness,omitempty"`
+	Keywords  string `json:"keywords,omitempty"`
 }
 
 // TopOfLibraryPlayView is PurposeView.TopOfLibraryPlay (#8393): a land

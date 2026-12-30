@@ -107,7 +107,7 @@ func (p *Policy) landUnlocksCommander(st *state, land *protocol.CardView) bool {
 	}
 	mm := p.manaModel(st)
 	before := st.manaAvailable(mm)
-	after := st.withUntappedLand(land).manaAvailable(mm)
+	after := st.manaAfterLands(mm, false, land)
 	for i := range st.seat.Command.Cards {
 		card := &st.seat.Command.Cards[i]
 		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil {

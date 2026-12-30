@@ -1294,6 +1294,10 @@ func lethalCombat(st *state, defender string, attackers, blockers []*protocol.Ca
 // by their controllers' amplifiers and extra on the bot's own: a line's
 // Torbran cast before the swing (damage_bonus.go, #6638).
 func lethalCombatWith(st *state, defender string, attackers, blockers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
+	// #10287 (equip_dry_run_cap.go): a dry run's matchings count on its meter.
+	if st != nil {
+		st.crackMemory.tick(attackers, blockers)
+	}
 	// #6724: the bot's own attack triggers pump before the amplifiers
 	// read power (own_attack_pumps.go).
 	// #6724: Beastmaster Ascension's anthem first, as its controller

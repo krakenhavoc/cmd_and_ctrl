@@ -3,6 +3,7 @@ package teststo
 import (
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -12,8 +13,8 @@ import (
 // 1/1 black Snake" was a closure, so its upkeep asked "The game can't yet
 // compare Ophiomancer's trigger with the others" beside every other upkeep
 // trigger of its controller's (35 same-board prompts in trig118's audit).
-// It now declares a read of the board and the token. Beside another token
-// maker, which may make the Snake it checks for, it still asks.
+// It now declares a read of the Snakes its controller controls and the
+// token. Beside another token maker that may make a Snake, it still asks.
 
 const (
 	t9311OphiomancerOracle = "55eca80c-dcd8-4c2f-aa0f-fb0aec7b80f7"
@@ -78,13 +79,24 @@ func TestOphiomancerMakesNoSnakeWhenOneArrivedFirst(t *testing.T) {
 	}
 }
 
-// Beside another token maker the board the condition reads can change:
-// it asks.
-func TestOphiomancerBesideATokenMakerStillAsks(t *testing.T) {
-	ch, _, _ := t9311Upkeep(t, func(g *game.Game, me *game.Player) {
-		effectstest.PushCatalogPermanent(g, me.ID, "Bitterblossom", "Kindred Enchantment — Faerie", t9311BitterOracle, false)
+// Beside another token maker, only a Snake can change "if you control no
+// Snakes" (trig190's re-run of the audit found it asking beside every
+// one): a Faerie, a Spirit, a Treasure or an Eldrazi Spawn entering leaves
+// it as it was, and both orders end the same. A Snake entering, another
+// Ophiomancer's or a probe's, still asks.
+// t9311Snake is an upkeep row that makes a Snake token.
+var t9311Snake = u9494("Snake Probe", effects.CreateToken{Template: game.Card{Name: "Snake", TypeLine: "Token Creature — Snake", Power: 1, Toughness: 1}, N: 1})
+
+func TestOphiomancerBesideATokenMakerAsksOnlyForASnake(t *testing.T) {
+	ophiomancer := u9494Row(t9311OphiomancerOracle)
+	u9494Check(t, map[string]u9494Board{
+		"Bitterblossom":    ophiomancer(t9311BitterOracle),
+		"Awakening Zone":   ophiomancer(effectstest.OracleByName("Awakening Zone")),
+		"a creature token": ophiomancer(u9494Spirit),
+		"a Treasure":       ophiomancer(u9494Rock),
+	}, map[string]u9494Asks{
+		"a Snake token":       {b: ophiomancer(t9311Snake), differs: true},
+		"another Ophiomancer": {b: ophiomancer(t9311OphiomancerOracle)},
+		"a closure":           {b: ophiomancer(u9494Closure)},
 	})
-	if ch == nil {
-		t.Fatal("Ophiomancer beside Bitterblossom did not ask")
-	}
 }

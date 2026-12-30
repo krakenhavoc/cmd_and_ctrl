@@ -2066,6 +2066,21 @@ type ReplacementEffect struct {
 	// declaration to it.
 	LandEntriesOnly bool
 
+	// CreatureEntriesOnly declares that this effect watches only zone
+	// moves (Watches is exactly EventZoneMove) and that AppliesTo is false
+	// for every event but a creature being put onto the battlefield, under
+	// the source's controller (CreatureEntriesYours: Curator Beastie's
+	// "colorless creatures you control enter with two additional +1/+1
+	// counters") or under a player other than the source's controller
+	// (CreatureEntriesNotYours: Kinjalli's Sunwing's "creatures your
+	// opponents control enter tapped"), #9896. The trigger-order check then
+	// reads past it as a reactor for a batch whose entries are all known
+	// and can put no such creature onto the battlefield
+	// (creatureEntryReplacementSetAside). Leaving it unset is always safe
+	// and costs a prompt. TestCreatureEntriesOnlyDeclarations
+	// (cards/effects) holds every declaration to it.
+	CreatureEntriesOnly CreatureEntryScope
+
 	// ScalesOnly declares that this effect only scales the amount of one
 	// kind of event (ScaledCounterPlacement, ScaledTokenCreation,
 	// ScaledLifeGain), or adds counters to an entry (ScaledEntryCounters,

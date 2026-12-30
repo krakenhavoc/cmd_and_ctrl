@@ -40,7 +40,7 @@ func init() {
 			Label:   "{2}{W}{U}: Untap target creature.",
 			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
 			Cost:    effects.ManaCost("{2}{W}{U}"),
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:  effects.UntapTheTarget,
 		}},
 	})

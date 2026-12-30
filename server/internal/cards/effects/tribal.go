@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"reflect"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -153,6 +155,39 @@ func TribalAnthem(f TribeFilter, power, toughness int) game.StaticAbility {
 			c.Power += power
 			c.Toughness += toughness
 		},
+		// A fixed amount on each creature the filter matches, which reads
+		// only that creature and the lord (#10216).
+		PerObject: true,
+	}
+}
+
+var tribeMatchesPC = reflect.ValueOf(TribeFilter{}.Matches).Pointer()
+
+// classifyPerObject keeps TribalAnthem's PerObject declaration (#10216)
+// only on a static that still applies by its TribeFilter alone: a card
+// file that narrows AppliesTo ("as long as it's your turn") or gates the
+// static on a designation reads something a batch could change, so it
+// loses the declaration. The slice is copied before it is changed, so the
+// card file's own is untouched.
+func classifyPerObject(d *game.CardDef) {
+	if d == nil {
+		return
+	}
+	copied := false
+	for i := range d.Static {
+		st := d.Static[i]
+		if !st.PerObject {
+			continue
+		}
+		if st.AppliesTo != nil && reflect.ValueOf(st.AppliesTo).Pointer() == tribeMatchesPC && st.ActiveWhen == (game.Designation{}) &&
+			st.Layer == game.Layer7PT && !st.RemovesAbilities {
+			continue
+		}
+		if !copied {
+			d.Static = append([]game.StaticAbility(nil), d.Static...)
+			copied = true
+		}
+		d.Static[i].PerObject = false
 	}
 }
 

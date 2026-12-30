@@ -21,8 +21,7 @@ import (
 // No simplification.
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
-	doublestrike := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "double strike")
-	doublestrike.Label = "Delirium — Has double strike" + delirium
+	doublestrike := effects.DeliriumSelfKeyword("Delirium — Has double strike"+delirium, "double strike")
 	effects.Register(effects.Spec{
 		OracleID:        "fd74d0f6-bbe5-47f6-af15-a127489ca7f3",
 		Name:            "Scourge Wolf",

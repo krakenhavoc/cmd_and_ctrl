@@ -53,13 +53,13 @@ func (p *Policy) shockBuysNoMore(st *state, m legal.Move, c *protocol.CardView) 
 			continue
 		}
 		if mine < 0 {
-			mine, _ = maxSpendSet(st.withUntappedLand(c).manaAvailable(mm), cards, 0, true)
+			mine, _ = maxSpendSet(st.manaAfterLands(mm, false, c), cards, 0, true)
 			if none, _ := maxSpendSet(st.manaAvailable(mm), cards, 0, true); mine-none <= 1 &&
 				!(p.cfg.ShockTappedOnlyIfPromptTaps && !p.colouredManaHurts(c) && p.shockPromptPays(st, shockLife)) {
 				return false
 			}
 		}
-		if with, _ := maxSpendSet(st.withUntappedLand(shock).manaAvailable(mm), cards, 0, true); with > mine {
+		if with, _ := maxSpendSet(st.manaAfterLands(mm, false, shock), cards, 0, true); with > mine {
 			return false
 		}
 		found = true

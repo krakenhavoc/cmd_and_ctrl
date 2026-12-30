@@ -23,8 +23,7 @@ import (
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
 	pump := effects.DeliriumSelfPump("Delirium — Gets +1/+1"+delirium, 1, 1)
-	trample := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "trample")
-	trample.Label = "Delirium — Has trample" + delirium
+	trample := effects.DeliriumSelfKeyword("Delirium — Has trample"+delirium, "trample")
 	effects.Register(effects.Spec{
 		OracleID:        "50c7b13d-f217-45de-837c-49f934840368",
 		Name:            "Wildfire Wickerfolk",

@@ -19,8 +19,7 @@ import (
 // No simplification.
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
-	flying := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "flying")
-	flying.Label = "Delirium — Has flying" + delirium
+	flying := effects.DeliriumSelfKeyword("Delirium — Has flying"+delirium, "flying")
 	effects.Register(effects.Spec{
 		OracleID:     "f5fa9138-9640-4586-bc81-caa6b8eae8b6",
 		Name:         "Moorland Drifter",

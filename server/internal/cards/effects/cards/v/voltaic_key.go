@@ -22,7 +22,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Untap target artifact.",
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
-			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
+			Targets: effects.Beneficial(effects.TargetPermanent("target artifact", effects.Artifact())),
 			Effect:  effects.UntapFirstLegalTarget,
 		}},
 	})

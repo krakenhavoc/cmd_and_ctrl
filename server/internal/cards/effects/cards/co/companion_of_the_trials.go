@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{1}{W}: Untap target creature. Activate only if you control a Gideon planeswalker.",
 			Cost:      effects.ManaCost("{1}{W}"),
-			Targets:   effects.TargetCreature("target creature"),
+			Targets:   effects.Beneficial(effects.TargetCreature("target creature")),
 			Condition: effects.ControlsAtLeast(1, func(c game.Card) bool { return c.IsPlaneswalker() && c.HasSubtype("Gideon") }),
 			Effect:    effects.UntapEachLegalTarget,
 		}},

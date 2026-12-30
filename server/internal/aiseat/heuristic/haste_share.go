@@ -43,7 +43,10 @@ type hasteShare struct {
 	opps  []string
 	agg   aggression
 	base  map[int]map[string]string // spare mana → hasteBase's answer
-	moved map[string]map[string]string
+	// baseRuns is the base run's meter by spare mana (meteredBase,
+	// equip_dry_run_cap.go, #10267).
+	baseRuns map[int]baseRun
+	moved    map[string]map[string]string
 	// splits is judgeEquipSplit's answers (equip_split.go, #8623): two
 	// dry runs each, by the Equipment, its host, its target and the spare
 	// mana. They read what the dry runs read.
@@ -155,4 +158,45 @@ func copyAggression(a aggression) aggression {
 func sameAggression(a, b aggression) bool {
 	return a.focus == b.focus && a.ineffective == b.ineffective && a.turn == b.turn &&
 		a.life == b.life && a.attacked == b.attacked && maps.Equal(a.avoid, b.avoid)
+}
+
+// baseRun is one metered base run's cost: the estimates it made afresh, and
+// whether it went past the budget and was cut.
+type baseRun struct {
+	work int
+	cut  bool
+}
+
+// meteredBase is hasteBase's dry run on equipDryRunWork's meter, from the
+// share when it holds it: the estimates it made, and whether it was cut. A
+// run that is not cut is hasteBase's answer, kept as hasteBase keeps it; a
+// cut one is not kept, and no move of the decision reads it.
+func (p *Policy) meteredBase(st *state) (work int, cut bool) {
+	spare := p.spareMana(st)
+	h := p.hasteShared(st)
+	if h != nil {
+		if r, ok := h.baseRuns[spare]; ok {
+			if !r.cut {
+				st.hasteBase, st.hasteBaseDone = h.base[spare], true
+			}
+			return r.work, r.cut
+		}
+	}
+	sent, work, cut := p.dryRunAttackMetered(st, *st.view, spare, nil, equipDryRunWork)
+	if h != nil {
+		if h.baseRuns == nil {
+			h.baseRuns = map[int]baseRun{}
+		}
+		h.baseRuns[spare] = baseRun{work: work, cut: cut}
+		if !cut {
+			if h.base == nil {
+				h.base = map[int]map[string]string{}
+			}
+			h.base[spare] = sent
+		}
+	}
+	if !cut {
+		st.hasteBase, st.hasteBaseDone = sent, true
+	}
+	return work, cut
 }

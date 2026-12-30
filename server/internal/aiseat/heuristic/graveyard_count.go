@@ -19,8 +19,11 @@ import (
 // its draw alone. The count is the creature's own `graveyard_count`,
 // projected from its static (delirium: card_types 4; threshold: cards 7).
 //
-// Only a count the cards close is credited, and only the P/T it adds: a
-// keyword grant and an ability that waits for the count are not priced.
+// Only a count the cards close is credited, with the P/T it adds and the
+// keywords it grants its own source that it doesn't have yet, at the
+// keyword table's price (bot374: Deathcap Cultivator's deathtouch in
+// dsc-death-toll, Kessig Dire Swine's trample). An ability that waits for
+// the count (Winter, Cynical Opportunist's end-step return) is not priced.
 
 // graveyardCountGain is what putting binned into the bot's own graveyard
 // adds through its creatures' graveyard counts.
@@ -36,7 +39,8 @@ func (p *Policy) graveyardCountGain(st *state, binned []*protocol.CardView) floa
 			continue
 		}
 		gc := b.Purpose.GraveyardCount
-		if gc.Power <= 0 && gc.Toughness <= 0 {
+		kw := graveyardCountKeywordGain(st, b, *gc)
+		if gc.Power <= 0 && gc.Toughness <= 0 && kw <= 0 {
 			continue
 		}
 		if after == nil {
@@ -45,7 +49,22 @@ func (p *Policy) graveyardCountGain(st *state, binned []*protocol.CardView) floa
 		if graveyardCountMet(*gc, gy) || !graveyardCountMet(*gc, after) {
 			continue
 		}
-		v += float64(gc.Power)*st.w.Power + float64(gc.Toughness)*st.w.Toughness
+		v += float64(gc.Power)*st.w.Power + float64(gc.Toughness)*st.w.Toughness + kw
+	}
+	return v
+}
+
+// graveyardCountKeywordGain is what gc's keywords add to b, at the
+// keyword table's price, for each one b doesn't have already.
+func graveyardCountKeywordGain(st *state, b *protocol.CardView, gc protocol.GraveyardCountView) float64 {
+	if gc.Keywords == "" {
+		return 0
+	}
+	var v float64
+	for _, k := range strings.Split(gc.Keywords, ",") {
+		if per := keywordTable[k]; per > 0 && !hasKeyword(b, k) {
+			v += st.w.Keyword * per
+		}
 	}
 	return v
 }

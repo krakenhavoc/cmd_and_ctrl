@@ -27,7 +27,7 @@ func init() {
 			{
 				Label:   "{T}: Untap target blue creature.",
 				Cost:    effects.TapCost(),
-				Targets: effects.TargetCreature("target blue creature", effects.OfColor("U")),
+				Targets: effects.Beneficial(effects.TargetCreature("target blue creature", effects.OfColor("U"))),
 				Effect:  effects.UntapFirstLegalTarget,
 			},
 			{

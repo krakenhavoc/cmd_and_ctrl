@@ -28,8 +28,7 @@ import (
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
 	pump := effects.DeliriumSelfPump("Delirium — Gets +1/+2"+delirium, 1, 2)
-	vigilance := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "vigilance")
-	vigilance.Label = "Delirium — Has vigilance" + delirium
+	vigilance := effects.DeliriumSelfKeyword("Delirium — Has vigilance"+delirium, "vigilance")
 	effects.Register(effects.Spec{
 		OracleID:     "dcfa0476-e88f-43b4-8011-d78a3de97f2a",
 		Name:         "Spineseeker Centipede",

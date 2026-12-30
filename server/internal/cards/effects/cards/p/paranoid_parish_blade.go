@@ -21,8 +21,7 @@ import (
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
 	pump := effects.DeliriumSelfPump("Delirium — Gets +1/+0"+delirium, 1, 0)
-	firststrike := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "first strike")
-	firststrike.Label = "Delirium — Has first strike" + delirium
+	firststrike := effects.DeliriumSelfKeyword("Delirium — Has first strike"+delirium, "first strike")
 	effects.Register(effects.Spec{
 		OracleID:     "d1c2b124-5290-4e66-9f6b-4db4d662a74c",
 		Name:         "Paranoid Parish-Blade",

@@ -29,7 +29,7 @@ func init() {
 				effects.ManaCost("{2}"),
 				effects.ReturnAPermanentToHand("a land you control", effects.Land()),
 			),
-			Targets: effects.TargetPermanent("target land", effects.Land()),
+			Targets: effects.Beneficial(effects.TargetPermanent("target land", effects.Land())),
 			Effect:  effects.UntapEachLegalTarget,
 		}},
 	})

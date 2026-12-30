@@ -663,7 +663,9 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		}
 		// #8699: an attack trigger whose copy deals damage as it enters is
 		// priced against its keepValue instead (attack_copy_entry.go).
-		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] && p.copyEntryValue(st, atk) <= 0 {
+		// #8300: or an attacker a free attack trigger untaps
+		// (attack_untap_trigger.go).
+		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] && p.copyEntryValue(st, atk) <= 0 && !p.untapsAsItAttacks(st, atk) {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)
@@ -1147,6 +1149,11 @@ func (p *Policy) lethalPushFrom(st *state, def *SeatEval, as *protocol.CardView,
 // the defender's job harder, and damage prevention is not modelled, so
 // it errs toward "not lethal" wherever it errs.
 func unblockedPower(st *state, defender string, attackers, blockers []*protocol.CardView) int {
+	return st.unblockedMemo(defender, attackers, blockers)
+}
+
+// unblockedPowerNow is unblockedPower, asked afresh.
+func unblockedPowerNow(st *state, defender string, attackers, blockers []*protocol.CardView) int {
 	through, _ := matchBlocks(st.menaceBlocks, attackers, blockers, func(a, b *protocol.CardView) bool {
 		return couldBlock(st, defender, a, b)
 	})
@@ -1502,6 +1509,10 @@ func couldBlock(st *state, defender string, atk, blk *protocol.CardView) bool {
 
 // couldBlockNow is couldBlock, asked afresh.
 func couldBlockNow(st *state, defender string, atk, blk *protocol.CardView) bool {
+	if st != nil {
+		// #10287 (equip_dry_run_cap.go): a dry run's block tests count on its meter.
+		st.crackMemory.tick(nil, nil)
+	}
 	if hasKeyword(atk, "flying") && !hasKeyword(blk, "flying") && !hasKeyword(blk, "reach") {
 		return false
 	}

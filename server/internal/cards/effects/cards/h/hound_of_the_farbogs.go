@@ -20,8 +20,7 @@ import (
 // No simplification.
 func init() {
 	const delirium = " as long as there are four or more card types among cards in your graveyard."
-	menace := effects.KeywordGrant(effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature), "menace")
-	menace.Label = "Delirium — Has menace" + delirium
+	menace := effects.DeliriumSelfKeyword("Delirium — Has menace"+delirium, "menace")
 	effects.Register(effects.Spec{
 		OracleID:     "7be2bc4e-3986-4f4f-bd5b-0a9f59b2f865",
 		Name:         "Hound of the Farbogs",

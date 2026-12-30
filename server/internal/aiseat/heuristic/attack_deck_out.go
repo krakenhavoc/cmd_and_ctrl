@@ -44,7 +44,70 @@ func (p *Policy) attackDrawsDeckOut(st *state, atk *protocol.CardView, target st
 		n += r.Purpose.Draws
 	}
 	n += p.conditionalRowDraws(st, atk, target)
+	if team := p.teamAttackRowDraws(st, atk); team > 0 {
+		n += team
+		if p.cfg.DrawsKeepNextTurn {
+			// #10265, as #7174's cast gate: a declaration that empties
+			// the library loses at the next draw step.
+			return n, n >= st.seat.Library.Count
+		}
+	}
 	return n, n > st.seat.Library.Count
+}
+
+// teamAttackRowDraws is Config.AttackDrawsCountTeamRows (#10265): the
+// cards the bot's mandatory creature_attacks rows draw it once atk is
+// declared. One firing for atk and one for each attacker of the row's
+// subtype already declared, since every attack trigger of the
+// declaration resolves before combat damage. The Ur-Dragon's "draw that
+// many" is one such row, declared Draws 1 for each Dragon; its "then you
+// may put" is not an optional draw.
+//
+// In seed 17911306, turn 12, the bot declared thirteen attackers, eleven
+// of them Dragons, from a library of 6 and lost to the empty draw at 10
+// life. Under Config.DrawsKeepNextTurn such a declaration also leaves a
+// card in the library.
+func (p *Policy) teamAttackRowDraws(st *state, atk *protocol.CardView) int {
+	if !p.cfg.AttackDrawsCountTeamRows || st.view == nil {
+		return 0
+	}
+	n := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || c.Unimplemented {
+			continue
+		}
+		for ri := range c.AbilityRows {
+			r := &c.AbilityRows[ri]
+			pp := r.Purpose
+			if r.Kind != "triggered" || pp == nil || pp.Fires != "creature_attacks" || pp.Draws <= 0 ||
+				optionalDrawRow(r.Label) || !spellOfFiresSubtype(atk, pp.FiresSubtype) {
+				continue
+			}
+			fired := 1
+			for j := range st.view.Battlefield.Cards {
+				d := &st.view.Battlefield.Cards[j]
+				if d.Controller == st.me && d.InstanceID != atk.InstanceID && d.AttackingTarget != "" && spellOfFiresSubtype(d, pp.FiresSubtype) {
+					fired++
+				}
+			}
+			n += pp.Draws * fired
+		}
+	}
+	return n
+}
+
+// optionalDrawRow reports whether a row's label makes its draw optional:
+// a "you may" before its first "draw". The Ur-Dragon's "draw that many
+// cards, then you may put" draws for sure.
+func optionalDrawRow(label string) bool {
+	l := strings.ToLower(label)
+	may := strings.Index(l, "you may")
+	if may < 0 {
+		return false
+	}
+	draw := strings.Index(l, "draw")
+	return draw < 0 || may < draw
 }
 
 // attackDeathDecks reports the cards atk's death draws the bot when that

@@ -39,6 +39,9 @@ func probeLandPlaysTrig154(t *testing.T, key string, r game.TriggeredAbility) (o
 	me, opp := g.Seats[0], g.Seats[1]
 	mine := effectstest.PushCatalogPermanent(g, me.ID, "Probe Forest", "Basic Land — Forest", "", false)
 	theirs := effectstest.PushCatalogPermanent(g, opp.ID, "Probe Island", "Basic Land — Island", "", false)
+	// A land with two card types, for a row that sees only those played
+	// (Rendmaw, Creaking Nest, #8680).
+	myArbor := effectstest.PushCatalogPermanent(g, me.ID, "Probe Arbor", "Land Creature — Forest Dryad", "", false)
 	src := effectstest.PushCatalogPermanent(g, me.ID, key, "Artifact Creature — Golem", key, false)
 	card, _ := g.LookupCardForEffect(src)
 	// A nonland card of each player's, moved every way a spell or a
@@ -57,7 +60,7 @@ func probeLandPlaysTrig154(t *testing.T, key string, r game.TriggeredAbility) (o
 			}
 		}
 	}
-	for _, l := range []struct{ id, actor uuid.UUID }{{mine, me.ID}, {theirs, opp.ID}} {
+	for _, l := range []struct{ id, actor uuid.UUID }{{mine, me.ID}, {theirs, opp.ID}, {myArbor, me.ID}} {
 		for _, m := range []struct {
 			from, to game.ZoneKind
 			canPlay  bool

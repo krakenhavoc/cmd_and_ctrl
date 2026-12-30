@@ -51,13 +51,12 @@ func (p *Policy) untappedPairBuysMore(st *state, m legal.Move) bool {
 	}
 	one := 0
 	for _, a := range alts {
-		s, _ := maxSpendSet(st.withUntappedLand(a).manaAvailable(mm), cards, 0, true)
+		s, _ := maxSpendSet(st.manaAfterLands(mm, false, a), cards, 0, true)
 		one = max(one, s)
 	}
 	for i := range alts {
-		first := st.withUntappedLand(alts[i])
 		for j := i + 1; j < len(alts); j++ {
-			if s, _ := maxSpendSet(first.withUntappedLand(alts[j]).manaAvailable(mm), cards, 0, true); s > one {
+			if s, _ := maxSpendSet(st.manaAfterLands(mm, false, alts[i], alts[j]), cards, 0, true); s > one {
 				return true
 			}
 		}

@@ -510,6 +510,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		if e == nil || e.Eliminated {
 			continue
 		}
+		// #10290 (own_stack_seat_kill.go): the bot's own stack already
+		// takes this seat's last life, so nothing more here kills it.
+		doomed := seat != st.me && !st.mate(seat) && p.ownStackKillsSeat(st, seat, e.Life)
 		x := st.w.Hand*float64(g.draws) - p.cfg.DiscardWeight*float64(g.discards) +
 			p.cfg.TokenWeight*float64(g.tokens) + st.w.lifeChange(e, g.lifeGain-g.lifeLoss) +
 			st.w.Turn*float64(g.turns) + g.strength
@@ -529,7 +532,7 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 			// death rather than chipping a creature it does not kill.
 			// #9869 (star_ally_face.go): not at a Star ally of
 			// convenience.
-			if p.cfg.PriceTargetOutcomes && g.damage > 0 && !e.CantLoseLife && e.Life <= st.w.DangerLife && !st.starSparesFace(p.cfg, seat) {
+			if p.cfg.PriceTargetOutcomes && g.damage > 0 && !doomed && !e.CantLoseLife && e.Life <= st.w.DangerLife && !st.starSparesFace(p.cfg, seat) {
 				lethal += p.cfg.DamageToPlayer * 3
 			}
 		}
@@ -537,7 +540,7 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		// deals damage is read this way (DamageByLethality); a life loss
 		// alone keeps the low-life penalty lifeChange prices.
 		// #9573: off a team's one life, whichever of them it is dealt to.
-		if net, dmg, first := st.giftsTake(gifts, seat); dmg > 0 && first && !e.CantLoseLife && net >= e.Life {
+		if net, dmg, first := st.giftsTake(gifts, seat); dmg > 0 && first && !doomed && !e.CantLoseLife && net >= e.Life {
 			switch {
 			case st.ally(seat):
 				lethal -= p.cfg.LethalBonus
@@ -596,8 +599,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 	}
 	// #6924, #7840; data119 (team_losses.go): and the teammate's.
 	mine := st.countsAsMine(c) || p.teamLossCard(st, c)
-	dmg = st.pickDamageTo(c, dmg) // #9175 (doubled_pick.go)
-	dealt := dmg                  // before what the stack adds
+	dmg = st.pickDamageFrom(st.me, source, c, dmg) // #9175, #10289 (doubled_pick.go)
+	dealt := dmg                                   // before what the stack adds
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)

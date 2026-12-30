@@ -74,7 +74,7 @@ func (p *Policy) castableNextMain(st *state, c *protocol.CardView) bool {
 	cost := parseManaCost(c.ManaCost, 1)
 	cost.admits = st.castAdmits(c, "hand", c.ActiveFace, 1)
 	pays := func(lands ...*protocol.CardView) bool {
-		_, ok := payMana(st.nextTurnWith(lands...).manaAvailable(mm), cost, nil)
+		_, ok := payMana(st.manaAfterLands(mm, true, lands...), cost, nil)
 		return ok
 	}
 	if pays() {

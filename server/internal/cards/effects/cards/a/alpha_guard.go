@@ -25,7 +25,7 @@ func init() {
 			Label:      "{T}: Untap another target permanent whose name starts with the chosen letter.",
 			Cost:       effects.TapCost(),
 			ActiveWhen: effects.ChosenIs(letter),
-			Targets:    effects.Another(effects.TargetPermanent("another target permanent whose name starts with "+letter, effects.F158NameStartsWith(letter))),
+			Targets:    effects.Beneficial(effects.Another(effects.TargetPermanent("another target permanent whose name starts with "+letter, effects.F158NameStartsWith(letter)))),
 			Effect:     effects.UntapFirstLegalTarget,
 		})
 	}

@@ -67,6 +67,9 @@ func curatorBeastieCounters() game.ReplacementEffect {
 			return nil
 		},
 		Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 2),
+		// It applies only to a creature entering under its controller
+		// (#9896).
+		CreatureEntriesOnly: game.CreatureEntriesYours,
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

@@ -46,7 +46,7 @@ func a10216Play(t *testing.T, b a10216Board, mode string) (asked bool, why, fina
 		name, line, power := p[0].(string), p[1].(string), p[2].(int)
 		var id uuid.UUID
 		switch name {
-		case "Carmen, Cruel Skymarcher", "Majestic Heliopterus", a10216Clavileno:
+		case "Carmen, Cruel Skymarcher", "Majestic Heliopterus", a10216Clavileno, "Merfolk Sovereign", "Coat of Arms":
 			id = effectstest.PushCatalogPermanent(g, me.ID, name, line, effectstest.OracleByName(name), false)
 			u9494Set(g, id, func(c *game.Card) { c.Power, c.Toughness = power, power })
 		default:

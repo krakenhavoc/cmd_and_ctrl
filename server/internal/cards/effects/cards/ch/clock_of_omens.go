@@ -27,7 +27,7 @@ func init() {
 				Filter: effects.TargetPermanent("two untapped artifacts you control", effects.Artifact()),
 				Label:  "two untapped artifacts you control",
 			}},
-			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
+			Targets: effects.Beneficial(effects.TargetPermanent("target artifact", effects.Artifact())),
 			Effect:  effects.UntapFirstLegalTarget,
 		}},
 	})

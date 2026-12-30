@@ -3666,7 +3666,11 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	keep := spend.keepColors()
 	// tap123 (#10097): but only mana the plan doesn't need, asked of the
 	// whole plan and not of the greedy ledger (planColourNeeded).
-	ledger := append([]ColorRequirement(nil), pending...)
+	// tap126 (#10282): of every pip, with the ones only a kind of source
+	// pays ({S}, {L}, {Z}), which colourLedger leaves out, matched by each
+	// entry's source kinds (planColourNeededKinds).
+	ledger := cost.unfolded().Required
+	entryKinds := func(i int) ManaSourceKinds { return g.manaSourceKindsLocked(plan[i].CardID) }
 	var recoloured map[planSlotRef]bool
 	identity := commanderIdentityFor(g, p)
 	plan = g.sacrificesLastLocked(p.ID, plan, spend)
@@ -4022,7 +4026,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				color = ps.Color
 				book = !ps.Funds
 				if book && !bookColorRequirement(color, &scratch) && keep != ([5]int{}) &&
-					!planColourNeeded(plan, ledger, planSlotRef{planIdx, si}, recoloured) {
+					!planColourNeededKinds(plan, ledger, planSlotRef{planIdx, si}, recoloured, entryKinds) {
 					// tap78 (#8987): mana that pays no pip still owed
 					// (a filter land's second mana) is made in a colour
 					// a held card needs, when the slot offers one.

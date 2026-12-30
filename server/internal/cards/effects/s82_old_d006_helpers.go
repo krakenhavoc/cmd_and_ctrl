@@ -49,6 +49,8 @@ func OldD006Possessed(oracle, name, keyword, targetColor, targetWord string) Spe
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 					c.Colors = []string{source.TextColor("B")}
 				},
+				// #9163: the colour row is the one OnePrintedEffect labels.
+				GraveyardCount: game.GraveyardCount{Cards: 7},
 			},
 			GrantAbilities(func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID && FraThresholdMet(g, source.Controller)

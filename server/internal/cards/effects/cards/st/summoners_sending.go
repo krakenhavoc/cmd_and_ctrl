@@ -27,7 +27,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.TriggerWithPurpose(effects.Targeting(effects.AtYourEndStep("Summoner's Sending — exile a creature card from a graveyard for a Spirit",
-				summonersSendingExile),
+				// #8461: a footprint, so a batch that touches neither the
+				// graveyard card nor the Spirit doesn't ask for an order.
+				effects.Do(effects.ExileGraveyardCreatureForToken{Template: effects.TokenCard("1/1 white Spirit with flying"), CounterAtManaValue: 4, Exile: summonersSendingExile})),
 				effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature())),
 				// #6763: the pick is exiled, so the bot's own creature
 				// card is a loss, not a recursion target; a card of mana

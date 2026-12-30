@@ -409,6 +409,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		Intensity:      &one,
 		ManaCost:       "{2}{U}",
 		ManaAbilities:  []ManaAbilityView{{Index: 0, Label: "Add {U}"}},
+		// #9899: a hand card's mana grant. Redacted with the hand.
+		GrantsMana: []GrantedManaView{{Produced: "{C}{C}", Self: true}},
 		// ADR 0093: the granted-ability text list. Redacted with the
 		// ability rows it describes.
 		// #7243: a keyword that ends this turn.

@@ -16,10 +16,18 @@ func TestStaysOnBattlefieldRefusesEveryUnnamedDeparture8572(t *testing.T) {
 		s.Apply = func(*Characteristic, *Card, *Game, *Card) {}
 		return s
 	}
+	// pump is a fixed +p/+t on what its source is attached to (#10123).
+	pump := func(p, tough int) StaticAbility {
+		s := pt(StaticAbility{FixedPT: true})
+		s.AppliesTo = func(c *Card, _ *Game, src *Card) bool { return src.IsAttachedTo(c.InstanceID) }
+		s.Apply = func(ch *Characteristic, _ *Card, _ *Game, _ *Card) { ch.Power += p; ch.Toughness += tough }
+		return s
+	}
 	defs := map[string]*CardDef{
 		"anthem":    {Static: []StaticAbility{pt(StaticAbility{})}},
 		"itself":    {Static: []StaticAbility{pt(StaticAbility{SelfOnly: true})}},
-		"equipment": {Static: []StaticAbility{pt(StaticAbility{FixedPT: true})}},
+		"equipment": {Static: []StaticAbility{pump(2, 2)}},
+		"clamp":     {Static: []StaticAbility{pump(1, -1)}},
 		"types":     {Static: []StaticAbility{{Layer: Layer4Type}}},
 	}
 	prev := CatalogLookup
@@ -54,9 +62,23 @@ func TestStaysOnBattlefieldRefusesEveryUnnamedDeparture8572(t *testing.T) {
 			host := add(s, Card{Name: "Host", TypeLine: "Creature — Bear"})
 			add(s, Card{Name: "Sword", OracleID: "equipment", AttachedTo: TargetRef{Kind: TargetCard, ID: host}})
 		}, true},
+		// A fixed bonus on it is bounded: it would survive losing the +2 (#10123).
 		{"an Equipment on it", func(s setup) {
 			add(s, Card{Name: "Sword", OracleID: "equipment", AttachedTo: TargetRef{Kind: TargetCard, ID: s.c.InstanceID}})
+		}, true},
+		{"an Equipment on it, with damage only its bonus survives", func(s setup) {
+			s.c.DamageMarked = 4
+			add(s, Card{Name: "Sword", OracleID: "equipment", AttachedTo: TargetRef{Kind: TargetCard, ID: s.c.InstanceID}})
 		}, false},
+		{"two Equipment on it, with damage only one bonus survives", func(s setup) {
+			s.c.DamageMarked = 2
+			add(s, Card{Name: "Sword", OracleID: "equipment", AttachedTo: TargetRef{Kind: TargetCard, ID: s.c.InstanceID}})
+			add(s, Card{Name: "Sword", OracleID: "equipment", AttachedTo: TargetRef{Kind: TargetCard, ID: s.c.InstanceID}})
+		}, false},
+		{"an Equipment that lowers its toughness, with damage", func(s setup) {
+			s.c.DamageMarked = 5
+			add(s, Card{Name: "Skullclamp", OracleID: "clamp", AttachedTo: TargetRef{Kind: TargetCard, ID: s.c.InstanceID}})
+		}, true},
 		{"attached", func(s setup) { s.c.AttachedTo = TargetRef{Kind: TargetCard, ID: uuid.New()} }, false},
 		{"an Aura", func(s setup) { s.c.TypeLine = "Enchantment — Aura" }, false},
 		{"a Saga", func(s setup) { s.c.TypeLine = "Enchantment — Saga" }, false},

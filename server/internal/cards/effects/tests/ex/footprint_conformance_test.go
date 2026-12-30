@@ -634,6 +634,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ExileCardForRogueTreasureOrLife":       {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{2}{G}"},
 	"ExileCardForRogueTreasureOrLife:both":  {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{0}", setup: conformanceGraveyardType("Land Creature — Forest Dryad")},
 	"ExileCardForRogueTreasureOrLife:spell": {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{U}", setup: conformanceGraveyardType("Instant")},
+	// #8461: Summoner's Sending's exile and Spirit, below and at the
+	// counter's mana value. Exile is the catalog row's own resolution.
+	"ExileGraveyardCreatureForToken":     {step: conformanceSummonersSending(), graveyardTarget: "{2}{G}"},
+	"ExileGraveyardCreatureForToken:big": {step: conformanceSummonersSending(), graveyardTarget: "{3}{G}{G}"},
 	"MayPutGraveyardTargetUnderYou": {step: effects.MayPutGraveyardTargetUnderYou{Choice: effects.MayChoice{Question: "Put it onto the battlefield?",
 		YesLabel: "Yes", NoLabel: "No", Then: conformanceReanimate}}, graveyardTarget: "{2}{G}"},
 	// #8379: Sword of Body and Mind's "that player mills ten cards".
@@ -812,6 +816,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 		step:     effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 2, ForAttacker: true},
 		attacked: true,
 	},
+	// #8680: Rendmaw, Creaking Nest's tapped, goaded Bird for each player.
+	"EachPlayerCreatesGoadedBird": {step: effects.EachPlayerCreatesGoadedBird{}},
 	// #8498: a Curse's "the attacking opponent does the same".
 	"TheAttackingOpponentDraws":         {step: effects.TheAttackingOpponentDraws{N: 1}, attackedByOpp: true},
 	"TheAttackingOpponentGainsLife":     {step: effects.TheAttackingOpponentGainsLife{N: 2}, attackedByOpp: true},
@@ -2097,4 +2103,13 @@ func conformanceTappedOppArtifact(_ *testing.T, g *game.Game, _ *game.Player, _ 
 	opp := g.Seats[1]
 	g.Battlefield.Cards = append(g.Battlefield.Cards, game.Card{InstanceID: uuid.New(), Name: "Conformance Rock",
 		TypeLine: "Artifact", Owner: opp.ID, Controller: opp.ID, Tapped: true})
+}
+
+// conformanceSummonersSending is Summoner's Sending's step (#8461), its
+// Exile the catalog row's resolution, read as the probe runs.
+func conformanceSummonersSending() effects.ExileGraveyardCreatureForToken {
+	return effects.ExileGraveyardCreatureForToken{Template: effects.TokenCard("1/1 white Spirit with flying"), CounterAtManaValue: 4,
+		Exile: func(g *game.Game, item *game.StackItem) error {
+			return game.CatalogTriggers("46b01055-4839-4b95-aa53-b954e9669e03")[0].Effect(g, item)
+		}}
 }

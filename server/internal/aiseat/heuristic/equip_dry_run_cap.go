@@ -34,6 +34,32 @@ import (
 // haste move is not proven (no gain, the Equipment stays), and a split is
 // left to the other equip rules, as when no kill is in reach. The cap is a
 // count, not a clock, so a lockstep replay is the same game on any machine.
+//
+// #10267: a declaration's cost is not one number. On seed 18010002's
+// superfriends board (data180, round 18) three to eight runs of a handful of
+// declarations each still cost 11-26 s a decision, because every
+// declaration's planner made thousands of race estimates and trample
+// matchings. So the cap also counts that work, still as a count: the
+// estimates a run's planner makes afresh (raceEntry's race estimates and
+// unblockedMemo's answers, each once, on a meter that dryRunAttackMetered
+// hangs on the crack memory of each declaration's state). One decision's
+// equip runs may make equipDryRunWork of them. The base run goes first and
+// stops once it is past that, and then no move has a run; otherwise the
+// moved runs are counted at the base run's cost, and no more of them are
+// made than fit in what it leaves. On the boards the curated tables play a
+// run makes few estimates and the count binds nowhere.
+//
+// #10287: on seed 20702002's 105-permanent token board (perf9, round 26)
+// the meter read nothing: a run there makes no race estimate and asks
+// unblockedPower nothing afresh, yet each took 0.15-0.25 s, and with every
+// split's moved run a decision took 0.5-1.3 s. Its time was in the block
+// tests (couldBlockNow, 50,000-85,000 a run) and the lethal matchings
+// (lethalCombatWith, about 1,400) of the keep-home and push pricing. Both
+// now count on the meter too, a block test asked afresh as one and a
+// matching as one more than its attackers times its blockers, so that
+// board's base run reads 96,000-134,000 and leaves the moves no run (the
+// other equip rules judge them, as past the cap). Every decision of
+// --seed 20702000 --games 3 --rotate stayed the same.
 
 const (
 	// equipDryRunSteps is the declarations one decision's moved runs may
@@ -43,6 +69,10 @@ const (
 	// may make, whatever the base run costs.
 	equipDryRunMin = 3
 	equipDryRunMax = 8
+	// equipDryRunWork is the estimates one decision's equip dry runs may
+	// make afresh, the base run's among them (#10267): the planner's race
+	// estimates and unblockedPower's answers, each counted once.
+	equipDryRunWork = 150_000
 )
 
 // equipRunCap is one state's choice of the equip moves it dry-runs. A nil
@@ -92,18 +122,29 @@ func (p *Policy) pickEquipRuns(st *state) *equipRunCap {
 		seen[key] = true
 		wants = append(wants, want{key: key, power: combatPower(target)})
 	}
-	if len(wants) <= equipDryRunMin {
+	if len(wants) == 0 {
 		return &equipRunCap{}
 	}
 	// Every move that wants a run reads the base run first, so asking for it
-	// here changes nothing but when it is made.
-	n := min(max(equipDryRunSteps/(len(p.hasteBase(st))+1), equipDryRunMin), equipDryRunMax)
+	// here changes nothing but when it is made. #10267: it is made on the
+	// meter, and a base run cut by it leaves no move a run.
+	work, cut := p.meteredBase(st)
+	if cut {
+		return &equipRunCap{allowed: map[string]bool{}}
+	}
+	n := len(wants)
+	if n > equipDryRunMin {
+		n = min(max(equipDryRunSteps/(len(p.hasteBase(st))+1), equipDryRunMin), equipDryRunMax)
+	}
+	if work > 0 {
+		n = min(n, equipDryRunWork/work-1)
+	}
 	if len(wants) <= n {
 		return &equipRunCap{}
 	}
 	sort.SliceStable(wants, func(i, j int) bool { return wants[i].power > wants[j].power })
 	out := &equipRunCap{allowed: make(map[string]bool, n)}
-	for _, w := range wants[:n] {
+	for _, w := range wants[:max(n, 0)] {
 		out.allowed[w.key] = true
 	}
 	return out

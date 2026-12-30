@@ -1229,6 +1229,12 @@ type FootprintStep struct {
 	// tokens join the attacking creatures. They were not declared as
 	// attackers, so no attack trigger sees them (CR 508.4).
 	TokenAttackingEachOpponent bool
+	// TokenForEachPlayer marks a FootprintCreateToken step in which each
+	// player still in the game creates the N tokens, each under their own
+	// control (Rendmaw, Creaking Nest's "each player creates a tapped 2/2
+	// Bird", #8680). Read by tokenCreatorsLocked
+	// (each_player_token_footprint_8680.go).
+	TokenForEachPlayer bool
 	// Paid is what a FootprintPayEnergy step does once the energy is paid:
 	// its "if you do".
 	Paid []FootprintStep
@@ -1242,6 +1248,11 @@ type FootprintStep struct {
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
+	// CounterAtManaValue, on a one-option FootprintExileGraveyardCardByType
+	// step, puts one more +1/+1 counter on the creature reward's token when
+	// the exiled card's mana value is at least this (Summoner's Sending,
+	// #8461). Zero puts none.
+	CounterAtManaValue int
 	// WithCounters marks a FootprintReturnExiled step whose cards enter
 	// with an additional counter each.
 	WithCounters bool
@@ -2237,6 +2248,13 @@ type layerStatics struct {
 	ptOpen       bool
 	ptOpenCard   string
 	fixedSources []uuid.UUID
+	// ptOpenOther is set when one of the statics behind ptOpen does not
+	// declare PerObject either, and ptOpenOtherCard names the first card
+	// behind it. Without it, every open static is a PerObject one, and
+	// perObjectSources are their sources (#10216).
+	ptOpenOther      bool
+	ptOpenOtherCard  string
+	perObjectSources []uuid.UUID
 	// ptTaxOpen is set when a static that can change power or toughness
 	// declares neither FixedPT nor ReadsCreaturesOnly: one a tax's
 	// payment, draw or countered spell could change (#8540).
@@ -2303,6 +2321,13 @@ func (g *Game) layerStaticsSkippingLocked(skip func(st *StaticAbility, c *Card) 
 						out.fixedSources = append(out.fixedSources, z.Cards[i].InstanceID)
 					case !out.ptOpen:
 						out.ptOpen, out.ptOpenCard = true, whyCardName(z.Cards[i])
+					}
+					switch {
+					case fixed:
+					case st.PerObject && st.Layer == Layer7PT && !st.RemovesAbilities:
+						out.perObjectSources = append(out.perObjectSources, z.Cards[i].InstanceID)
+					case !out.ptOpenOther:
+						out.ptOpenOther, out.ptOpenOtherCard = true, whyCardName(z.Cards[i])
 					}
 					if !fixed && !(st.ReadsCreaturesOnly && st.Layer == Layer7PT && !st.RemovesAbilities) {
 						out.ptTaxOpen = true
@@ -3488,6 +3513,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		g.addArtifactReadLocked(a)
 	case FootprintCondDevotion:
 		a.devotionReads = true
+	case FootprintCondControlsSubtype:
+		return g.addControlsSubtypeConditionLocked(a, t, s) // #9311
 	case FootprintCondGraveyard:
 		a.graveyardReads = true
 	case FootprintCondOpponents:
@@ -3599,7 +3626,10 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 	// A gain, a loss or a draw changes nothing a P/T static reads unless
 	// it declares a life total (above) or a hand or library (#8127).
 	if st.pt && !a.writesOnlyLife() && (st.cards || !a.writesOnlyLifeAndDraws()) {
-		if st.ptOpen {
+		if st.ptOpenOther {
+			return st.ptOpenOtherCard, true
+		}
+		if st.ptOpen && perObjectMayChange(a, b, st.perObjectSources) {
 			return st.ptOpenCard, true
 		}
 		// Every such static adds a fixed amount to its source's host
@@ -3615,6 +3645,34 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 		}
 	}
 	return "", false
+}
+
+// perObjectMayChange reports whether a could change what a PerObject
+// static (#10216) gives an object b reads: by writing that object or a
+// static's source, by moving any permanent onto or off the battlefield or
+// between attachments, by a change of control, or by changing the rules.
+// A write to some other creature (Clavileño making another Vampire a
+// Demon) changes nothing such a static gives b's objects.
+func perObjectMayChange(a, b *triggerAccess, sources []uuid.UUID) bool {
+	if a.rules || a.nonTokenZoneMove || len(a.entries) > 0 {
+		return true
+	}
+	for _, k := range []EventKind{EventETB, EventLTB, EventZoneMove, EventAttach, EventUnattach, EventControlChanged} {
+		if a.emits[k] {
+			return true
+		}
+	}
+	for _, id := range sources {
+		if a.writes[id] {
+			return true
+		}
+	}
+	for id := range a.writes {
+		if b.reads[id] {
+			return true
+		}
+	}
+	return false
 }
 
 // identicalBatchOrderShowsLocked is #3021: the sub-PR 8 skip (every
@@ -4570,6 +4628,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	}
 	if keywordUpkeepKind(s.Kind) {
 		return g.addKeywordUpkeepStepLocked(a, t, s)
+	}
+	if s.Kind == FootprintMayPayLife {
+		return g.addMayPayLifeLocked(a, t, s) // #9493
 	}
 	if diesMoveKind(s.Kind) {
 		return g.addDiesMoveStepLocked(a, t, s)
@@ -5656,9 +5717,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				}
 			}
 		}
-		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
-			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
+		creators, ok := g.tokenCreatorsLocked(a, s, creator)
+		if !ok {
+			return false
+		}
+		for _, creator := range creators {
+			a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
+				token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
+				keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
+		}
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -6034,16 +6101,18 @@ func (g *Game) footprintDamageMayKillLocked(id uuid.UUID, n int, deathtouch bool
 }
 
 // footprintDestroyableLocked reports a permanent whose destruction is
-// only a move to its owner's graveyard, as far as its own state says: no
-// regeneration shield, which would tap it and remove it from combat
-// instead (CR 701.19a). A replacement printed on another permanent
-// (umbra armor) is the reactor rule's, which sees every catalog
-// replacement watching the zone move (#8487).
+// only a move to its owner's graveyard: no regeneration shield, which
+// would tap it and remove it from combat instead (CR 701.19a), and no
+// Aura on it with umbra armor, own or granted, which would destroy the
+// Aura instead (CR 702.89a, UmbraArmorAurasForEffect). Every described
+// step that destroys asks it, so the reactor rule reads past umbra armor
+// for a batch that is read step by step (#9896: Snake Umbra beside a
+// token copy and its Thopter).
 //
 // Caller must hold g.mu.
 func (g *Game) footprintDestroyableLocked(id uuid.UUID) bool {
 	c := findBattlefieldCard(g, id)
-	return c == nil || c.RegenerationShields == 0
+	return c == nil || (c.RegenerationShields == 0 && g.UmbraArmorAurasForEffect(id) == 0)
 }
 
 // effectManaReplacedLocked reports a replacement on the board that would
@@ -7400,7 +7469,9 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a land-play filter (TriggeredAbility.ZoneMoveWatch, trig154): a row
 //     that sees only lands being played does not react to a batch's zone
 //     moves, which no described step makes a land play
-//     (landPlayWatchSetAside).
+//     (landPlayWatchSetAside). A row that sees only its own entry and
+//     lands played is read with both filters at once (#8680,
+//     ownEntryAndLandPlaysSetAside).
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
@@ -7487,6 +7558,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if landPlayWatchSetAside(t, emits) {
 						continue
 					}
+					if z == g.Battlefield && ownEntryAndLandPlaysSetAside(t, emits, entries) {
+						continue
+					}
 					if damageWatchSetAside(t, emits, entries) {
 						continue
 					}
@@ -7530,6 +7604,14 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				if r.EntryOnly && z == g.Battlefield {
 					continue
 				}
+				// Umbra armor replaces only a destruction of its Aura's
+				// host (CR 702.89a), and Umbra Mystic's grant only hands
+				// it out. Every described step that destroys refuses a
+				// permanent with umbra armor (footprintDestroyableLocked),
+				// so a batch read step by step destroys none (#9896).
+				if (r.UmbraArmor || r.GrantsUmbraArmor) && z == g.Battlefield && !entries.unknown {
+					continue
+				}
 				// A replacement that only scales the amount of each
 				// event it applies to, deciding from that event alone,
 				// applies the same way in every order (#8095).
@@ -7554,6 +7636,20 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				// battlefield (#9896: Horizon Explorer beside three
 				// Lamentation destroys).
 				if z == g.Battlefield && landEntryReplacementSetAside(&r, entries, func() bool {
+					if typesChange == nil {
+						tc := g.boardTypeChangesLocked()
+						typesChange = &tc
+					}
+					return typesChange.cardTypes
+				}) {
+					continue
+				}
+				// A replacement that sees only creatures entering on one
+				// side of its controller does nothing to a batch that puts
+				// no such creature onto the battlefield (#9896: Kinjalli's
+				// Sunwing beside a Treasure maker, Curator Beastie beside
+				// an opponent's token).
+				if z == g.Battlefield && creatureEntryReplacementSetAside(&r, c.Controller, entries, func() bool {
 					if typesChange == nil {
 						tc := g.boardTypeChangesLocked()
 						typesChange = &tc

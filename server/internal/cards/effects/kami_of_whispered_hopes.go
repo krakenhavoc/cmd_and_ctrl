@@ -41,6 +41,10 @@ func init() {
 					return nil
 				},
 				Modification: game.ModifyAdd(1),
+				// AppliesTo reads only the placement and its permanent's
+				// controller, as Hardened Scales' does: every placement
+				// gets its +1 in any order (#9896).
+				ScalesOnly: game.ScaledCounterPlacement,
 				Controller: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) uuid.UUID {
 					return src.Controller
 				},

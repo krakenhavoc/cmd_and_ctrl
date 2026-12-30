@@ -11710,3 +11710,292 @@ the Rootbloom's trigger with the others" beside Brightcap Badger's Saproling and
 - `effects/tests/ex/footprint_conformance_test.go`: `CopyTheChosenTokenTwiceIf`, with one copy and with two.
 
 **Back-out.** Putting the closure back on Hazel of the Rootbloom brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-sixth) — Summoner's Sending, and Murmuration's anthem (#8461) · Accepted · S75
+
+Replaying data108's table T3 (`lcc-explorers-of-the-deep, m3c-tricky-terrain, otc-grand-larceny, blc-peace-offering`,
+seeds 10810300–303) on develop `b2301f066` showed Murmuration's end-step Crows still asking at 10810301 r11–r13, now
+beside Summoner's Sending ("exile target creature card from a graveyard. If you do, create a 1/1 white Spirit creature
+token with flying. Put a +1/+1 counter on it if the exiled card's mana value is 4 or greater"), a closure with no
+footprint.
+
+`FootprintExileGraveyardCardByType` (Misfortune Teller's) gets a one-option form: with one option the target must be a
+creature card and `Options[0]` is its reward. `FootprintStep.CounterAtManaValue` adds one +1/+1 counter to that
+reward's token (`TokenPlusOneCounters`) when the card's mana value is at least it. The mana value is read now, as the
+types already are: a card in a graveyard keeps it, and an item that moves the card first ties on it.
+`effects.ExileGraveyardCreatureForToken{Template, CounterAtManaValue, Exile}` declares it. `Exile` is the card's own
+resolution, whose keyed tails (`summoners-sending/after-exile`, `summoners-sending/counter-if-big`) are on-disk
+identities and stay as they were.
+
+Murmuration's "Birds you control get +1/+1" now declares `ReadsCreaturesOnly` (#8540): what it applies to depends only
+on creatures' controllers and types. Without it, any graveyard card leaving counted as able to shrink a creature, so
+Murmuration's own anthem kept the Sending's batch asking.
+
+### What still asks
+
+- The Sending's "you may" beside a draw, such as the monarch's (#7821): draw first, and its controller has seen a card
+  before choosing whether to exile. The prompt now says so (`decision`).
+- The Sending beside an item that moves or reads the same graveyard card.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_summoners_sending_8461_test.go`: Murmuration beside Summoner's Sending, with
+  a mana value 2 and a mana value 5 creature card, doesn't ask (on develop it asked "can't yet compare Summoner's
+  Sending's trigger"); two Storm Crows, one Spirit, with a counter only for the 5. Beside the monarch's draw it still
+  asks, with the `decision` sentence.
+- `effects/tests/ex/footprint_conformance_test.go`: `ExileGraveyardCreatureForToken` and `:big`.
+
+**Back-out.** Putting the closure back on Summoner's Sending brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-seventh) — a finality permanent carrying a fixed bonus (#10123) · Accepted · S75
+
+trig166's replay of #10123 found Demolisher Spawn's finality counter refused for a second reason: it carried an
+attachment's fixed bonus (`boardProps.hosts`). `staysOnBattlefieldLocked` refused every permanent something with a
+`FixedPT` static was attached to, because the attachment may leave or fall off partway through the batch, and the
+permanent then loses the bonus.
+
+- The bonus can end, but it can't change size: a `FixedPT` static adds the same amount to its host whatever else
+  changes (#8540, `TestFixedPTStaticsAddAFixedAmountToTheirHost`). `boardProps.hosts` now holds, per host, the toughness
+  its attachments' `FixedPT` statics add, counting only those that raise it, read off each static's `Apply` on an empty
+  characteristic. A host is vouched for when it would still be alive without all of it and without every declared
+  anthem (the hundred and thirty-ninth amendment's floor): its toughness minus both is more than its damage.
+- A bonus that lowers toughness (Skullclamp's +1/-1) only raises it by ending, so it isn't counted. A `FixedPT` static
+  with no `Apply`, or one attached to something not on the battlefield, still refuses.
+- Nothing else changes: the batch must still write nothing but what it names (`sparesUntouched`), and an open static, an
+  indestructible permanent at lethal damage, or the permanent's own attachment still refuse.
+
+### What still asks
+
+- A host only its bonus keeps alive (a 1/1 with a +2/+2 Equipment and 1 damage).
+- Marshal's Anthem's undeclared `Anthem` (trig166): declaring it changes what the bot casts first, a heuristic question.
+
+### Tests
+
+- `game/trigger_independence_own_death_8572_test.go`: an Equipment on the permanent is now vouched for; with damage
+  only its +2 survives, or with two such Equipment and damage only one survives, it is not; Skullclamp's +1/-1 with 5
+  damage on a 6/6 is.
+- `effects/tests/to/trigger_independence_finality_equipped_10123_test.go`: Uro's pair beside a finality 1/1 wearing
+  Vulshok Morningstar doesn't ask (on develop it asked) and both orders give the same game; with 1 damage marked it
+  still asks.
+
+**Back-out.** Making `boardProps.hosts` refuse every host again brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-eighth) — a cumulative upkeep that pays life (#9493) · Accepted · S75
+
+trig168's amendment for #9493 declared the cumulative upkeeps that pay mana. The five that pay life (Morinfen,
+Gallowbraid, Inner Sanctum, Glacial Chasm and Dystopia, "Cumulative upkeep—Pay N life", CR 702.24a) were still closures,
+and asked "The game can't yet compare X's trigger with the others" beside a drain, a token, a Treasure or a team counter.
+
+- `FootprintMayPayLife` (`game/may_pay_life_footprint_9493.go`): the controller may pay N life as the item resolves, or N
+  for each counter of a kind on the source (`Counter`, the age counters, read as they are now plus those the item's own
+  steps put). It is an optional item, as `FootprintMayPayMana`'s is, so a card shown first still asks. It reads the
+  payer's life total in both directions (CR 119.4: a player can pay only with that much), and writes it down by the
+  most it can cost (CR 704.5a's elimination rule) with an `EventChangeLife`. It refuses a payer whose life total can't
+  change, who can't lose life or whose life loss is locked (CR 119.8).
+- `effects.CumulativeUpkeepStep` takes `Life` in place of `Mana`: its footprint is the age counter, the life payment,
+  the sacrifice for a decline and the announcement. `CumulativeUpkeepPaying` uses it for a payment of life alone
+  (`LifePayment`); a payment of mana and life together (Infernal Darkness) stays a closure.
+
+### What still asks
+
+- Beside a life gain or a drain of the payer, another life payment, a draw, another "you may" of the same player, a
+  removal aimed at the source, and a closure.
+- Inner Sanctum and Glacial Chasm: the prevention or the statics leave with them on a decline, as Fyndhorn Pollen's do.
+- Dystopia: its edict is still a closure.
+- The other non-mana payments (Thought Lash's library exile, sacrifice, discard, coin flips, a granted cumulative
+  upkeep) keep their prompt.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_life_upkeeps_9493_test.go`: Morinfen beside a drain of the opponents, a team
+  counter, Cinder Giant, a creature token and a Treasure, and with three age counters already, doesn't ask (each asked
+  on develop) and ends the same in both orders. It still asks in the cases above.
+- `effects/tests/ex/footprint_conformance_life_upkeeps_9493_test.go`: `CumulativeUpkeepStep`'s life payment, paid and
+  declined.
+
+**Back-out.** Dropping the `Life` branch from `CumulativeUpkeepPaying` brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-ninth) — creature-entry replacements: Kinjalli's Sunwing and Curator Beastie (#9896) · Accepted · S75
+
+trig132's audit (#9896) found Kinjalli's Sunwing's "creatures your opponents control enter tapped" asking "Kinjalli's
+Sunwing watches cards changing zones" beside Pitiless Plunderer's Treasure (13601 t10), and Curator Beastie's "colorless
+creatures you control enter with two additional +1/+1 counters" asking "Curator Beastie watches cards changing zones"
+beside two Treasures (13403 t7). Each is a replacement that watches zone moves, so the reactor rule counted it for every
+batch that moves a card. This is the creature-entry twin of the hundred and forty-eighth amendment's `LandEntriesOnly`.
+
+- `ReplacementEffect.CreatureEntriesOnly` declares that a row watches only zone moves and applies to nothing but a
+  creature being put onto the battlefield (CR 614.1c), under its source's controller (`CreatureEntriesYours`) or under
+  any other player (`CreatureEntriesNotYours`; an opponent, and conservatively a teammate). The reactor rule reads past
+  it (`creatureEntryReplacementSetAside`) when the batch's entries are all known and none can be a creature on the
+  declared side. A row whose one declared change is "enters tapped" (`ModifyEntersTapped`) also reads past an entry known
+  to enter tapped already: tapping it changes nothing, and the Modification is held to Replace. A static that could give
+  an entering token a card type keeps it counting, as for `LandEntriesOnly`.
+- `effects.B31OpponentsCreaturesEnterTapped` (Kinjalli's Sunwing, Imposing Sovereign) declares `CreatureEntriesNotYours`.
+  Curator Beastie, Sage of Fables' and Oona's Blackguard's rows declare `CreatureEntriesYours`. The check doesn't read
+  color or subtype: the Beastie still counts beside any creature of its controller's.
+- `TestCreatureEntriesOnlyDeclarations` probes every declaration with creature and noncreature entries, under each seat,
+  to every zone, and holds an "enters tapped" row to leaving a tapped entry unchanged.
+
+### What still asks
+
+- An opponent's Sunwing beside a creature entering untapped under its opponent, and the Beastie beside a creature
+  entering under its controller, whatever its color.
+- A batch whose entries aren't all known.
+- #9896's other rows: Snake Umbra, Kami of Whispered Hopes and Nissa, Who Shakes the World.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_creature_entries_9896_test.go`: an opponent's Sunwing and my own Beastie beside
+  Pitiless Plunderer's Treasure and Zulaport Cutthroat's drain don't ask (both asked on develop); my own Sunwing and an
+  opponent's Beastie beside Demonic Covenant's Demon don't ask; an opponent's Sunwing and my own Beastie beside the
+  Demon still ask.
+- `effects/tests/to/trigger_independence_creature_entries_only_9896_test.go`: the guard, and a test that it catches
+  wrong declarations.
+- `game/creature_entry_replacement_set_aside_test.go`: the set-aside's edges (a tapped entry, a retyping board, unknown
+  entries).
+
+**Back-out.** Taking `CreatureEntriesOnly` off the helpers brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and sixtieth) — Rendmaw's Bird for each player (#8680) · Accepted · S75
+
+data124 (#8680) found Rendmaw, Creaking Nest's "each player creates a tapped 2/2 black Bird creature token with flying.
+The tokens are goaded for the rest of the game" asking "The game can't yet compare Rendmaw's trigger with
+the others" beside Guardian Project's draw on Rendmaw's own entry (12240301 r9, r11). The row was a closure.
+
+- `FootprintStep.TokenForEachPlayer` marks a `FootprintCreateToken` step in which each player still in the game creates
+  the tokens, each under their own control (CR 111.2). The check reads one entry per player, and reads each player
+  (`playerReads`), so an item that could take a player out of the game first, and so leave one Bird fewer, keeps the
+  batch asking. A step that also says its tokens attack, or sizes or counts them off the game, is refused
+  (`tokenCreatorsLocked`), and a dies-return entry doesn't fold one.
+- `effects.EachPlayerCreatesGoadedBird` declares it and does what the closure did (`Cmdr2S34EachPlayerCreatesGoadedBird`'s
+  chain of keyed tails, unchanged). The goad is a record on each new Bird and emits no event. A Bird that didn't exist
+  before the item resolved is no object another item could have read or written (CR 400.7), so its entry is all the
+  batch can see.
+- Rendmaw's row also watches lands played ("whenever you play a card with two or more card types"), so it now declares
+  `ZoneMoveWatch.LandPlaysOnly`. A token's creation emits both an entry and a zone move, and the own-entry and land-play
+  set-asides each read a row one kind at a time, so `ownEntryAndLandPlaysSetAside` reads both together for a row that
+  declares both. `TestLandPlaysOnlyRowsMatchOnlyLandPlays` now also plays a land with two card types.
+
+### What still asks
+
+- Rendmaw beside a row that reads the creatures its controller controls (Cathars' Crusade): its counters reach the Bird
+  only if the Bird is made first.
+
+### Charnel Serenade
+
+#8680 also listed Charnel Serenade's upkeep tick. The card is exiled with three time counters and has suspend, so it is
+suspended (CR 702.62b), and its tick is suspend's (`FootprintRemoveTimeCounterFromSource`, #8488). On develop it already
+doesn't ask with two or more counters left. The tick that takes the last counter casts the card, which the check can't
+compare, so it still asks; that is right.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_rendmaw_8680_test.go`: Rendmaw beside Guardian Project doesn't ask (on develop
+  it asked "can't yet compare Rendmaw's trigger"), makes one tapped, goaded Bird for each player, and none
+  for a player who has left. Beside Cathars' Crusade it still asks. Charnel Serenade beside Phyrexian Arena doesn't ask
+  with three or two counters and asks with one.
+- `effects/tests/to/trigger_independence_enters_or_closures_9970_test.go`: Beskir Shieldmate's Warrior entering beside a
+  Rendmaw already in play no longer asks (it read the token's zone move as a land play).
+- `effects/tests/ex/footprint_conformance_test.go`: `EachPlayerCreatesGoadedBird`.
+
+**Back-out.** Putting the closure back on Rendmaw, Creaking Nest brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-first) — "if you control no Snakes" reads the Snakes (#9311) · Accepted · S75
+
+trig120 declared Ophiomancer ("At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake")
+with its intervening "if" as a `CondBoard`, a read of the whole battlefield. trig190's re-run of #9311's upkeep audit
+on develop `3c248f5fd` (45 upkeep rows of the curated, wide and precon lists, every pair on #9494's table) found it
+asking "Ophiomancer's trigger checks its \"if\" again as it resolves" in 9 pairs with the same board in both orders,
+beside rows that make no Snake: Bitterblossom, Awakening Zone, Thopter Spy Network, Beledros Witherbloom, Illustrious
+Wanderglyph, Morska, Theater of Horrors, Aminatou and Case of the Shifting Visage. Only a Snake can change that "if".
+With this amendment that reason gives none of the audit's same-board prompts: 8 of the 9 pairs open none, and Thopter
+Spy Network still asks for its own "if". The audit's prompted pairs fall from 481 to 473, its same-board prompts from
+466 to 458, and no pair that skips the prompt ends differently in the two orders.
+
+- `FootprintCondControlsSubtype` (`game/subtype_condition_footprint_9311.go`): whether the item's controller controls a
+  permanent with one of the step's `Subtypes`, as the source's text names them (CR 612.2). It reads each such permanent
+  as an object, and the set through `permanentSubtypeReads`, which #8817's `countedTypesConflictLocked` already weighs:
+  a permanent that could have the type entering under that player, a type given, a control change, or a change while
+  a static could give or take a type. It refuses a subtype a token can be treated as (Bin Chicken's Food and Junk).
+- `effects.CondControlsSubtype{Subtype, None}` declares it, and reads as `B05ControlsSubtype` did. Ophiomancer uses it
+  in place of its `CondBoard`; it does what it did, rechecked on resolution (CR 603.4).
+
+### What still asks
+
+- Ophiomancer beside a Snake token maker, beside another Ophiomancer, and beside a closure.
+- Other "if you control no X" rows written as a `CondBoard`. They can move to this condition one at a time.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ophiomancer_9311_test.go`: Ophiomancer beside Bitterblossom, Awakening Zone, a
+  creature token and a Treasure doesn't ask (each asked on develop) and ends the same in both orders. Beside a Snake
+  token it asks, and the two orders end differently. trig120's "beside a token maker still asks" test is replaced by
+  these.
+- `effects/tests/ex/footprint_conformance_controls_subtype_9311_test.go`: the condition with no Snake and with one.
+
+**Back-out.** Putting the `CondBoard` back on Ophiomancer brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-second) — a lord's bonus reads only its creature (#10216) · Accepted · S75
+
+trig177 left Carmen, Cruel Skymarcher's audit batch (176100 T6) asking "What one of these triggers does can change
+Merfolk Sovereign's bonus". Carmen's return is sized by her power. Clavileño, First of the Blessed made another
+attacking Vampire a Demon. Merfolk Sovereign's "other Merfolk you control get +1/+1" was an open power/toughness static,
+so the check read any write, and any card leaving a graveyard, as something that could change Carmen's power.
+
+- `StaticAbility.PerObject` declares a layer-7c static that adds the same fixed amount to each object it applies to, and
+  applies to an object by that object's own characteristics and controller and its source's alone. `effects.TribalAnthem`
+  declares it, and `classifyPerObject` drops it from any card file whose static no longer applies by the `TribeFilter`
+  alone or is gated on a designation. 243 lords declare it.
+- `layerStatics` records whether every open P/T static is a `PerObject` one (`ptOpenOther`, `perObjectSources`).
+  `characteristicReadConflict` then reads one as changeable only when the other item writes an object the reader reads or
+  a lord, moves a permanent onto or off the battlefield, attaches or unattaches anything, changes control or the rules.
+  `ptOpen` itself is unchanged, so every other reader of it (`boardProps`, removal and warp shrinks) is unchanged too.
+- `graveyardLeaveMayShrinkLocked` sets a `PerObject` static aside: it reads no graveyard.
+
+### What still asks
+
+- Clavileño aimed at Carmen herself: the type change is on the creature whose power is read.
+- A static that counts creatures (Coat of Arms) beside the same grant.
+- 176100 T8 asks "Something else in play is keeping track of Clavileño", a reactor reason this doesn't touch.
+
+### Tests
+
+- `effects/tests/ex/fixed_pt_per_object_static_test.go`: every `PerObject` static gives a changeling probe creature the same
+  amount when every other permanent is tapped, given counters, made an Ox, removed, or joined by more creatures, and when
+  cards are drawn, life changes and a turn passes. 224 of the 243 reach the probe. The others are chosen-tribe lords with no
+  tribe chosen. A narrowed lord loses the flag, and a "+1/+1 for each other creature" declared `PerObject` is caught.
+- `effects/tests/to/trigger_independence_carmen_lord_10216_test.go`: Carmen beside Clavileño on another Vampire, with
+  Merfolk Sovereign out, doesn't ask (on develop it asked), and both orders give the same game. With Clavileño on Carmen,
+  or beside Coat of Arms, it still asks.
+- `effects/tests/to/trigger_independence_3013_test.go` and `trigger_order_why_3015_test.go`: Elvish Archdruid beside
+  Marwyn's counter and Wolverine Riders' gain was the stand-in for "a P/T static the check can't read", and asked though
+  its output couldn't change. It no longer asks (a new subtest), and Coat of Arms is the stand-in now, with its sentence.
+
+**Back-out.** Dropping `PerObject` from `TribalAnthem` brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-third) — umbra armor beside a batch that destroys nothing it protects (#9896) · Accepted · S75
+
+trig132's audit (#9896) found Snake Umbra asking "Snake Umbra watches cards changing zones" beside Thopter Engineer's
+offspring copy and its Thopter (13502 t8). Umbra armor is a replacement that watches zone moves, so the reactor rule
+counted it for every batch that moved a card, though it applies only to a destruction of its Aura's host (CR 702.89a).
+
+- `footprintDestroyableLocked`, which every described step that destroys asks (`FootprintDestroyTargets`,
+  `FootprintDamageSubject`'s lethal damage, the damage steps that may kill), now also refuses a permanent with an Aura on
+  it that has umbra armor, its own or granted (`UmbraArmorAurasForEffect`). That is the regeneration shield's precedent
+  (#8487): the step can't say what a replaced destruction does, so the item asks.
+- The reactor rule then reads past a battlefield replacement marked `UmbraArmor`, and Umbra Mystic's `GrantsUmbraArmor`
+  row, when the batch's entries are known: no described step of the batch can destroy a permanent umbra armor protects.
+
+### What still asks
+
+- A described destroy of, or lethal damage to, a permanent with umbra armor: the step is refused.
+- #9896's Nissa, Who Shakes the World row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_snake_umbra_9896_test.go`: Noxious Gearhulk's destroy of an opponent's Bear beside
+  Agate Instigator, with Snake Umbra on another creature, doesn't ask (on develop it asked "Snake Umbra watches cards
+  changing zones"). With Snake Umbra on the Bear it still asks, and the Umbra is destroyed instead of the Bear.
+
+**Back-out.** Taking the umbra armor check out of `footprintDestroyableLocked` and the reactor rule brings the prompt
+back.
