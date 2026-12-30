@@ -1,6 +1,7 @@
 package teststo
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -78,7 +79,7 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				saw, got = true, r.AppliesTo(ev, source, ch, g)
 			}
 			for _, exile := range []bool{false, true} {
-				for _, typeLine := range []string{"Enchantment", "Artifact", "Creature — Bear"} {
+				for _, typeLine := range []string{"Enchantment", "Artifact", "Creature — Bear", "Creature — Zombie"} {
 					g := effectstest.NewCatalogGame(t)
 					me := g.Seats[0]
 					effectstest.PushCatalogPermanent(g, me.ID, "Leave Probe", "Enchantment", leaveProbe8617, false)
@@ -99,12 +100,17 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 						}
 					})
 					effectstest.PassPriorityAroundTable(t, g)
-					creature := typeLine == "Creature — Bear"
+					creature := strings.HasPrefix(typeLine, "Creature")
 					switch {
 					case !saw:
 						t.Errorf("%s row %d: the probe never saw the %s leave", key, i, typeLine)
 					case got && !creature:
 						t.Errorf("%s row %d declares a creature-only leave watch but matches a %s (exiled %v)", key, i, typeLine, exile)
+					case got && r.LeaveWatch.Subtype != "" && !strings.Contains(typeLine, r.LeaveWatch.Subtype):
+						t.Errorf("%s row %d declares a %s-only leave watch but matches a %s (exiled %v)", key, i, r.LeaveWatch.Subtype, typeLine, exile)
+					case got && r.LeaveWatch.OpponentsOnly:
+						// #10216: the probe and the creature are both mine.
+						t.Errorf("%s row %d declares an opponents-only leave watch but matches its own controller's %s (exiled %v)", key, i, typeLine, exile)
 					case got && creature:
 						matched++
 					}
