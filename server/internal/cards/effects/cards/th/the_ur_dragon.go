@@ -34,9 +34,12 @@ func init() {
 				effects.YourSpell(), effects.OtherSpellOfCreatureType("Dragon"))),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #10265: "draw that many" is one card for each attacking
+			// Dragon, so the bot counts the draw against its library.
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && effects.AttackerHasSubtype(g, ev, source.TextSubtype("Dragon"))
 			}, "The Ur-Dragon — draw that many cards, then you may put a permanent card from your hand onto the battlefield", urDragonDrawAndPut)),
+				game.Purpose{Fires: game.FiresCreatureAttacks, FiresSubtype: "Dragon", Draws: 1}),
 		},
 	})
 }
