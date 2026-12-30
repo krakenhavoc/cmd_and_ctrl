@@ -435,6 +435,14 @@ type ManaConfig struct {
 	// test counts after it (granted_mana.go, #9899). On in DefaultConfig;
 	// off in BaselineConfig and `heuristic-without:SacrificeReadsGrantedMana`.
 	SacrificeReadsGrantedMana bool
+	// RemovalReadsGrantedMana adds, to the removal price of an opposing
+	// permanent that grants mana rows to its controller's other permanents
+	// (Ring of Unity, Cryptolith Rite), Weights.ManaPerExtra for each mana
+	// a turn those permanents lose with it (granted_mana_removal.go,
+	// #9899's removal half). Off (the baseline and
+	// `heuristic-without:RemovalReadsGrantedMana`) the grantor is priced by
+	// its own rows alone.
+	RemovalReadsGrantedMana bool
 	// IdleRockPastWaits lets a move that cannot be made in that window
 	// stop vetoing the idle rock (idle_rock_waits.go, #6754): one that
 	// waits for the end step (an instant, an activation with no
@@ -771,6 +779,8 @@ func manaDefaults(c *ManaConfig) {
 	c.PriceSpareManaSources = true
 	// #9899: a sacrifice loses the mana it grants.
 	c.SacrificeReadsGrantedMana = true
+	// #9899: and so does removing an opposing grantor.
+	c.RemovalReadsGrantedMana = true
 	c.SpareManaKeep = 5
 	c.SpareManaSourceCost = 0.50
 	c.ManaFloat = -0.50
@@ -886,6 +896,7 @@ func manaBaseline(c *ManaConfig) {
 	// #5085: every sacrificed mana rock cost its board value.
 	c.PriceSpareManaSources = false
 	c.SacrificeReadsGrantedMana = false
+	c.RemovalReadsGrantedMana = false
 	c.IdleRockPastWaits = false
 	c.IdleRockFirstMain = false
 	c.IdleRockKeepsPayable = false
