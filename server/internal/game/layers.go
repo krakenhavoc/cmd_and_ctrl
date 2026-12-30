@@ -287,6 +287,22 @@ type StaticAbility struct {
 	// across it keeps asking (ownCounterThresholdCrossedLocked).
 	WhileOwnCounterAtLeast int
 
+	// AnthemWhileOwnCounter declares a static that may apply to other
+	// objects, but is on or off by nothing but whether its source has at
+	// least AnthemWhileOwnCounterAtLeast counters of this kind on it:
+	// Beastmaster Ascension's "creatures you control get +5/+5 as long as
+	// this has seven or more quest counters on it" (#10049). Unlike
+	// WhileOwnCounter it says nothing about what the static reaches. The
+	// trigger-order check then doesn't count an item that only puts
+	// counters on the source as a rules change (counterWriteInertLocked),
+	// and a batch that could carry the count across the threshold keeps
+	// asking (ownCounterThresholdCrossedLocked). Leaving it unset is
+	// always safe and costs a prompt.
+	// TestAnthemWhileOwnCounterStaticsSwitchOnlyAtTheirCount
+	// (cards/effects) holds every declaration to it.
+	AnthemWhileOwnCounter        string
+	AnthemWhileOwnCounterAtLeast int
+
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of
 	// the Ilysian Grove's "lands you control are every basic land type in

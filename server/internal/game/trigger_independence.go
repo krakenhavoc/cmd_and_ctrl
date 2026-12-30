@@ -1437,6 +1437,12 @@ type triggerAccess struct {
 	// the only change it makes to any object is +1/+1 counters
 	// (markRulesLocked, #10099).
 	plusCountersOnly bool
+	// countersOnly is set on an item whose every step puts counters of
+	// any kind on permanents (plusCounterSteps, N > 0): it moves nothing
+	// and attaches nothing, so a noncreature attachment it puts them on
+	// stays where it is, and a threshold anthem stays on or off unless
+	// the batch crosses its count (counterWriteInertLocked, #10049).
+	countersOnly bool
 	// gains lists, by player, the amount of each life gain the item's
 	// FootprintGainLife steps make, one per gain event, -1 for an amount
 	// read off another object (#8553).
@@ -3806,6 +3812,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	a.plusCountersOnly = plusCountersOnlyFootprint(footprint)
+	a.countersOnly = countersOnlyFootprint(footprint)
 	g.markRulesLocked(&a)
 	a.steps = append(g.settledCastStepsLocked(t, footprint), a.folded...)
 	if a.readAs != nil && len(footprint) == 1 {
@@ -4386,7 +4393,8 @@ func stepsNameObject(steps []FootprintStep) bool {
 // (#10099: Strong, the Brutish Thespian's own enrage counters).
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if id != a.returned && !a.diesMoves.returned[id] && !a.onlyTimeTickOn(id) && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) {
+		if id != a.returned && !a.diesMoves.returned[id] && !a.onlyTimeTickOn(id) && !g.objectInertLocked(id) && !(a.plusCountersOnly && g.counterBlindLocked(id)) &&
+			!(a.countersOnly && g.counterWriteInertLocked(id)) {
 			a.rules = true
 		}
 	}
@@ -6155,8 +6163,56 @@ func (g *Game) CounterBlindForTest(id uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEffect) bool) bool {
+	return g.objectInertCoreLocked(id, skip, false)
+}
+
+// countersOnlyFootprint reports a footprint whose every step puts N > 0
+// counters, of any kind, on permanents (plusCounterSteps).
+func countersOnlyFootprint(steps []FootprintStep) bool {
+	for _, s := range steps {
+		if !plusCounterSteps[s.Kind] || s.N <= 0 {
+			return false
+		}
+	}
+	return len(steps) > 0
+}
+
+// counterWriteInertLocked reports a permanent that objectInertLocked would
+// call inert for an item that only puts counters on it (countersOnly) but
+// for two things such an item can't change (#10049):
+//   - It is a noncreature attached to another (an Equipment or Aura).
+//     objectInertLocked refuses an attached object because a zone change
+//     would unattach it, which changes its host. A counter changes neither
+//     its zone nor what it is attached to, and a noncreature's counters
+//     change no power or toughness (Lost Jitte's charge counter beside
+//     Sword of Fire and Ice).
+//   - Its statics that switch only at a count of its own counters
+//     (StaticAbility.AnthemWhileOwnCounter): adding counters leaves such a
+//     static as it was unless the batch carries the count across, which
+//     ownCounterThresholdCrossedLocked keeps asking for (Beastmaster
+//     Ascension's quest counters far from seven).
+//
+// Whatever reads the counters (proliferate) still conflicts through the
+// write.
+//
+// Caller must hold g.mu.
+func (g *Game) counterWriteInertLocked(id uuid.UUID) bool {
 	c, ok := g.LookupCardForEffect(id)
-	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil {
+	if !ok || (c.AttachedTo.ID != uuid.Nil && c.IsCreature()) {
+		return false
+	}
+	return g.objectInertCoreLocked(id, nil, true)
+}
+
+// objectInertCoreLocked is objectInertSkippingLocked, and with
+// counterWrite it is read for an item that only puts counters on the
+// object (counterWriteInertLocked): it doesn't refuse an object for being
+// attached, and it sets aside the object's AnthemWhileOwnCounter statics.
+//
+// Caller must hold g.mu.
+func (g *Game) objectInertCoreLocked(id uuid.UUID, skip func(*ReplacementEffect) bool, counterWrite bool) bool {
+	c, ok := g.LookupCardForEffect(id)
+	if !ok || Unimplemented(c) || (c.AttachedTo.ID != uuid.Nil && !counterWrite) {
 		return false
 	}
 	if g.rulesAttachedToLocked(id) {
@@ -6174,6 +6230,9 @@ func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEff
 	if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneGraveyard {
 		d = graveyardFunctioningDef(d)
 	}
+	if counterWrite && len(d.Static) > 0 {
+		d = withoutThresholdAnthems(d)
+	}
 	if len(d.Static) > 0 && allReachOnlyTheirSource(d.Static) {
 		rest := *d
 		rest.Static = nil
@@ -6181,6 +6240,18 @@ func (g *Game) objectInertSkippingLocked(id uuid.UUID, skip func(*ReplacementEff
 	}
 	global, own := defBearsRules(d)
 	return !global && !own
+}
+
+// withoutThresholdAnthems is d without its AnthemWhileOwnCounter statics.
+func withoutThresholdAnthems(d *CardDef) *CardDef {
+	rest := *d
+	rest.Static = nil
+	for _, st := range d.Static {
+		if st.AnthemWhileOwnCounter == "" || st.AnthemWhileOwnCounterAtLeast < 1 {
+			rest.Static = append(rest.Static, st)
+		}
+	}
+	return &rest
 }
 
 // graveyardFunctioningDef is d as it stands for a card in a graveyard: a

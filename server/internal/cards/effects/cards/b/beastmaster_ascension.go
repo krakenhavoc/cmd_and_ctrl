@@ -33,9 +33,10 @@ func init() {
 			// own attack switches on.
 			effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
-			}, "Beastmaster Ascension — put a quest counter", func(g *game.Game, item *game.StackItem) error {
-				return effects.AddCounter{Target: item.SourceCardID, Kind: "quest", N: 1}.Apply(effects.NewContext(g, item))
-			}), "Beastmaster Ascension — put a quest counter on it?"), game.Purpose{
+			}, "Beastmaster Ascension — put a quest counter",
+				// #10049: a described step, read with the anthem's
+				// declared threshold below.
+				effects.Do(effects.CounterOnThis{Kind: "quest", N: 1})), "Beastmaster Ascension — put a quest counter on it?"), game.Purpose{
 				Fires:         game.FiresCreatureAttacks,
 				CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}},
 			}),
@@ -44,6 +45,10 @@ func init() {
 			Layer:    game.Layer7PT,
 			Label:    "Creatures you control get +5/+5 while this has seven or more quest counters.",
 			SubLayer: game.SubLayer7C_Modify,
+			// #10049: on or off by its quest count alone, so a batch
+			// that can't carry the count to seven needn't ask.
+			AnthemWhileOwnCounter:        "quest",
+			AnthemWhileOwnCounterAtLeast: 7,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller &&
 					source.Counters["quest"] >= 7
