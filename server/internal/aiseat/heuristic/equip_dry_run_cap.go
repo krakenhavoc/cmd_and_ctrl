@@ -60,6 +60,15 @@ import (
 // board's base run reads 96,000-134,000 and leaves the moves no run (the
 // other equip rules judge them, as past the cap). Every decision of
 // --seed 20702000 --games 3 --rotate stayed the same.
+//
+// #10297: the wide swing (attack_wide.go) was the next unmetered work. On
+// seed 21102006's 112-permanent board (perf11, jund-landfall / group-hug /
+// dimir-ninjas / atraxa-superfriends, round 15) each haste-move run priced
+// 150-320 wide swings over 31,000-68,000 blocker and attacker pairs, which
+// the meter did not see: a run read about 38,000 and took 0.15-0.25 s, so
+// the cap gave a decision three or four moved runs and a pass took 0.9 s.
+// Each swing wideValueNow prices now counts one more than its attackers
+// times its blockers, as an estimate does.
 
 const (
 	// equipDryRunSteps is the declarations one decision's moved runs may

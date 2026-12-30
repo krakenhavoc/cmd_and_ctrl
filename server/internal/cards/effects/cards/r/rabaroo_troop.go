@@ -19,11 +19,9 @@ func init() {
 		Name:         "Rabaroo Troop",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
+			// #8724: declared, so the order prompt can compare it.
 			effects.Landfall("Rabaroo Troop — gains flying until end of turn and you gain 1 life", effects.Do(
-				effects.Instruction(func(ctx *effects.Context) error {
-					return effects.GrantKeywordUntilEOT{Target: ctx.Item.SourceCardID, Keywords: []string{"flying"},
-						Label: "Rabaroo Troop — flying until end of turn"}.Apply(ctx)
-				}),
+				effects.ThisKeywordsUntilEOT{Keywords: []string{"flying"}, Label: "Rabaroo Troop — flying until end of turn"},
 				effects.GainLife{Amount: 1},
 			)),
 		},

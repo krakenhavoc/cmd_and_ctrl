@@ -14,7 +14,7 @@ import (
 // when a nontoken creature of mine dies were a closure, so beside Zulaport
 // Cutthroat's drain it asked "The game can't yet compare". The count is
 // the dead creature's last-known power (CR 608.2h), which no drain reads,
-// so the batch now opens no prompt; beside Impact Tremors, which sees the
+// so the batch now opens no prompt; beside Soul's Attendant, whose "you may" sees the
 // Saprolings enter, it still asks.
 
 // t10216Thrinax puts Infested Thrinax under me with its enters trigger
@@ -79,10 +79,10 @@ func TestInfestedThrinaxBesideZulaportDoesNotAsk(t *testing.T) {
 	}
 }
 
-func TestInfestedThrinaxBesideImpactTremorsStillAsks(t *testing.T) {
+func TestInfestedThrinaxBesideSoulsAttendantStillAsks(t *testing.T) {
 	_, _, _, ch := t10216Thrinax(t, game.TriggerOrderWhenItMatters, t10216Zulaport,
-		[3]string{"Impact Tremors", "Enchantment", impactTremorsOracle})
+		[3]string{"Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant")})
 	if ch == nil {
-		t.Fatal("Saprolings beside a drain under Impact Tremors didn't ask: Impact Tremors sees them enter")
+		t.Fatal("Saprolings beside a drain beside Soul's Attendant didn't ask: its \"you may\" sees them enter")
 	}
 }

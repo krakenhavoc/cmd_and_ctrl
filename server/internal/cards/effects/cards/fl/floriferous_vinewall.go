@@ -25,20 +25,14 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
+			// #9903: a declared step, so the trigger-order check can compare it.
 			effects.WhenThisEnters("Floriferous Vinewall — look at the top six cards of your library for a land card",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					player := ctx.Controller()
-					return effects.TakeFromLibraryToHand{
-						Player:   player,
-						Cards:    g.LookAtTopOfLibraryForEffect(player, 6),
-						Match:    effects.Land(),
-						Max:      1,
-						Optional: true,
-						Label:    "Floriferous Vinewall — you may reveal a land card and put it into your hand",
-						Key:      effects.DmuB04VinewallTake,
-					}.Apply(ctx)
-				}),
+				effects.Do(effects.LookAtTopMayRevealToHand{
+					N:     6,
+					Match: effects.Land(),
+					Label: "Floriferous Vinewall — you may reveal a land card and put it into your hand",
+					Key:   effects.DmuB04VinewallTake,
+				})),
 		},
 	})
 }

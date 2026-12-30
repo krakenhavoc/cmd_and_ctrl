@@ -129,7 +129,7 @@ func TestSmotheringTitheStillAsksWhenTheOrderCanShow(t *testing.T) {
 		others [][2]string
 	}{
 		{"the drawer at 2", 2, [][2]string{sheoldred}},
-		{"an artifact-entry reactor", 20, [][2]string{sheoldred, {"Reckless Fireweaver", "Creature — Human Artificer"}}},
+		{"an artifact-entry reactor", 20, [][2]string{sheoldred, {"Quicksmith Genius", "Creature — Human Artificer"}}},
 	} {
 		g, _, opp := titheTable(t, c.life, c.others...)
 		g.WithWriteLock(func() {

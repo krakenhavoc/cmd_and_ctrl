@@ -666,7 +666,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8742: library and hand rows. The Hacker's source is probed both ways:
 	// the harness' creature entered this turn, or an earlier one.
 	"LookAtTopTakeOneRestOnBottom": {step: effects.LookAtTopTakeOneRestOnBottom{N: 3, Label: "Footprint conformance — take one"}},
-	"MaySearchForSubtypeToHand":    {step: effects.MaySearchForSubtypeToHand{Subtype: "Ninja", Reason: "Footprint conformance — a Ninja card"}, setup: conformanceNinjaInLibrary},
+	// #9992: Miirym's copy of the creature that entered.
+	"CreateTokenCopyOfTheEntered": {step: effects.CreateTokenCopyOfTheEntered{NotLegendary: true}, subject: true},
+	// #9903: Floriferous Vinewall's look, with a land to take.
+	"LookAtTopMayRevealToHand":  {step: effects.LookAtTopMayRevealToHand{N: 3, Match: effects.Land(), Label: "Footprint conformance — a land card", Key: effects.DmuB04VinewallTake}, setup: conformanceForestOnTop},
+	"MaySearchForSubtypeToHand": {step: effects.MaySearchForSubtypeToHand{Subtype: "Ninja", Reason: "Footprint conformance — a Ninja card"}, setup: conformanceNinjaInLibrary},
 	// #9891: Sword of the Animist's search, with a Forest to find.
 	"MaySearchBasicLandTapped":          {step: effects.MaySearchBasicLandTapped{Reason: "Footprint conformance — a basic land card"}, setup: conformanceForestInLibrary},
 	"DamagedPlayerExilesTopPlayFree":    {step: effects.DamagedPlayerExilesTopPlayFree{N: 2}, damaged: true},
@@ -1271,6 +1275,12 @@ func conformanceNinjaInLibrary(_ *testing.T, _ *game.Game, me *game.Player, _ uu
 
 func conformanceForestInLibrary(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
 	effectstest.PushLibraryCardForTest(me, game.Card{Name: "Conformance Forest", TypeLine: "Basic Land — Forest"})
+}
+
+// conformanceForestOnTop puts a Forest on top of my library, where a look at
+// the top cards sees it (#9903).
+func conformanceForestOnTop(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
+	me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
 }
 
 // conformanceReanimate is Ink-Eyes' "yes" under a test's own key.

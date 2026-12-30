@@ -6371,6 +6371,10 @@ type Config struct {
 	// wrapSeat, when set, wraps the policy in chair pos: the tests'
 	// way to force one decision and replay the rest (mulligan audit).
 	wrapSeat func(pos int, p aiseat.Policy) aiseat.Policy
+	// onGame, when set, is handed each game as it is made: the tests'
+	// way to read the engine beside a wrapped seat (auto-tapper audit,
+	// tap127).
+	onGame func(g *game.Game)
 	// Games is how many to play. At least one.
 	Games int
 	// Seed is the first game's seed; game i uses Seed+i, so two runs
@@ -7506,6 +7510,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	}
 
 	g := game.NewGame()
+	if cfg.onGame != nil {
+		cfg.onGame(g)
+	}
 	// ADR 0250: an Emperor table seats six, so the option comes before
 	// the seats.
 	if err := setEmperor(g, cfg.Emperor, cfg.EmperorTeamSize, cfg.EmperorTeams); err != nil {

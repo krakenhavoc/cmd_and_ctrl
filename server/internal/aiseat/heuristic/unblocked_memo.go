@@ -95,8 +95,9 @@ func (st *state) unblockedMemoryOf() (*unblockedMemo, *crackMemoState) {
 // tick counts one estimate made afresh, of attackers against blockers, on
 // m's meter when it has one (equip_dry_run_cap.go): unblockedMemo's and
 // raceEntry's, lethalCombatWith's matchings and couldBlockNow's block
-// tests (#10287). An estimate weighs one more than its attackers times its
-// blockers, the pairs its matchings look at.
+// tests (#10287), and wideValueNow's swings (#10297). An estimate weighs
+// one more than its attackers times its blockers, the pairs its matchings
+// look at.
 func (m *crackMemoState) tick(attackers, blockers []*protocol.CardView) {
 	if m != nil && m.work != nil {
 		*m.work += 1 + len(attackers)*len(blockers)

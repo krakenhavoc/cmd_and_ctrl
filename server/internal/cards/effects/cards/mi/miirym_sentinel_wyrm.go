@@ -30,18 +30,14 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Miirym, Sentinel Wyrm — ward {2}"),
-			effects.On(game.EventETB, effects.AnotherNontokenCreatureOfTypeEnteredUnderYourControl("Dragon"),
-				"Miirym, Sentinel Wyrm — create a token that's a copy of that Dragon, except it isn't legendary",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.CreateTokenCopy{
-						Controller: item.Controller,
-						Copy:       item.Trigger.Event.CardID,
-						N:          1,
-						Except: func(t *game.Card) {
-							t.TypeLine = effects.RemoveLegendaryFromTypeLine(t.TypeLine)
-						},
-					}.Apply(effects.NewContext(g, item))
-				}),
+			// #9992: the copy is a declared step, and the row declares what it
+			// sees enter (a nontoken Dragon of yours), so the trigger-order
+			// check can compare it and set it aside beside tokens.
+			effects.WithEntryNontoken(effects.WithEntrySubtypes(
+				effects.On(game.EventETB, effects.AnotherNontokenCreatureOfTypeEnteredUnderYourControl("Dragon"),
+					"Miirym, Sentinel Wyrm — create a token that's a copy of that Dragon, except it isn't legendary",
+					effects.Do(effects.CreateTokenCopyOfTheEntered{NotLegendary: true})),
+				true, "Dragon")),
 		},
 	})
 }
