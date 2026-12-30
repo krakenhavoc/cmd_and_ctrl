@@ -34,26 +34,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Ukkima, Stalking Shadow", "Cazur, Ruthless Stalker"),
 			effects.Targeting(effects.WhenThisLeaves("Ukkima, Stalking Shadow — it deals X damage to target player and you gain X life, where X is its power",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					player, ok := effects.FirstLegalPlayerTarget(ctx)
-					if !ok {
-						return nil
-					}
-					info, ok := ctx.SourcePermanent()
-					if !ok || info.Power <= 0 {
-						return nil
-					}
-					x := info.Power
-					d := effects.DealDamage{Source: ctx.Source(), Target: player, Amount: x}
-					if ref, hasRef := ctx.SourceRef(); hasRef {
-						d = effects.DealDamage{SourceObject: &ref, Target: player, Amount: x}
-					}
-					if err := d.Apply(ctx); err != nil {
-						return err
-					}
-					return effects.GainLife{Amount: x}.Apply(ctx)
-				}),
+				effects.Do(effects.ItLeftDealsItsPowerToTargetPlayerAndYouGainThatMuch{})),
 				effects.TargetPlayer("target player")),
 		},
 	})

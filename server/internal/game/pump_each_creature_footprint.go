@@ -33,23 +33,46 @@ const FootprintPumpEachCreature FootprintKind = "pump_each_creature"
 // (a teammate's too in Two-Headed Giant), the item's source included: the
 // read is addAttackerSetReadLocked's, and a permanent put onto the
 // battlefield isn't attacking (CR 506.3), so only a token created
-// attacking joins it.
+// attacking joins it. With LandCreatures (Jyoti, Moag Ancient, #9903)
+// the set is the land creatures: every land and creature of the
+// controller's is read, and a land entering joins it (landSetReads).
+// AmountFromSourcePower sizes the pump by the source's power, read as
+// footprintSourcePowerLocked reads it.
 //
 // Caller must hold g.mu.
 func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
 	if g.Battlefield == nil {
 		return false
 	}
+	if s.AmountFromSourcePower {
+		// "+X/+X, where X is this creature's power" (Jyoti, Moag
+		// Ancient, #9903): the source's power through the layers as the
+		// item resolves, so a pump or counter on it in the batch asks. A
+		// power that isn't above zero would lower nothing or something,
+		// and is refused.
+		if _, ok := g.footprintSourcePowerLocked(a, t); !ok {
+			return false
+		}
+	}
 	if s.Attacking {
-		if s.Subtype != "" {
+		if s.Subtype != "" || s.LandCreatures {
 			return false
 		}
 		return g.addAttackerSetPumpLocked(a, t, false)
 	}
+	if s.Subtype != "" && s.LandCreatures {
+		return false
+	}
 	you := t.Controller
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != you || !c.IsCreature() {
+		if c.Controller != you {
+			continue
+		}
+		if s.LandCreatures && c.IsLand() {
+			a.reads[c.InstanceID] = true
+		}
+		if !c.IsCreature() {
 			continue
 		}
 		a.reads[c.InstanceID] = true
@@ -61,6 +84,10 @@ func (g *Game) addPumpEachCreatureLocked(a *triggerAccess, t *StackItem, s Footp
 	a.boardReads = a.boardReads || g.boardChangesCreatureOrControlLocked()
 	if s.Subtype != "" {
 		a.subtypeReads = append(a.subtypeReads, g.TextReaderForEffect(t).TextSubtype(s.Subtype))
+		return true
+	}
+	if s.LandCreatures {
+		a.landSetReads = true
 		return true
 	}
 	a.creatureSetReads = true

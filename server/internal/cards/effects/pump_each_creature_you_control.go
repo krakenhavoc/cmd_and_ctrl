@@ -73,3 +73,29 @@ func (s AttackingCreaturesGetUntilEOT) Apply(ctx *Context) error {
 func (s AttackingCreaturesGetUntilEOT) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintPumpEachCreature, N: s.Power, Attacking: true}, s.Power >= 0 && s.Toughness >= 0 && s.Power+s.Toughness > 0
 }
+
+// LandCreaturesYouControlGetSourcePowerUntilEOT is "land creatures you
+// control get +X/+X until end of turn, where X is this creature's power"
+// (Jyoti, Moag Ancient, #9903): X is the source's power as the item
+// resolves, and the set is locked in then (CR 611.2c).
+//
+// Its footprint is game.FootprintPumpEachCreature with LandCreatures and
+// AmountFromSourcePower. The check refuses it when the source's power
+// isn't above zero, since then the pump could lower a toughness.
+type LandCreaturesYouControlGetSourcePowerUntilEOT struct {
+	Label string
+}
+
+func (s LandCreaturesYouControlGetSourcePowerUntilEOT) Apply(ctx *Context) error {
+	x := SourcePowerNow(ctx)
+	return BoostUntilEOT{
+		Match:     And(Land(), Creature(), YouControl()),
+		Power:     x,
+		Toughness: x,
+		Label:     s.Label,
+	}.Apply(ctx)
+}
+
+func (s LandCreaturesYouControlGetSourcePowerUntilEOT) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintPumpEachCreature, LandCreatures: true, AmountFromSourcePower: true}, true
+}

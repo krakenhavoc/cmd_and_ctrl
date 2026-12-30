@@ -61,7 +61,7 @@ func pumpsAndConditionsOnly(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if !pumpOnlySteps[s.Kind] && s.Kind != FootprintCondition {
+		if !pumpOnlyStep(s) && s.Kind != FootprintCondition {
 			return false
 		}
 	}
