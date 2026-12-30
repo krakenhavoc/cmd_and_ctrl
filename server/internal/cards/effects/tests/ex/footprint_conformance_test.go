@@ -692,6 +692,16 @@ var footprintConformanceCases = map[string]conformanceCase{
 				}
 			}
 		}},
+	// #10126: Fandaniel's end step, an opponent with a nontoken creature
+	// and two instants in my graveyard; the probe's answerer declines the
+	// sacrifice, so the opponents lose 4 each.
+	"FandanielEndStep": {step: effects.FandanielEndStep{},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear", "Creature — Bear", "", 2, 2)
+			for i := 0; i < 2; i++ {
+				me.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Spell", TypeLine: "Instant", Owner: me.ID, Controller: me.ID})
+			}
+		}},
 	// #10049: Peregrine Drake's "untap up to five lands", an opponent's
 	// land among the tapped ones offered.
 	"UntapUpToLands": {step: effects.UntapUpToLands{N: 5, Question: "probe untap"},

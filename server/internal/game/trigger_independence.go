@@ -1615,6 +1615,15 @@ type triggerAccess struct {
 	// among every land on the battlefield as it resolves (#10049): a land
 	// another item puts onto the battlefield, under any player, joins it.
 	anyLandSetReads bool
+	// opponentNontokenSetReads is set when a
+	// FootprintOpponentsSacrificeNontokenOrLose step lets each opponent
+	// choose among the nontoken creatures they control as it resolves
+	// (#10126): one another item puts under them, or gives them, joins it.
+	opponentNontokenSetReads bool
+	// spellCountReads is set when the item counts the instant and sorcery
+	// cards in its controller's graveyard as it resolves (#10126): an item
+	// that can change a graveyard (graveyardMayChange) can change the count.
+	spellCountReads bool
 	// counteredUntapReads is set when a FootprintUntapCounteredYouControl
 	// step untaps every permanent with a counter under the item's
 	// controller as it resolves (#8741).
@@ -2970,6 +2979,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.anyLandSetReads && g.landMayEnterLocked(a) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
+	// b lets each opponent choose a nontoken creature of theirs as it
+	// resolves (#10126), and a can give one of them another.
+	if b.opponentNontokenSetReads && g.opponentNontokenSetGrowsLocked(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+	}
 	// b untaps its controller's permanents with counters on them (#8741),
 	// and a can add one to them.
 	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) || b.nonlandUntapReads && entersTappedUnder(a, b.controller) {
@@ -3072,7 +3086,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if playerConditionSees(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	if (b.graveyardReads && graveyardConditionSees(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
+	if (b.graveyardReads && graveyardConditionSees(a)) || (b.spellCountReads && graveyardMayChange(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
@@ -3137,7 +3151,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.spellCountReads || b.graveyardGrowOnly || b.counterSetReads ||
 			b.landReads || b.artifactValueReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -4110,8 +4124,10 @@ func footprintReveals(steps []FootprintStep) bool {
 			// Counters on, damage to or an untap of the entering object
 			// (#8439, #8487, #8538), a destroyed target,
 			// or the source sacrificed (#8617): it reveals nothing.
-		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl, FootprintUntapUpToLands:
-			// All four act on permanents everyone sees (#8572, #10049).
+		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl, FootprintUntapUpToLands,
+			FootprintOpponentsSacrificeNontokenOrLose:
+			// All five act on permanents and life totals everyone sees
+			// (#8572, #10049, #10126).
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
@@ -5569,6 +5585,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addSacrificeAnyDrawAndLoseLocked(a, t)
 	case FootprintUntapUpToLands:
 		return g.addUntapUpToLandsLocked(a, t)
+	case FootprintOpponentsSacrificeNontokenOrLose:
+		return g.addOpponentsSacrificeNontokenOrLoseLocked(a, t, s)
 	case FootprintReturnTargetByExperience:
 		return g.addReturnTargetByExperienceStepLocked(a, you, targets)
 	case FootprintDamagedPlayerExilesTop:
