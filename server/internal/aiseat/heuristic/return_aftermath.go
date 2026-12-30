@@ -161,7 +161,7 @@ func returnsInTurn(vals []float64) float64 {
 // returnsWithinExperience reports whether a permanent of the bot's has a
 // triggered row that declares returns_within_experience.
 func (st *state) returnsWithinExperience() bool {
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}
@@ -191,7 +191,7 @@ func (p *Policy) returnedBounceLand(st *state, c *protocol.CardView) float64 {
 		return 0
 	}
 	tapped := false
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		tapped = tapped || (b.Controller == st.me && isLand(b) && b.Tapped)
 	}
 	if !tapped {

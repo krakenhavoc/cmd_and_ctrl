@@ -78,7 +78,7 @@ func (st *state) unleashKeepsABlocker(ch *protocol.PendingChoiceView) bool {
 	if ch == nil || st.myTurn {
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.InstanceID != ch.Source && isCreature(c) && !c.Tapped {
 			return false
 		}

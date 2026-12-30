@@ -44,7 +44,7 @@ func (st *state) newTokenCopy(c *protocol.CardView) protocol.CardView {
 // gives ("Attached creature has haste and shroud.").
 func (st *state) ownKeywords(c *protocol.CardView) []string {
 	out := c.Abilities
-	for _, a := range st.bf {
+	for _, a := range st.bfCards() {
 		if a.AttachedTo == nil || a.AttachedTo.ID != c.InstanceID {
 			continue
 		}
@@ -70,7 +70,7 @@ func (st *state) legendRuleGain(c *protocol.CardView, v float64) float64 {
 	if !isLegendaryLine(c.TypeLine) {
 		return v
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.Name == c.Name && isLegendaryLine(b.TypeLine) {
 			return max(0, v-st.permanentValue(b))
 		}

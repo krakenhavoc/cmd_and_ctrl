@@ -47,7 +47,7 @@ func (p *Policy) rowSacrificePayoffValue(st *state, src *protocol.CardView, row 
 // below nothing: the sacrifice is a "may".
 func (p *Policy) bestSacrificePayoff(st *state, sp *protocol.SacrificePayoffView, src *protocol.CardView) float64 {
 	best := 0.0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) || c.InstanceID == src.InstanceID {
 			continue
 		}
@@ -83,7 +83,7 @@ func (p *Policy) activatedSacrificePayoff(st *state, ch *protocol.PendingChoiceV
 // target is chosen afterwards.
 func (p *Policy) bestDestroyCreatureOrPlaneswalker(st *state, src, gone *protocol.CardView) float64 {
 	best := 0.0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me || c.InstanceID == gone.InstanceID || hasKeyword(c, "indestructible") || p.payoffCantTarget(c, src) ||
 			!(isCreature(c) || isType(c, "planeswalker")) {
 			continue

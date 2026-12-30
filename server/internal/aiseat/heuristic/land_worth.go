@@ -57,7 +57,7 @@ func (st *state) landNeed(cfg Config) map[string]int {
 	for i := range st.seat.Command.Cards {
 		commander(&st.seat.Command.Cards[i])
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.IsCommander {
 			commander(b)
 		}
@@ -101,7 +101,7 @@ func (st *state) landSources(cfg Config, picked *protocol.CardView) map[string]i
 	if !cfg.PriceLandWorth || st.seat == nil {
 		return have
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && makesColorless(b) {
 			have[colorless]++
 		}

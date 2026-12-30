@@ -37,7 +37,7 @@ func (p *Policy) namedPayoffGain(st *state, sp *protocol.SacrificePayoffView, sr
 	}
 	if sp.DestroysCreature {
 		best := 0.0
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if st.isOpponent(c.Controller) && isCreature(c) && !hasKeyword(c, "indestructible") && !p.payoffCantTarget(c, src) {
 				best = max(best, st.cardTargetValue(p.cfg, c.InstanceID))
 			}
@@ -74,7 +74,7 @@ func (p *Policy) bestNamedDamage(st *state, dmg int, to string, src *protocol.Ca
 			}
 		}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !st.isOpponent(c.Controller) || p.payoffCantTarget(c, src) {
 			continue
 		}

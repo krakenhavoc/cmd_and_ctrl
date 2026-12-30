@@ -18,7 +18,7 @@ func (st *state) onlyLandInHandAndShort(named []string) bool {
 		return false
 	}
 	lands := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isLand(c) {
 			lands++
 		}

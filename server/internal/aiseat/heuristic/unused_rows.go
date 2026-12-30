@@ -158,7 +158,7 @@ func (p *Policy) cheatedCreatureValue(st *state, rest int) float64 {
 func (p *Policy) freeCastTopValue(st *state, subtype string, maxMana int) float64 {
 	n := 0
 	subtype = strings.ToLower(subtype)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && hasSubtypeWord(c, subtype) {
 			n++
 		}

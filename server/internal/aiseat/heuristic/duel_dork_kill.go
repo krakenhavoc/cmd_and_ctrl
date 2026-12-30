@@ -51,7 +51,7 @@ func (st *state) duelOpeningDorkTempo(cfg Config, c *protocol.CardView) float64 
 		return 0
 	}
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == c.Controller && repeatableMana(b) > 0 {
 			n++
 		}

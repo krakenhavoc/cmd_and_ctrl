@@ -21,7 +21,7 @@ func (st *state) landfallTeamValue(cfg Config, l *protocol.LandfallPayoffView) f
 		return 0
 	}
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && !c.CantHaveCounters && growsUnder(c, l) {
 			n++
 		}

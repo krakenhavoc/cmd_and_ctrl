@@ -126,7 +126,7 @@ func (st *state) usesGraveyard(cast *protocol.CardView) bool {
 		}
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && uses(c) {
 			return true
 		}

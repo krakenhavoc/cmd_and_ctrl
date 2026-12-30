@@ -107,7 +107,7 @@ func (p *Policy) faceUpTapValue(st *state, src *protocol.CardView, cp activatePa
 
 // isBlocked reports whether a creature blocks c, alone or among others.
 func (st *state) isBlocked(c *protocol.CardView) bool {
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.BlockingTarget == c.InstanceID || slices.Contains(b.BlockingTargets, c.InstanceID) {
 			return true
 		}
@@ -133,7 +133,7 @@ func (p *Policy) faceUpTapWaits(st *state, m legal.Move) bool {
 // faceUpAttackers is the face-down creatures of the bot's already attacking.
 func (st *state) faceUpAttackers() []*protocol.CardView {
 	var out []*protocol.CardView
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.AttackingTarget != "" && st.turnsUpToACreature(c) {
 			out = append(out, c)
 		}

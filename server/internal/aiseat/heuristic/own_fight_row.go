@@ -122,7 +122,7 @@ func (p *Policy) fightDamagePayoff(st *state, fighter, victim *protocol.CardView
 	if !keyword {
 		return st.ownDamagePayoff(false)
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}
@@ -153,7 +153,7 @@ func damagePayoffRow(label string, keyword bool) bool {
 // keyword also reads a row labelled by the ability word alone
 // (Config.FightRowsReadEnrage).
 func (st *state) ownDamagePayoff(keyword bool) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

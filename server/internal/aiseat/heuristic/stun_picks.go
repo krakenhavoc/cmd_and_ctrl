@@ -81,7 +81,7 @@ func (st *state) dropStunned(targets []targetRef) []targetRef {
 // ownStunLock reports whether the bot controls a permanent whose static
 // row keeps stun counters on its opponents' permanents.
 func (st *state) ownStunLock() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

@@ -114,7 +114,7 @@ func (st *state) altWinGradeOf(cfg Config, c *protocol.CardView, controller stri
 		return altWinFar
 	case "power_at_least":
 		best := 0
-		for _, x := range st.bf {
+		for _, x := range st.bfCards() {
 			if x.Controller == controller && isCreature(x) && x.InstanceID != c.InstanceID {
 				best = max(best, combatPower(x))
 			}
@@ -173,7 +173,7 @@ func altWinBy(cfg Config, have, need int) altWinGrade {
 // with c itself when it is entering.
 func (st *state) altWinControlled(c *protocol.CardView, controller string, entering bool, match func(*protocol.CardView) bool) int {
 	n := 0
-	for _, x := range st.bf {
+	for _, x := range st.bfCards() {
 		if x.Controller == controller && x.InstanceID != c.InstanceID && match(x) {
 			n++
 		}
@@ -189,7 +189,7 @@ func (st *state) altWinControlled(c *protocol.CardView, controller string, enter
 // mana costs and extra's, the card about to enter.
 func (st *state) devotionOf(controller, colors string, extra *protocol.CardView) int {
 	n := pipsOf(extra, colors)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != controller || c.FaceDown || (extra != nil && c.InstanceID == extra.InstanceID) {
 			continue
 		}

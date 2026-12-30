@@ -91,7 +91,7 @@ func (st *state) handColorNeed() map[string]int {
 // that can make it.
 func (st *state) colorSources() map[string]int {
 	have := map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}
@@ -307,7 +307,7 @@ func (st *state) landKeepValue(cfg Config, land *protocol.CardView, sources int)
 // rampFor's `sources`.
 func (st *state) manaSources() int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			n += repeatableMana(c)
 		}

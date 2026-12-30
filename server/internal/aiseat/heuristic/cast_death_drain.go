@@ -50,7 +50,7 @@ func (p *Policy) castDrainCredit(st *state, ids []string) float64 {
 		return 0
 	}
 	rows, each, target, gain := 0, 0, 0, 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		// A payoff sacrificed itself is left out, as deathPayoffRows
 		// leaves it out.
 		if c.Controller != st.me || slices.Contains(ids, c.InstanceID) {

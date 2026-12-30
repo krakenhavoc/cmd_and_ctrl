@@ -58,7 +58,7 @@ func (p *Policy) phaseOutPickValue(st *state, ch *protocol.PendingChoiceView, id
 // or an opposing stack item targets.
 func (st *state) threatenedByOpponents() map[string]bool {
 	out := map[string]bool{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me && c.AttackingTarget != "" {
 			out[c.AttackingTarget] = true
 		}

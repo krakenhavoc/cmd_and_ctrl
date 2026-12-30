@@ -49,7 +49,7 @@ func (p *Policy) countedCountersValue(st *state, t targetRef, e *protocol.Target
 // among the card types or subtypes of their type line: "land", "elf".
 func (st *state) typeCountOf(player, word string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || c.Controller != player {
 			continue
 		}

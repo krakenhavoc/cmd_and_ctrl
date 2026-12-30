@@ -88,7 +88,7 @@ func (p *Policy) heldLegendCopyValue(st *state, t targetRef, e *protocol.TargetP
 // little.
 func (p *Policy) legendUpgrade(st *state, c *protocol.CardView) float64 {
 	best, found := 0.0, false
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Name != c.Name || !isLegendaryLine(b.TypeLine) {
 			continue
 		}

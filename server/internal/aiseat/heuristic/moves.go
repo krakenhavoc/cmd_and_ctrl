@@ -2704,7 +2704,7 @@ func (p *Policy) rampFor(st *state, card *protocol.CardView, amount int) float64
 		return 0
 	}
 	sources := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			sources += repeatableMana(c)
 		}

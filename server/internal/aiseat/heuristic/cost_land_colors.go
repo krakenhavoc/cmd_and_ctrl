@@ -34,7 +34,7 @@ func (p *Policy) costLandColors(st *state, ids []string) float64 {
 			continue
 		}
 		if floor < 0 {
-			for _, l := range st.bf {
+			for _, l := range st.bfCards() {
 				if l.Controller == st.me && isLand(l) && len(producedColors(l)) > 0 {
 					if x := p.landGiveUpColors(st, l); floor < 0 || x < floor {
 						floor = x
@@ -65,7 +65,7 @@ func (st *state) tronPieceLoss(c *protocol.CardView) float64 {
 	}
 	for _, t := range needs {
 		found := false
-		for _, b := range st.bf {
+		for _, b := range st.bfCards() {
 			if b.Controller == st.me && b.InstanceID != c.InstanceID && hasSubtypeWord(b, t) {
 				found = true
 				break

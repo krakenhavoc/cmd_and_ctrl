@@ -45,7 +45,7 @@ func (st *state) gainBulletAmount(label, player string) (life int, gain, known b
 	if !strings.Contains(text, "x is the greatest power among creatures they control") {
 		return 0, true, false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == player && isCreature(c) && c.Power > life {
 			life = c.Power
 		}

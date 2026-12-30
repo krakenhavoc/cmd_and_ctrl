@@ -249,7 +249,7 @@ func (st *state) paysOnLandfall(cfg Config, c *protocol.CardView) bool {
 // permanents add for one land, times their triggers.
 func (st *state) boardLandfallMana(cfg Config) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

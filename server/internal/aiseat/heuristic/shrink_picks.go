@@ -97,7 +97,7 @@ func (p *Policy) fodderAfterShrink(st *state, targets []targetRef, n int) float6
 // turn: an outlet on its battlefield, or a spell in hand whose additional
 // cost sacrifices one and whose mana is open.
 func (st *state) sacrificeInReach() bool {
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && hasSacrificeOutlet(b) {
 			return true
 		}

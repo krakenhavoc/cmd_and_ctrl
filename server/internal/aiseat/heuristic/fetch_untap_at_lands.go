@@ -32,7 +32,7 @@ func (p *Policy) fetchLandsUntapped(st *state, src *protocol.CardView, row *prot
 		return n
 	}
 	lands := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isLand(c) {
 			lands++
 		}

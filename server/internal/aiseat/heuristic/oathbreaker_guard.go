@@ -87,7 +87,7 @@ func ownOathbreaker(st *state, c *protocol.CardView) bool {
 // keptCastable reports whether the bot keeps another Oathbreaker on the
 // battlefield whose colours cover spell's, once leaving has gone.
 func keptCastable(st *state, leaving, spell *protocol.CardView) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.InstanceID == leaving.InstanceID || !ownOathbreaker(st, c) {
 			continue
 		}

@@ -46,7 +46,8 @@ func (p *Policy) noteDoomWitness(st *state) {
 			continue
 		}
 		mine := map[string]bool{}
-		for id, c := range st.bf {
+		for _, c := range st.bfCards() {
+			id := c.InstanceID
 			if c.Controller == st.me {
 				mine[id] = true
 			}

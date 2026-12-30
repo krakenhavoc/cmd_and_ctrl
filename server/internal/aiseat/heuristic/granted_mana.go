@@ -65,7 +65,7 @@ func repeatableManaWithout(c *protocol.CardView, gone func(id string) bool) int 
 func (st *state) grantedManaLost(c *protocol.CardView, paid []string) int {
 	isC := func(id string) bool { return id == c.InstanceID }
 	n := 0
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller != c.Controller || o.InstanceID == c.InstanceID || slices.Contains(paid, o.InstanceID) {
 			continue
 		}

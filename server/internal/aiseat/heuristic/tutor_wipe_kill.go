@@ -66,7 +66,8 @@ func (st *state) canPayTutored(cfg Config, c *protocol.CardView) bool {
 // sweeps (freeSaveShare).
 func (st *state) freelySaved(cfg Config, sweeps []protocol.SweepView) map[string]bool {
 	out := map[string]bool{}
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		for i := range sweeps {
 			if isCreature(c) && st.freeSaveShare(cfg, c, &sweeps[i]) < 1 {
 				out[id] = true
@@ -79,7 +80,7 @@ func (st *state) freelySaved(cfg Config, sweeps []protocol.SweepView) map[string
 // gainsOnDeaths reports whether seat id controls a death drain that gains
 // it life (Blood Artist).
 func (st *state) gainsOnDeaths(id string) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != id {
 			continue
 		}

@@ -68,7 +68,7 @@ func (p *Policy) manaIsSpare(st *state, c *protocol.CardView, paid []string) boo
 func (st *state) otherMana(c *protocol.CardView, paid []string, grants bool) int {
 	gone := func(id string) bool { return id == c.InstanceID || slices.Contains(paid, id) }
 	others := 0
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller != st.me || gone(o.InstanceID) {
 			continue
 		}

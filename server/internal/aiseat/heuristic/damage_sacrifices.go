@@ -51,7 +51,7 @@ func (p *Policy) damageSacrificeValue(st *state, atk *protocol.CardView, blocker
 		return 0
 	}
 	var vals []float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == atk.Controller {
 			vals = append(vals, st.permanentValue(c))
 		}

@@ -62,7 +62,7 @@ func (p *Policy) refundedDrawPayoffs(st *state, m legal.Move) float64 {
 	}
 	var v float64
 	extra := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

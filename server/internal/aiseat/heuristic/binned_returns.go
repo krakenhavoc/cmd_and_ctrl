@@ -53,7 +53,7 @@ func (p *Policy) binnedReturnValue(st *state, source string, binned []*protocol.
 		}
 		v = max(v, best-had)
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

@@ -59,7 +59,7 @@ func (st *state) chaosEdictValue(cfg Config, r *protocol.AbilityRowView) float64
 // take, as a body for a creature, and whether there is one.
 func (st *state) cheapestEdictLoss(player string, e enterEdict) (float64, bool) {
 	least, found := 0.0, false
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != player || !e.takes(b) {
 			continue
 		}

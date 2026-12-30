@@ -32,7 +32,7 @@ func (p *Policy) castCopyEngineCopies(st *state, card *protocol.CardView) int {
 	}
 	n := 0
 	earlier := -1
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

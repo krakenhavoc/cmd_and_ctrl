@@ -40,7 +40,7 @@ func (p *Policy) castAsGod(st *state, c *protocol.CardView) *protocol.CardView {
 // enter. A face-down permanent counts nothing (CR 708.2a).
 func (st *state) devotion(colors string, extra *protocol.CardView) int {
 	n := pipsOf(extra, colors)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.FaceDown || (extra != nil && c.InstanceID == extra.InstanceID) {
 			continue
 		}

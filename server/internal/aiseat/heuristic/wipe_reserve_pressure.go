@@ -43,7 +43,7 @@ func (st *state) wipeReserveShare(cfg Config, sweeps []protocol.SweepView, x int
 	}
 	saved := st.freelySaved(cfg, sweeps)
 	power := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me || !isCreature(c) || spares[c.InstanceID] || saved[c.InstanceID] || c.Power <= 0 {
 			continue
 		}

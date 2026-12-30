@@ -59,7 +59,7 @@ func (p *Policy) keywordGrantLoss(st *state, c *protocol.CardView, gone map[stri
 // grantedElsewhere reports whether a permanent other than c that stays
 // also gives creature id the keyword.
 func (st *state) grantedElsewhere(c *protocol.CardView, keyword, id string, gone map[string]bool) bool {
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.InstanceID == c.InstanceID || gone[o.InstanceID] {
 			continue
 		}

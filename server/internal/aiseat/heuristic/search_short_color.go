@@ -109,7 +109,7 @@ func (st *state) searchColorPipsMax() map[string]int {
 			note(st.seat.Command.Cards[i].ManaCost)
 		}
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.IsCommander {
 			note(b.ManaCost)
 		}

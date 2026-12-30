@@ -83,7 +83,7 @@ func (p *Policy) idleEntersCost(st *state, c *protocol.CardView, cp castParams) 
 // EntersDrawsWith condition names. A condition it does not know is taken
 // as met.
 func (st *state) controlsForDraw(with string) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

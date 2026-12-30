@@ -48,7 +48,7 @@ func (st *state) colorlessShort(cfg Config, c *protocol.CardView, without string
 	if need == 0 {
 		return 0
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me {
 			need -= colorlessMade(b)
 		}

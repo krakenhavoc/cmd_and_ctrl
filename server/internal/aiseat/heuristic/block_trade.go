@@ -76,7 +76,7 @@ func (p *Policy) tradeKillBase(st *state, atk *protocol.CardView) float64 {
 // (Teysa Karlov): the sum of its permanents' death_extra_triggers.
 func (st *state) deathExtraOf(seat string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == seat && !c.Unimplemented {
 			n += deathExtraTriggers(c)
 		}

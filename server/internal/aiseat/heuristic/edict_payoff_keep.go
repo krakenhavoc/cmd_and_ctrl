@@ -55,7 +55,7 @@ func (p *Policy) edictPayoffCost(st *state, c *protocol.CardView, ids []string) 
 	}
 	outlet := false
 	creatures, tokens, triggers := 0, 0, 1
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || slices.Contains(ids, b.InstanceID) {
 			continue
 		}

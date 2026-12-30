@@ -42,7 +42,7 @@ func (st *state) returnedAsItDies(c *protocol.CardView) bool {
 	if c == nil || c.IsToken || c.Unimplemented || hasKeyword(c, "flying") {
 		return false
 	}
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o == nil || o.Controller != c.Controller || o.Unimplemented {
 			continue
 		}

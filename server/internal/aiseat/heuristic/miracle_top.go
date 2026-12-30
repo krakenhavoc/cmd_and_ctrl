@@ -83,7 +83,7 @@ func (st *state) miracleWithin(c *protocol.CardView, sources int) bool {
 
 // controlsNamed reports whether the bot controls a permanent named name.
 func (st *state) controlsNamed(name string) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.Name == name {
 			return true
 		}

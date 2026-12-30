@@ -51,7 +51,8 @@ func (st *state) legendRuleVictim(c *protocol.CardView) bool {
 	if isLegendaryLine(c.TypeLine) {
 		return false
 	}
-	for id, o := range st.bf {
+	for _, o := range st.bfCards() {
+		id := o.InstanceID
 		if id == c.InstanceID || o.Controller != c.Controller {
 			continue
 		}

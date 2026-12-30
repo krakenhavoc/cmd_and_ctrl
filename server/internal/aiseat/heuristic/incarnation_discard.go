@@ -65,7 +65,7 @@ func (st *state) liveIncarnation(c *protocol.CardView) (string, bool) {
 // the one with instance ID skip.
 func (st *state) landsOfType(sub, skip string) int {
 	n := 0
-	for _, l := range st.bf {
+	for _, l := range st.bfCards() {
 		if l.Controller == st.me && l.InstanceID != skip && isLand(l) && hasSubtypeWord(l, sub) {
 			n++
 		}

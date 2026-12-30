@@ -26,7 +26,7 @@ func (p *Policy) countedTreasures(st *state, c *protocol.CardView) int {
 	}
 	kinds := strings.Split(c.Purpose.EntersTreasuresPer, ",")
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me && slices.ContainsFunc(kinds, func(k string) bool { return isType(b, k) }) {
 			n++
 		}

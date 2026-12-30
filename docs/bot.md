@@ -1265,6 +1265,14 @@ while a seat holds":
   priced cards by hand position, as the discard itself does (#7387: on
   the ID's value it forked a `boteval strength` deal between two runs of
   one binary, which looked like CPU load and was not).
+- **Nor on a map's order.** Go ranges a map in a new order every time,
+  so a float summed over one rounds differently from run to run, and a
+  loop that keeps the first of equals keeps a different one. The
+  heuristic's battlefield index `st.bf` is a map: range `st.bfCards()`,
+  its cards in the view's battlefield order, never the map itself
+  (`bf_order.go`, #10238: `wipeBoardShare` summed `st.bf` and moved the
+  last bit of Farewell's mode sets, so one binary cast it with or
+  without "Exile all graveyards" at seed 2920113).
 - **Model seats are only as reproducible as their endpoint.** Lockstep
   removes the scheduler, not the model's own sampling, and a decision
   that overruns `--max-think` falls back — the one place wall clock

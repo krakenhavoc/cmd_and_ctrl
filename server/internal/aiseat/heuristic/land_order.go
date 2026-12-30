@@ -71,7 +71,7 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 	}
 	if c.Purpose != nil && c.Purpose.ReturnsLandOnEntry {
 		other := false
-		for _, land := range st.bf {
+		for _, land := range st.bfCards() {
 			if land.Controller == st.me && isLand(land) {
 				other = true
 				break
@@ -397,7 +397,7 @@ func (st *state) liveOpponents() int {
 // the one with instance ID except, whose type line names one of types
 // (a shockland or a Triome counts as its basic types).
 func (st *state) controlsLandTyped(except string, types []string) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isLand(c) || c.InstanceID == except {
 			continue
 		}
@@ -414,7 +414,7 @@ func (st *state) controlsLandTyped(except string, types []string) bool {
 // instance ID except.
 func (st *state) myLands(except string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isLand(c) && c.InstanceID != except {
 			n++
 		}
@@ -426,7 +426,7 @@ func (st *state) myLands(except string) int {
 // with instance ID except.
 func (st *state) myBasics(except string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isLand(c) && c.InstanceID != except && typeLineWord(c.TypeLine, "Basic") {
 			n++
 		}

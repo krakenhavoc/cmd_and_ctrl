@@ -208,7 +208,7 @@ func (p *Policy) amplifierYield(st *state, c *protocol.CardView) float64 {
 			extra += float64(ampExtra(combatPower(b), b.Colors, amp)) * engineTurns * engineCombatShare
 		}
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me {
 			attack(b)
 		}
@@ -243,7 +243,7 @@ func (p *Policy) amplifierYield(st *state, c *protocol.CardView) float64 {
 			}
 		}
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me {
 			rows(b)
 		}

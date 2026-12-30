@@ -118,7 +118,7 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 // trigger.
 func (st *state) deathPayoffRows(sacrificed []string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Unimplemented || slices.Contains(sacrificed, c.InstanceID) {
 			continue
 		}

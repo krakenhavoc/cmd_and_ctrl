@@ -55,7 +55,7 @@ func (st *state) castPunishedToDeath(c *protocol.CardView) bool {
 		return false
 	}
 	dmg := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me || b.Unimplemented {
 			continue
 		}

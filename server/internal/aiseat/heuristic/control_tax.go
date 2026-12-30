@@ -49,7 +49,7 @@ func (p *Policy) controlTaxValue(st *state, ch *protocol.PendingChoiceView, inde
 		return -st.sacrificeLoss(cfg, src), "control tax: hand over " + src.Name, true
 	}
 	cost, found := 0.0, false
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isType(c, a.Sacrifices) {
 			continue
 		}
