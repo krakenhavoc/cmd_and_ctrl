@@ -16,6 +16,8 @@ import (
 // for its answer (CR 608.2c). The counter lands only while the Wellspring is
 // still the permanent that triggered. The activation pays {1}, the tap and
 // exactly two oil counters up front, so one with fewer cannot be activated.
+// Both halves are declared steps (Scry, CounterOnThis), so the trigger-order
+// check can read the trigger beside Blood Artist (#8726).
 //
 // No simplification.
 func init() {
@@ -27,9 +29,7 @@ func init() {
 			effects.WatchingCreaturesLeave(effects.TriggerWithPurpose(
 				effects.WheneverACreatureYouControlDies("Norn's Wellspring — scry 1 and put an oil counter on it",
 					effects.Do(
-						effects.Instruction(func(ctx *effects.Context) error {
-							return effects.Scry{Player: ctx.Controller(), N: 1}.Apply(ctx)
-						}),
+						effects.Scry{N: 1},
 						effects.CounterOnThis{Kind: effects.S82OneB12Oil, N: 1},
 					)),
 				game.Purpose{DeathPayoff: true})),

@@ -13,7 +13,8 @@ import (
 //
 // Blood Artist's trigger: every creature that dies, any player's and the
 // Occultist itself, triggers it once, and its controller picks the
-// player.
+// player. The mill is a declared step (TargetPlayerMillsStep), so the
+// trigger-order check can read it beside Blood Artist (#8726).
 //
 // No simplification.
 func init() {
@@ -31,7 +32,7 @@ func init() {
 			Targets: effects.TargetPlayer("target player"),
 			Key:     "Selhoff Occultist — target player mills a card",
 			Purpose: game.Purpose{DeathPayoff: true},
-			Effect:  effects.TargetPlayerMills(1),
+			Effect:  effects.Do(effects.TargetPlayerMillsStep{N: 1}),
 		}},
 	})
 }
