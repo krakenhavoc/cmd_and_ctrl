@@ -311,3 +311,22 @@ func (j *heldJudge) castKeep() [5]int {
 	}
 	return keepFromHeld(j.held)
 }
+
+// castKeepC is the floating {C} the pool's spend keeps for this judge's
+// payment (keepColourlessFromHeld, #9822): its held cards' for a cast,
+// none for an activation (tap120, #9947).
+func (j *heldJudge) castKeepC() int {
+	if j.wish == nil || j.wish.spend.wish == nil {
+		return 0
+	}
+	return keepColourlessFromHeld(j.held)
+}
+
+// poolKeeps is the payer's step-end forecast the payment's spend reads
+// (ManaSpendContext.poolKeeps, #9877), nil with no wish (tap120, #9947).
+func (j *heldJudge) poolKeeps() *stepEndKeep {
+	if j.wish == nil {
+		return nil
+	}
+	return j.wish.spend.poolKeeps
+}
