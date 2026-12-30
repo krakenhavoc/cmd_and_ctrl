@@ -40,6 +40,15 @@ import (
 //     takes gone the bot's attackers deal an opponent its life
 //     (unblockedPower): the sweep opens a kill now.
 //
+// The owner's decision on #9818 (12-30, ADR 0136's amendment of that
+// day) widens and narrows these. In an opponent's turn an attack lets the
+// sweep go only when it is significant (Config.SweepHoldsMinorAttacks,
+// sweepStopsBigAttack): a 2/2 swinging at a bot on 38 is no reason to
+// spend the Rift a turn early. And it goes in an end step while every
+// opponent that could counter it is tapped out, when the next seat to
+// take a turn is one of them (Config.SweepReleasesWhileCountersTapped,
+// sweepBeatsCounters): that seat untaps before the window it waits for.
+//
 // Every release of HoldInstantRemoval that comes before its own switch
 // (a cleanup discard, a locked turn, a signature spell's window, …)
 // lets this hold go too, since it is checked in the same place.
@@ -61,7 +70,7 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 		return false
 	}
 	swept := map[string]bool{}
-	takes := false
+	takes, fought := false, false
 	cards := st.view.Battlefield.Cards
 	for i := range cards {
 		c := &cards[i]
@@ -71,8 +80,14 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 			}
 			swept[c.InstanceID] = true
 			if c.Controller != st.me {
-				if fights(c.InstanceID) || (p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, c.InstanceID)) {
+				if p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, c.InstanceID) {
 					return false
+				}
+				if fights(c.InstanceID) {
+					if !p.cfg.SweepHoldsMinorAttacks || st.myTurn {
+						return false
+					}
+					fought = true
 				}
 				takes = true
 			}
@@ -82,7 +97,89 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 	if !takes {
 		return false
 	}
+	if fought && st.sweepStopsBigAttack(p.cfg, swept) {
+		// #9818, owner (b): the attack it stops is a large share of
+		// the bot's life, its life, or a commander's lethal damage.
+		return false
+	}
+	if p.sweepBeatsCounters(st) {
+		// #9818, owner (a): every seat that could counter it is tapped
+		// out now, and the next to take a turn is one of them.
+		return false
+	}
 	return !(st.myTurn && attackAhead(st.step) && st.sweepOpensKill(swept))
+}
+
+// sweepStopsBigAttack reports whether the attack at the bot that the
+// sweep takes (the attackers in swept) is significant
+// (Config.SweepHoldsMinorAttacks): the combat damage it stops is
+// SweepAttackLifeShare of the bot's life or more, or the attack kills
+// the bot (by life or by one commander's damage) and stops killing it
+// without them, or the attackers it takes at one of the bot's
+// planeswalkers or battles would remove it.
+func (st *state) sweepStopsBigAttack(cfg Config, swept map[string]bool) bool {
+	if st.combatKills(nil, 0) && !st.combatKills(swept, 0) {
+		return true
+	}
+	all, _ := st.incomingCombatDamage(nil)
+	left, _ := st.incomingCombatDamage(swept)
+	life := 0
+	if st.myEval != nil {
+		life = st.myEval.Life
+	}
+	if stopped := all - left; stopped > 0 && float64(stopped) >= cfg.SweepAttackLifeShare*float64(max(life, 1)) {
+		return true
+	}
+	at := map[string]int{}
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		a := &cards[i]
+		if !swept[a.InstanceID] || a.AttackingTarget == "" || st.leavesCombat(a.InstanceID) || len(blockersOn(st, a.InstanceID)) > 0 {
+			continue
+		}
+		if t := st.bf[a.AttackingTarget]; t != nil && (t.Controller == st.me || t.ProtectorPlayer == st.me) {
+			at[t.InstanceID] += combatDamage(a)
+		}
+	}
+	for id, dmg := range at {
+		t := st.bf[id]
+		if left := max(t.Counters["loyalty"], t.Counters["defense"]); left > 0 && dmg >= left {
+			return true
+		}
+	}
+	return false
+}
+
+// sweepBeatsCounters reports whether a held sweep goes now, before a
+// counter can meet it (Config.SweepReleasesWhileCountersTapped): it is an
+// end step, every opponent that could counter it (a card in hand, and a
+// deck that may be blue or has countered a spell this game) has no counter
+// it can cast now (counterChance, counter_wary.go), and the seat whose turn
+// comes next is one of them. That seat untaps before the end step the
+// sweep waits for; this is the last window in which it is tapped out. With
+// no such opponent, or one with blue open, the sweep waits.
+func (p *Policy) sweepBeatsCounters(st *state) bool {
+	if !p.cfg.SweepReleasesWhileCountersTapped || st.step != "end" {
+		return false
+	}
+	next := st.turnAfter()
+	if next < 0 {
+		return false
+	}
+	nextID := st.view.Seats[next].ID
+	nextCounters := false
+	for _, o := range st.opps {
+		if o == nil || o.Eliminated || o.Hand <= 0 || !st.mayCastBlue(o.ID) && p.countersSeenBy(o.ID) == 0 {
+			continue
+		}
+		if p.counterChance(st, o) > 0 {
+			return false
+		}
+		if o.ID == nextID {
+			nextCounters = true
+		}
+	}
+	return nextCounters
 }
 
 // ownCombatStep reports whether step, in the bot's own turn, comes after
@@ -129,3 +226,7 @@ func (st *state) sweepOpensKill(swept map[string]bool) bool {
 	}
 	return false
 }
+
+// sweepAttackLifeShare is Config.SweepAttackLifeShare's default: an
+// attack for a quarter of the bot's life (10 of 40) is a significant one.
+const sweepAttackLifeShare = 0.25
