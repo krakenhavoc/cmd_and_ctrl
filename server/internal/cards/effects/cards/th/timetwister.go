@@ -2,6 +2,7 @@ package cardsth
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Timetwister — Sorcery {2}{U}: "Each player shuffles their hand and
@@ -16,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c823e687-6311-4c99-974b-fd77d204141a",
 		Name:         "Timetwister",
+		Purpose:      game.Purpose{EachPlayerLosesHand: true}, // #10247
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.EchoOfEonsResolve,
 	})

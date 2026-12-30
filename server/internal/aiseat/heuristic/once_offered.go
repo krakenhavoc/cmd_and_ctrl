@@ -18,8 +18,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 // pass is the same window with a pass on offer: holding it is passing it.
 
 // castOfferedOnce reports whether m is a cast this window offers and no
-// later one does: a move answering a resolution_cast prompt, or a cast
-// whose card's exile play for the bot closes on the next pass.
+// later one does: a move answering a resolution_cast prompt, a cast from
+// the hand a spell on the stack takes away (wheel_on_stack.go, #10247),
+// or a cast whose card's exile play for the bot closes on the next pass.
 func (p *Policy) castOfferedOnce(st *state, m legal.Move) bool {
 	if !p.cfg.OnceOfferedCastsSkipHolds || m.Kind != legal.KindCast {
 		return false
@@ -28,6 +29,11 @@ func (p *Policy) castOfferedOnce(st *state, m legal.Move) bool {
 		return true
 	}
 	cp := decode[castParams](m.Params)
+	if st.handGoneBeforeHold(m, cp) {
+		// #10247 (wheel_on_stack.go): a spell on the stack takes the hand
+		// the card would wait in.
+		return true
+	}
 	card := st.castCard(cp)
 	return card != nil && card.ExilePlay != nil && card.ExilePlay.ClosesOnPass && card.ExilePlay.Player == st.me
 }

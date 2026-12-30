@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9a63f6fc-dcf8-4529-a598-ca3d511f29e2",
 		Name:         "Time Reversal",
+		Purpose:      game.Purpose{EachPlayerLosesHand: true}, // #10247
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.EchoOfEonsResolve(item, ctx); err != nil {

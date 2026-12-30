@@ -390,6 +390,10 @@ type PurposeView struct {
 	// DiscardsHand: its controller always discards their whole hand as
 	// the spell resolves, so discards stays absent (#7634: Windfall).
 	DiscardsHand bool `json:"discards_hand,omitempty"`
+	// EachPlayerLosesHand: the spell's resolution always takes every
+	// player's whole hand away (shuffled into the library or discarded),
+	// so a card held through it is gone (#10247: Timetwister, Memory).
+	EachPlayerLosesHand bool `json:"each_player_loses_hand,omitempty"`
 	// DrawsIfDiscards: Draws happen only if its controller discards the
 	// Discards, which it may decline (#8026: Thrilling Discovery).
 	DrawsIfDiscards bool `json:"draws_if_discards,omitempty"`
@@ -1361,6 +1365,9 @@ func (p *PurposeView) Priced() bool {
 	q.LandsBecomeCopies = false
 	// Nor does a whole-hand discard, which only orders casts (#7634).
 	q.DiscardsHand = false
+	// Nor does every hand leaving, which only lets held casts go (#10247,
+	// wheel_on_stack.go).
+	q.EachPlayerLosesHand = false
 	// Nor does the condition on a rummage's draws (#8026).
 	q.DrawsIfDiscards = false
 	// How a removal removes and when a survive holds qualify Answers
@@ -2355,6 +2362,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExilesUntilLeaves:           p.ExilesUntilLeaves,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,
+		EachPlayerLosesHand:         p.EachPlayerLosesHand,
 		DrawsIfDiscards:             p.DrawsIfDiscards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,

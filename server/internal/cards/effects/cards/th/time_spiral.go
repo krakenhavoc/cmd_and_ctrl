@@ -2,6 +2,7 @@ package cardsth
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Time Spiral — Sorcery {4}{U}{U} (Urza's Saga, S82 OLD b722):
@@ -17,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cac55e46-b730-4569-b92c-a4b5922fc20c",
 		Name:         "Time Spiral",
+		Purpose:      game.Purpose{EachPlayerLosesHand: true}, // #10247
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.S82OldB722TimeSpiral,
 	})
