@@ -1161,6 +1161,14 @@ type AnswerConfig struct {
 	// Squirrel Mob beat 2 to Squirrel Sovereign and 3 to Mob, which
 	// kills both. On in DefaultConfig; off in BaselineConfig.
 	DamageLordShrink bool
+	// DamageReflectBack charges, in DamageByKills's price, the damage an
+	// opponent's ReflectsDamageOf row (Wrathful Raptors, Wrathful Red
+	// Dragon) hands back to the bot for what a division deals its
+	// creatures of that subtype, and refuses a division whose reflection
+	// takes the bot's last life (damage_reflect_back.go, #10330). Off,
+	// the arena's `heuristic-without:DamageReflectBack`, that damage is
+	// free, as before. On in DefaultConfig; off in BaselineConfig.
+	DamageReflectBack bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -1748,6 +1756,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalSeesLeaving = true
 	// #8073: a lord's death shrinks a damaged blocker into lethal.
 	c.DamageLordShrink = true
+	// #10330: an opponent's Wrathful Raptors hands the damage back.
+	c.DamageReflectBack = true
 	// #6699: no destroy at an indestructible permanent.
 	c.PriceDestroyIndestructible = true
 	// #8669: and what a destroy row's pick's controller keeps.
@@ -2108,6 +2118,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceCombatDoom = false
 	c.RemovalSeesLeaving = false
 	c.DamageLordShrink = false
+	c.DamageReflectBack = false
 	c.PriceDestroyIndestructible = false
 	c.DestroyRowsSeeKeptPicks = false
 	c.PriceVictimDies = false

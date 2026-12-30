@@ -110,5 +110,10 @@ func (st *state) damageKillsValue(cfg Config, ch *protocol.PendingChoiceView, pa
 		v += st.shrunkKills(cfg, ap, dead, needs)
 	}
 	v += float64(ap.TrampleToPlayer) * cfg.DamageToOpponent
+	if cfg.DamageReflectBack {
+		// #10330: an opponent's Wrathful Raptors hands it back
+		// (damage_reflect_back.go).
+		v = st.reflectBackCharge(ap, v)
+	}
 	return v, true
 }
