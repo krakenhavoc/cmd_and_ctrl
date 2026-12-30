@@ -92,10 +92,10 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 	if p.cfg.KeepAnswersForLethalCommander && st.lethalCommanderWaiting() {
 		// #10322 (keep_answers_commanders.go): one answer is the
 		// commander whose next hit kills the bot, and the last one waits
-		// for it unless the target is worth as much.
+		// for it unless the target is worth the game too.
 		n--
 		if n <= 0 {
-			floor = p.cfg.LethalClockFloor
+			floor = p.cfg.LethalBonus
 		}
 	}
 	if p.cfg.KeepOverloadAnswers && forgoesSweep(card, cp) {

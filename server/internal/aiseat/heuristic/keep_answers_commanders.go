@@ -54,9 +54,11 @@ func (st *state) uncastOpposingCommanders() int {
 //
 // With the switch on, while such a commander waits, one instant answer
 // comes off the count, and with none left over the cast's bar is
-// LethalClockFloor, the price #6660 (removal_threat.go) gives the same
-// commander on the battlefield. A target worth as much as the commander
-// is still answered.
+// LethalBonus, what saving the bot's seat is worth: the kept answer is
+// the bot's game. #6660's LethalClockFloor (removal_threat.go), the floor
+// on removing the same commander on the battlefield, is too low a bar.
+// The Propaganda above is priced 10.24 on that board, since it taxes 19
+// attackers. A target worth the game too is still answered.
 
 // lethalCommanderWaiting reports whether a live opponent's commander in
 // its command zone would deal the bot lethal commander damage with its

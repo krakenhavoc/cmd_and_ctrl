@@ -882,7 +882,7 @@ type AnswerConfig struct {
 	// KeepAnswersForLethalCommander sets one instant answer aside while
 	// a live opponent's commander in the command zone would deal the bot
 	// lethal commander damage with its next hit, and with only that one
-	// in hand casts it only at a target priced LethalClockFloor or more
+	// in hand casts it only at a target priced LethalBonus or more
 	// (keep_answers_commanders.go, #10322). Off (the baseline and
 	// `heuristic-without:KeepAnswersForLethalCommander`) a commander
 	// already cast holds no answer back.
