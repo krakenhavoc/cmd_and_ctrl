@@ -3100,6 +3100,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.grantedManaRemoval(cfg, c)
 		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
 		base = max(base, st.rockRemovalFloor(cfg, c))
+		// #10318 (hand_mill_answer.go): a Folio that decks the bot soon.
+		base = max(base, st.handMillThreat(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to
 		// spend on.
 		base *= st.manaDenialShare(cfg, c)
