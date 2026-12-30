@@ -1538,6 +1538,15 @@ On the first deal, run with the bound widened to two more taps (test run only), 
 
 **Back-out** is in `tests/a/autotap_tap91_keep_held_test.go`. Reverting the Keep retry's float fails the three Mind Stone tests; reverting `freeEarlierSlot` fails `TestTap91TwoOrzhovSignetsAndTurfForAHeld1R`, the `{C}` spare `TestTap91SolRingFundsTheSignetForAHeldW`, and `keepingLess` `TestTap91ForestPaysTheHeldGAndTheChainFloatsB`. `TestTap91BoardsTapAsBeforeWithNothingHeld` is a guard and passes both ways.
 
+### Amendment 2026-12-30: an instant sweep waits for the end step before the bot's turn ([#9818](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9818))
+
+**Owner decision (2026-12-30).** This extends §5 and the [held-instants amendment](#amendment-2026-10-09-held-instants)'s question 2, which held only a ramp or draw instant. An instant-speed sweep (a declared `Sweep` that takes an opposing permanent, overload included: Cyclonic Rift, Evacuation) is held for the end step of the seat before the bot's turn, its mana kept open. The owner's words: "you should hold it if you can", and cast it earlier in two cases:
+
+- **(a) While the counters are tapped out.** If every opponent that could counter it is tapped out now and would not be at that end step, cast it now. In code (`Config.SweepReleasesWhileCountersTapped`): in an end step, when every opponent with a card in hand whose deck may be blue (or who has countered a spell this game) has no counter it can cast (`counterChance` is zero, ADR 0246), and the seat whose turn comes next is one of them. That seat untaps before the window the sweep waits for, and this is the last window in which it is still tapped out. With no such opponent, or one with blue open, the sweep waits.
+- **(b) For a significant attack.** "If someone attacks you with a significant amount of damage" the sweep goes at that attack. This widens the "it stops the attack that kills me" case to a large share of the bot's life and narrows the earlier release on any attack (`Config.SweepHoldsMinorAttacks`): in an opponent's turn, an attack lets the sweep go when the combat damage it stops is `SweepAttackLifeShare` (a quarter) of the bot's life or more, when the attack kills the bot by life or commander damage and stops killing it without the creatures it takes, or when the attackers it takes would remove one of the bot's planeswalkers or battles.
+
+The hold itself is #9818's `Config.SweepWaitsForMyUntap` (`sweep_hold.go`, a check in `holdsRemovalUnless` beside #6596's held removal, not a plan member), with its other releases unchanged: the bot's upkeep, draw step and own combat; an opponent's stack item aimed at something it takes; and, before the bot's attack, a swing it makes lethal. ADR 0136's member rule ("removal is never held") is unchanged. All three switches are on in `DefaultConfig()` and off in `BaselineConfig()`.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

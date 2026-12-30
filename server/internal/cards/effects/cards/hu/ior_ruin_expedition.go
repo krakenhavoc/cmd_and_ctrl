@@ -24,9 +24,9 @@ func init() {
 		Name:         "Ior Ruin Expedition",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Landfall("Ior Ruin Expedition — landfall: put a quest counter on it", func(g *game.Game, item *game.StackItem) error {
-				return effects.AddCounter{Target: item.SourceCardID, Kind: "quest", N: 1}.Apply(effects.NewContext(g, item))
-			}), "Ior Ruin Expedition — put a quest counter on it?"),
+			// #8724: declared, so the order prompt can compare it.
+			effects.Optional(effects.Landfall("Ior Ruin Expedition — landfall: put a quest counter on it",
+				effects.Do(effects.CounterOnThis{Kind: "quest", N: 1})), "Ior Ruin Expedition — put a quest counter on it?"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove three quest counters from this enchantment and sacrifice it: Draw two cards.",

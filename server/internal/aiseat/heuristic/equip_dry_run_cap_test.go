@@ -81,12 +81,14 @@ func TestEquipDryRunCapLeavesASmallBoardAlone(t *testing.T) {
 	}
 }
 
-// Six moves beside fifteen 1/1 fliers the base run sends: each run costs
-// sixteen declarations, so three moves get one. They are the three biggest
+// Six moves beside fourteen 1/1 fliers the base run sends: each run costs
+// fifteen declarations, so three moves get one. They are the three biggest
 // new hosts, though they come last in the move order; the 3/3's and the
-// 4/4's moves are judged with none. The pick is one of the three.
+// 4/4's moves are judged with none. The pick is one of the three. (#10297:
+// with fifteen the wide swings the runs price put the work cap below three;
+// TestEquipDryRunWorkCapCountsWideSwings has that board.)
 func TestEquipDryRunCapRunsTheHardestHittersFirst(t *testing.T) {
-	in := capInput(t, 6, 15)
+	in := capInput(t, 6, 14)
 	on, off := capReasons(capPolicy(true), in), capReasons(capPolicy(false), in)
 	for i := 2; i <= 6; i++ {
 		if strings.Contains(off[i], noProvenGain) {
@@ -98,6 +100,26 @@ func TestEquipDryRunCapRunsTheHardestHittersFirst(t *testing.T) {
 		}
 	}
 	if got := decide(t, capPolicy(true), in); got.Index < 4 {
+		t.Errorf("capped, chose %d (%s); want the Greaves on a flier that had its dry run", got.Index, got.Reason)
+	}
+}
+
+// TestEquipDryRunWorkCapCountsWideSwings is #10297 on the board above with
+// fifteen 1/1 fliers: each run prices about n² wide swings of sixteen
+// attackers, and with them on the meter (equip_dry_run_cap.go) the base run
+// reads past a third of equipDryRunWork. So two moves get a run, not the
+// three sixteen declarations would allow, and they are still the hardest
+// hitters: the 6/6's and the 7/7's.
+func TestEquipDryRunWorkCapCountsWideSwings(t *testing.T) {
+	in := capInput(t, 6, 15)
+	on := capReasons(capPolicy(true), in)
+	for i := 1; i <= 6; i++ {
+		capped := i <= 4
+		if got := strings.Contains(on[i], noProvenGain); got != capped {
+			t.Errorf("capped, move %d (a %d/%d): %q; want no dry run = %v", i, i+1, i+1, on[i], capped)
+		}
+	}
+	if got := decide(t, capPolicy(true), in); got.Index < 5 {
 		t.Errorf("capped, chose %d (%s); want the Greaves on a flier that had its dry run", got.Index, got.Reason)
 	}
 }

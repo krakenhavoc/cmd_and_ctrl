@@ -12148,3 +12148,139 @@ and `then/fandaniel-telophoroi-ascian-next-opponent`, are on-disk identities and
 - `effects/tests/ex/footprint_conformance_test.go`: `FandanielEndStep`.
 
 **Back-out.** Putting the closure back on Fandaniel's end-step row brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-eighth) — Floriferous Vinewall's look for a land (#9903) · Accepted · S75
+
+bot291's seed 91201 t5 asked "can't yet compare Floriferous Vinewall's trigger" beside Aggressive Biomancy's fight.
+Vinewall's "look at the top six cards of your library. You may reveal a land card from among them and put it into your
+hand. Put the rest on the bottom of your library in a random order" was a closure with no footprint, so it asked beside
+anything.
+
+`FootprintDigRevealToHand` (`game/library_rows_footprint.go`) is `FootprintDigToHand` with a "may" and a reveal: the
+controller's library is touched beyond a draw, a card may go to their hand (an optional pick, so an item that shows a
+hidden card first still asks), and it emits a reveal. The random order reorders only that player's library, which the
+library touch already holds against any other item that reads or moves it. `effects.LookAtTopMayRevealToHand{N, Match,
+Label, Key}` declares it; `Key` is the registered take (`DmuB04VinewallTake`, an on-disk key, unchanged), which reveals
+the card taken and puts the rest on the bottom in a random order. A step with no key or no cards declares nothing.
+
+### What still asks
+
+- Vinewall beside a draw from the same library (Guardian Project's): drawn first, the top six are other cards.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_vinewall_9903_test.go`: Vinewall entering beside Soul Warden doesn't ask (on
+  develop `e017c40f1` it asked "can't yet compare Floriferous Vinewall's trigger"), takes the land and gains the 1 life.
+  Beside Guardian Project's draw it still asks, and not because Vinewall is undescribed.
+- `effects/tests/ex/footprint_conformance_test.go`: `LookAtTopMayRevealToHand`.
+
+**Back-out.** Putting the closure back on Floriferous Vinewall brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-ninth) — Miirym, Sentinel Wyrm's copy of the entering Dragon, and The Lost and the Damned's land watch (#9992) · Accepted · S75
+
+trig148's seed 248108 T9 and T10 asked "can't yet compare Miirym, Sentinel Wyrm's trigger" beside Ganax's Treasure and
+Rapacious Dragon's two Treasures. Miirym's "Whenever another nontoken Dragon you control enters, create a token that's a
+copy of it, except the token isn't legendary" was a closure with no footprint, and its filter was a closure too, so it
+also asked "Miirym watches permanents entering the battlefield" beside the Treasures.
+
+`FootprintCreateTokenCopyOfEntered` (`game/token_copy_entered_footprint.go`) is the token copy of the permanent the
+triggering entry put onto the battlefield, read off its copiable values as the item resolves, or its last-known ones if
+it has left (CR 707.2, CR 608.2h). It is read exactly as `FootprintCreateTokenCopyOfTarget` reads its copy
+(`addTokenCopyOfLocked`) and refused for the same originals. `FootprintStep.TokenNotLegendary` is "except the token
+isn't legendary": a legendary original is then described, and its copy enters without the supertype, so no legend rule
+choice follows. Without it a legendary original is still refused. An item with no triggering entry, or whose entry is
+its own source's, is refused. `effects.CreateTokenCopyOfTheEntered{NotLegendary}` declares it. Miirym's row now also
+declares its entry filter: a nontoken Dragon you control (`WithEntrySubtypes`, `WithEntryNontoken`).
+
+The Lost and the Damned (section 1) watches lands of yours entering from anywhere but your hand, and casts from anywhere
+but your hand, in one closure, so beside any token maker it asked "The Lost and the Damned watches permanents entering
+the battlefield". Its row now declares a land you control (`WithEntryLand`), wider than the closure. The cast half is
+untouched: `entryWatchSetAsideLocked` sets a row aside only when every kind it watches that the batch causes is an
+entry, so a batch that casts a spell still reaches it.
+
+### What still asks
+
+- Miirym beside Cathars' Crusade: with the copy made first, the original's Crusade trigger puts a counter on the copy
+  too.
+- Miirym beside Ganax, Astral Hunter: Ganax sees the copy, a Dragon, enter, so the reactor rule still asks (#9791's
+  class). It no longer asks because Miirym is undescribed.
+- The Lost and the Damned beside Life and Limb, which can make an entering token a land.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_miirym_9992_test.go`: Rapacious Dragon entering beside Miirym doesn't ask (on
+  develop `e017c40f1` it asked "can't yet compare Miirym's trigger"), and ends with the Dragon, one token copy and four
+  Treasures. A legendary Dragon's copy (Ganax) isn't legendary. Beside Cathars' Crusade it still asks, and beside Ganax
+  it asks only for Ganax.
+- `effects/tests/to/trigger_independence_lost_damned_9992_test.go`: mine or an opponent's beside Rapacious Dragon's
+  Treasures and Soul Warden doesn't ask (on develop it asked "The Lost and the Damned watches permanents entering");
+  beside Life and Limb it still asks, naming its watch.
+- `effects/tests/ex/footprint_conformance_test.go`: `CreateTokenCopyOfTheEntered`.
+
+**Back-out.** Putting the closure back on Miirym, Sentinel Wyrm brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and seventieth) — an entry watcher's triggers for what the batch puts onto the battlefield, read as items of the batch (#9791) · Accepted · S75
+
+The trig130 audit of token chains found that a token maker beside a "whenever a creature enters" watcher always asked,
+with the reason `reactor`. Siege-Gang Commander's Goblins beside Impact Tremors and Soul Warden asked on every entry, with
+or without Doubling Season, and so did the same Goblins beside Corpse Knight. Every order of each prompt ended in the same
+game. The 2026-10-11 amendment deferred this as **c1**: the watcher's own trigger has a footprint, and that footprint is
+independent of the rest of the batch. #8152 (draws), #8553 (gains) and #8580 (first losses) have built it for other
+event kinds since. This amendment builds it for entries. The code is `game/trigger_induced_entries.go`.
+
+**The rule.** `inducedEntryItemsLocked` reads a battlefield row as more items of the batch when:
+
+1. the row watches only `EventETB`, declares a footprint, and has no "you may", target, mode, `Build`, state trigger,
+   zone list or intervening "if";
+2. the item it would build doesn't read what entered (`ownReads`, or the entering object among its reads and writes),
+   and doesn't put a permanent onto the battlefield, draw, move a card or change the rules. Those would trigger it, or
+   another watcher, again;
+3. no item of the batch writes the watcher, makes anything leave the battlefield, or moves a card, so the watcher is
+   still there, unchanged, when the tokens arrive. One write is allowed (#9843): an item that only puts +1/+1 counters
+   on the watcher (`plusCounterOnlyAccess`), when no item changes the rules. Champion of Lambholt's own counter for
+   Siege-Gang Commander is one: a counter can't take the Champion away or change what it watches, and its blocking
+   static is read by no item;
+4. every entry says how many objects it is. A token step counts `N` times the product of the token-creation
+   replacements the reactor rule reads past (`tokenCreationScaleLocked`: Doubling Season x2, Ojer Taq x3, an adder of n
+   x(1+n)), which is at least what is made. A step whose count is decided as it resolves, or a token adder that makes a
+   token of its own, keeps the prompt.
+
+The row gets one item for each object its entry filter may see (`entryWatchSetAsideLocked`, read one entry at a time),
+up to 48. Those items go into the pairwise check, the elimination check and the threshold checks like any other, before
+the gain and first-loss watchers read the batch, and the row is set aside as a reactor. Reading more items than the batch
+makes can only make it ask more, so a row with "only once each turn" is read as triggering on every entry.
+
+**Why it is the CR 603.3b argument again.** The watcher's triggers go on the stack above the items still waiting, after
+the item that made the tokens resolves (CR 603.3b, last sentences). If each of them commutes with every item of the
+batch, where they land among those items can't change the game, so neither can the order.
+
+### What still asks, on purpose
+
+- Hornet Queen beside Cathars' Crusade. Queen first gives the Insects five counters, and Crusade first gives them four.
+  The suggestion still puts Queen first.
+- Trostani, Selesnya's Voice, which reads the entering creature's toughness, and Ogre Battledriver, which pumps it.
+- "You may" watchers: Soul's Attendant, Mentor of the Meek, Quicksmith Genius. The tests that used Soul Warden, Impact
+  Tremors or Reckless Fireweaver as "a real reactor" now use one of these, since those three now commute.
+- Welcoming Vampire, whose trigger draws.
+- A populate beside a token maker (Growing Ranks beside Bitterblossom): the populate's choice can include the new token.
+
+No snapshot, wire or closure-field change. The change only removes reactor matches, so no batch that skipped its
+prompt before can start asking.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_entry_reactions_9791_test.go`: Siege-Gang beside Impact Tremors and Soul
+  Warden, with and without Doubling Season, beside Corpse Knight, and beside a seat at 2 life, asks nothing and ends with
+  the right life totals and Goblins. Hornet Queen beside Cathars' Crusade still asks, with Queen suggested first.
+  Siege-Gang beside Trostani and Crusade still asks.
+- `effects/tests/to/trigger_independence_champion_counter_9843_test.go`: Siege-Gang beside Champion of Lambholt asks
+  nothing and ends with four counters and three Goblins, as both orders do when asked. Beside Cathars' Crusade it still
+  asks.
+- The rebase onto roll-up 188 moved five newer "still asks" tests off Soul Warden and Impact Tremors (Curse of
+  Disturbance, Octomancer, Beskir Shieldmate beside Inferno Titan or Skysovereign, Infested Thrinax) to Soul's Attendant,
+  and Smothering Tithe's artifact-entry case off Reckless Fireweaver to Quicksmith Genius.
+- The rebase onto roll-up 192 (trig195) moved `TestHazelBesideSoulWardenStillAsks9883` (#9883) to Soul's Attendant.
+  Its batch is Hazel's copies and the monarch's draw: Soul Warden's fixed gain for each copy commutes with both, so
+  `TestHazelBesideSoulWardenDoesNotAsk9791` now holds that it asks nothing and ends two life up.
+
+**Back-out.** Having `inducedEntryItemsLocked` return no items brings the prompts back.

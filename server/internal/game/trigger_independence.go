@@ -1248,6 +1248,11 @@ type FootprintStep struct {
 	// Bird", #8680). Read by tokenCreatorsLocked
 	// (each_player_token_footprint_8680.go).
 	TokenForEachPlayer bool
+	// TokenNotLegendary marks a token copy made "except it isn't
+	// legendary" (FootprintCreateTokenCopyOfEntered, Miirym, Sentinel
+	// Wyrm, #9992): a legendary original is described, and its copy enters
+	// without the supertype.
+	TokenNotLegendary bool
 	// Paid is what a FootprintPayEnergy step does once the energy is paid:
 	// its "if you do".
 	Paid []FootprintStep
@@ -1967,6 +1972,10 @@ type footprintEntry struct {
 	// (#8531). False for a card or a token copy.
 	manaValue      int
 	manaValueKnown bool
+	// count is how many objects the entry stands for, before any
+	// replacement scales it (#9791): 0 is one, -1 a number the footprint
+	// doesn't fix (a token step whose N is counted as it resolves).
+	count int
 }
 
 // withoutUntapped is b without the entries known to enter untapped, for
@@ -2649,6 +2658,15 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		items = append(items[:len(items):len(items)], deathItems...)
 		accs = append(accs, deathAccs...)
 	}
+	// A described "whenever a creature enters" row on the board adds one
+	// item per permanent the batch puts onto the battlefield that its
+	// filter may see, above the items still waiting (#9791). Read the
+	// same way as a draw watcher's.
+	entryItems, entryAccs, entryRows := g.inducedEntryItemsLocked(accs)
+	if len(entryItems) > 0 {
+		items = append(items[:len(items):len(items)], entryItems...)
+		accs = append(accs, entryAccs...)
+	}
 	var pre batchDraws
 	for i := range accs {
 		pre.add(&accs[i])
@@ -2664,6 +2682,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		items = append(items[:len(items):len(items)], inducedItems...)
 		accs = append(accs, inducedAccs...)
 	}
+
 	// A described "whenever you gain life" row adds one item per gain the
 	// batch makes its controller (#8553). Read the same way.
 	gainItems, gainAccs, gainRows := g.inducedGainItemsLocked(accs)
@@ -2686,6 +2705,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		accs = append(accs, lossAccs...)
 	}
 	for r := range lossRows {
+		if induced == nil {
+			induced = map[inducedRow]bool{}
+		}
+		induced[r] = true
+	}
+	for r := range entryRows {
 		if induced == nil {
 			induced = map[inducedRow]bool{}
 		}
@@ -4144,7 +4169,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintLeaverOpponentsGainLife:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
-		case FootprintCreateTokenCopyOfTarget:
+		case FootprintCreateTokenCopyOfTarget, FootprintCreateTokenCopyOfEntered:
 			// What the copy's own entry shows is copyReveals'.
 		case FootprintPayEnergy:
 			if footprintReveals(s.Paid) {
@@ -4214,7 +4239,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintCreateTokenCopyOfSubject, FootprintAddPhases,
-			FootprintIncreaseSpeed, FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife:
+			FootprintIncreaseSpeed, FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife, FootprintCreateTokenCopyOfEntered:
 		case FootprintNextSpellPromise:
 			// Nothing is picked as it resolves (#8746).
 		case FootprintAddMana:
@@ -5607,7 +5632,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.beyondDraw[you] = true
 		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
-	case FootprintDigToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered:
+	case FootprintDigToHand, FootprintDigRevealToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered:
 		return g.addLibraryRowStepLocked(a, t, s)
 	case FootprintMaySearchBasicLandTapped:
 		return g.addSearchBasicLandTappedLocked(a, t)
@@ -5775,7 +5800,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		for _, creator := range creators {
 			a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling, name: s.TokenName,
 				token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, tapped: s.TokenTapped, attacking: s.TokenAttacking || s.TokenAttackPick || s.TokenAttackingEachOpponent, noManaCost: s.TokenNoManaCost,
-				keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
+				keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown, count: tokenStepCount(s)})
 		}
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
@@ -5849,6 +5874,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if !g.addTokenCopyOfLocked(a, t, subject.ID, false) {
 			return false
 		}
+	case FootprintCreateTokenCopyOfEntered:
+		return g.addTokenCopyOfEnteredLocked(a, t, s)
 	case FootprintCreateTokenCopyOfTarget:
 		if len(targets) == 0 {
 			break
@@ -9061,13 +9088,27 @@ func defBearsRules(d *CardDef) (global, own bool) {
 //
 // Caller must hold g.mu.
 func (g *Game) addTokenCopyOfLocked(a *triggerAccess, t *StackItem, of uuid.UUID, tappedAttacking bool) bool {
+	return g.addTokenCopyOfExceptLocked(a, t, of, tappedAttacking, false)
+}
+
+// addTokenCopyOfExceptLocked is addTokenCopyOfLocked for a copy that may be
+// made "except it isn't legendary" (Miirym, Sentinel Wyrm, #9992): with
+// notLegendary a legendary original is read as its copy without the
+// supertype, so no legend rule choice follows the token's entry.
+//
+// Caller must hold g.mu.
+func (g *Game) addTokenCopyOfExceptLocked(a *triggerAccess, t *StackItem, of uuid.UUID, tappedAttacking, notLegendary bool) bool {
 	src, ok := g.TokenCopySourceForEffect(of)
-	if !ok || src.IsLegendary() || src.FaceDown || src.Layout == LayoutTransform || len(src.GrantedAbilities) > 0 || len(src.CopyLostAbilities) > 0 {
+	if !ok || src.IsLegendary() && !notLegendary || src.FaceDown || src.Layout == LayoutTransform || len(src.GrantedAbilities) > 0 || len(src.CopyLostAbilities) > 0 {
 		return false
 	}
 	// The copy's copiable values come from the original.
 	a.reads[of] = true
-	entry := footprintEntry{controller: t.Controller, nonland: footprintTemplateNonland(src), typeLine: src.TypeLine,
+	typeLine := src.TypeLine
+	if notLegendary {
+		typeLine = typeLineWithoutLegendary(typeLine)
+	}
+	entry := footprintEntry{controller: t.Controller, nonland: footprintTemplateNonland(src), typeLine: typeLine,
 		changeling: templateHasChangeling(Card{Keywords: src.Keywords}), token: true, attacking: tappedAttacking}
 	folded, ok := g.addTokenCopyLocked(a, t, src, entry, of == t.SourceCardID)
 	a.folded = append(a.folded, folded...)
