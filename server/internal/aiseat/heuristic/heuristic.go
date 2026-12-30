@@ -1142,6 +1142,7 @@ func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	d, plan, err := p.decideCapped(ctx, in)
 	if err == nil {
 		d.KeepPrices = p.planKeepPrices(in, d, plan)
+		d.FloatFor = p.planFloatFor(in, d, plan) // own-pool, #10161
 	}
 	return d, err
 }

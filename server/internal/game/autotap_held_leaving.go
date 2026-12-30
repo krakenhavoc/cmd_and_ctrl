@@ -41,6 +41,7 @@ func (ctx ManaSpendContext) WithSourceLeaving(ab ActivatedAbilityShape, zone Zon
 // hand (leavingCard).
 func heldCardsForWish(g *Game, controller uuid.UUID, wish *autoTapWish) []heldCard {
 	held := wish.withoutSpentHeld(heldCardsFor(g, controller, wish.paidCard()))
+	held = wish.onlyFloatFor(held) // own-pool, #10161
 	leaving := wish.leavingCard()
 	if leaving == uuid.Nil {
 		return held

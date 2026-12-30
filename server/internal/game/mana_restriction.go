@@ -882,6 +882,13 @@ type ManaSpendContext struct {
 	// (heldJudge.lockedPayable). Unexported, read while the payment is
 	// planned and never stored.
 	locked []uuid.UUID
+
+	// floatFor is the cast's FloatFor (own-pool, #10161): the card the
+	// caller casts next. An ORDERING input like locked: the held-card
+	// judge weighs that card alone, so a plan may float a source's spare
+	// mana for it (autotap_float_for.go). Unexported, read while the
+	// payment is planned and never stored.
+	floatFor uuid.UUID
 }
 
 // WithEnergyOwed is the context with n more energy owed by the payment's

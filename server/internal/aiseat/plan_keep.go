@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"maps"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 )
 
@@ -17,17 +19,22 @@ import (
 // card's moves again with the new prices, so a lock is kept only while the
 // cast stays affordable without the source, as for every other cast.
 
-// repaid is move mv with its locked sources chosen by prices, or mv itself
-// when there are none, or when the enumerator no longer offers the same
-// cast.
-func (r *Runner) repaid(mv legal.Move, opts legal.Options, prices map[string]float64) legal.Move {
-	if len(prices) == 0 || mv.Kind != legal.KindCast {
+// repaid is move mv with its locked sources chosen by prices, and the
+// card its spare mana may float for (Decision.FloatFor, own-pool #10161),
+// or mv itself when there are neither, or when the enumerator no longer
+// offers the same cast.
+func (r *Runner) repaid(mv legal.Move, opts legal.Options, prices map[string]float64, floatFor string) legal.Move {
+	next, _ := uuid.Parse(floatFor)
+	if (len(prices) == 0 && next == uuid.Nil) || mv.Kind != legal.KindCast {
 		return mv
 	}
 	opts.Source = mv.Source
-	opts.KeepManaSources = func(_ legal.ManaKeepCast, c legal.TargetCandidate) float64 {
-		return prices[c.ID.String()]
+	if len(prices) > 0 {
+		opts.KeepManaSources = func(_ legal.ManaKeepCast, c legal.TargetCandidate) float64 {
+			return prices[c.ID.String()]
+		}
 	}
+	opts.FloatSpareFor = next
 	again := r.enumerate(func() []legal.Move { return legal.EnumerateForWithOptions(r.room.Game, r.seat, opts) })
 	for i := range again {
 		if sameCastBesidesLocks(mv, again[i]) {
@@ -47,7 +54,9 @@ func sameCastBesidesLocks(a, b legal.Move) bool {
 	if json.Unmarshal(a.Params, &pa) != nil || json.Unmarshal(b.Params, &pb) != nil {
 		return false
 	}
-	delete(pa, "locked_sources")
-	delete(pb, "locked_sources")
+	for _, k := range []string{"locked_sources", "float_for"} {
+		delete(pa, k)
+		delete(pb, k)
+	}
 	return maps.EqualFunc(pa, pb, func(x, y json.RawMessage) bool { return string(x) == string(y) })
 }

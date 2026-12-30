@@ -317,6 +317,17 @@ type ManaConfig struct {
 	// the plan's Wayta, Trainer Prodigy was never cast. On in
 	// DefaultConfig; off in BaselineConfig.
 	PlanCastKeepsNext bool
+	// PlanCastFloatsNext names, under PlanCastKeepsNext, the turn plan's
+	// next member to the engine's auto-tapper when the plan's first cast
+	// is made and no lock keeps that member payable
+	// (aiseat.Decision.FloatFor, legal.Options.FloatSpareFor;
+	// plan_float.go, own-pool #10161). The auto-tapper may then float a
+	// source's spare mana for it: Sol Ring pays Runic Armasaur's {1} and
+	// its second {C} pays Vorel of the Hull Clade's (seed 14710203). Off,
+	// the arena's `heuristic-without:PlanCastFloatsNext`, a lock could
+	// only keep Sol Ring whole and the plan's Vorel was stranded. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanCastFloatsNext bool
 	// ReserveTakesCreature has a KeepManaSources reserve take the bot's
 	// untapped mana creatures before its lands, so the cast pays from
 	// the lands and the creature taps only if the reserved card is cast
@@ -740,6 +751,8 @@ func manaDefaults(c *ManaConfig) {
 	// #8120: and a rock's payment keeps the card it ramps into.
 	c.RockKeepsRampTarget = true
 	c.PlanCastKeepsNext = true
+	// own-pool (#10161): and the next member may take a source's spare.
+	c.PlanCastFloatsNext = true
 	// #9602: a reserve takes the mana creature, the lands pay.
 	c.ReserveTakesCreature = true
 	// #9907: a reserve takes no mana its cost does not need.
@@ -879,6 +892,7 @@ func manaBaseline(c *ManaConfig) {
 	c.KeepManaSources = false
 	c.RockKeepsRampTarget = false
 	c.PlanCastKeepsNext = false
+	c.PlanCastFloatsNext = false
 	c.ReserveTakesCreature = false
 	c.KeepReserveNoSpill = false
 	c.KeepCountsFilters = false
