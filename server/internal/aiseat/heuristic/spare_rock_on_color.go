@@ -62,5 +62,9 @@ func (p *Policy) spareWantSkips(st *state) func(*protocol.CardView) bool {
 	if !p.cfg.SpareRockWantsOnColor {
 		return nil
 	}
-	return func(c *protocol.CardView) bool { return st.colorGap(c, "") > 0 }
+	return func(c *protocol.CardView) bool {
+		// bot379 (spare_rock_dead_reanimation.go): nor a reanimation
+		// spell with no creature card in any graveyard.
+		return st.colorGap(c, "") > 0 || st.reanimatesNothing(c)
+	}
 }
