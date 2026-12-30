@@ -11565,3 +11565,38 @@ attached to another (a zone change would unattach it), and any object with a sta
   it still asks. `TestAnthemWhileOwnCounterStaticsSwitchOnlyAtTheirCount` holds every declaration to its count.
 
 **Back-out.** Dropping `countersOnly` from `markRulesLocked` brings both prompts back.
+
+## Amendment 2026-12-30 (hundred and fifty-second) — Noxious Gearhulk's destroy and life (#9881) · Accepted · S75
+
+judged125 (#9881) found Noxious Gearhulk's enters trigger ("you may destroy another target creature. If a creature is
+destroyed this way, you gain life equal to its toughness") asking "The game can't yet compare Noxious Gearhulk's trigger
+with the others" beside Garruk's Uprising's draw (12500301 T9) and Agate Instigator's 1 damage to each opponent
+(12500304 T8). The row was a closure.
+
+- `FootprintStep.AmountFromTarget` marks a `FootprintGainLife` step whose amount is the toughness of the item's chosen
+  card target, read through the layers as the item resolves and before an earlier step destroys it. The check reads the
+  target and its characteristics (`charReads`), so a counter or pump on the target ties, and the gain counts as one of an
+  unknown amount. With no card target the row is refused. Every reader that refuses `AmountFromSubject` as an amount it
+  can't fold or compare refuses `AmountFromTarget` too (the cast-amount damage sparing, the counter threshold, the dies
+  return and land entry folds, the token-copy entry fold, the player-only step test and the keyword-blind test).
+- `effects.DestroyTargetGainItsToughness` declares `FootprintDestroyTargets` and then that gain, as if the destroy
+  happens. It does what the closure did: the target other than the source, its toughness read first, the life only if the
+  creature left the battlefield. The Gearhulk's "you may" is the plain CR 603.5 one, read as its "yes" (#7821).
+
+### What still asks
+
+- The Gearhulk beside a draw (Garruk's Uprising): the draw first shows its controller a card before the "you may" is
+  decided, so it asks with that sentence instead of "can't yet compare", as Rhystic Study beside Niv-Mizzet does.
+- The Gearhulk aimed at a creature another item in the batch counts, pumps or puts a counter on (Cathars' Crusade with
+  my own creature as the target): the life gained shows the order.
+- #9881's other rows: Hammer of Nazahn's attach and Valakut Exploration's end-step sweep need step kinds of their own.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_gearhulk_9881_test.go`: the Gearhulk beside Agate Instigator doesn't ask (on
+  develop it asked "can't yet compare Noxious Gearhulk's trigger"), destroys an opponent's 2/3 and gains 3. Beside
+  Garruk's Uprising, and beside Cathars' Crusade aimed at my own creature, it still asks, for a reason read off the
+  footprint.
+- `effects/tests/ex/footprint_conformance_test.go`: `DestroyTargetGainItsToughness`.
+
+**Back-out.** Putting the closure back on Noxious Gearhulk brings the prompt back.
