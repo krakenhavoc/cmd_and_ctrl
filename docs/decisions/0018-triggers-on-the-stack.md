@@ -11327,3 +11327,32 @@ Warriors (91204 t10).
   `LandCreaturesYouControlGetSourcePowerUntilEOT`.
 
 **Back-out.** Putting the closures back on Ukkima and Jyoti brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-fifth) — a SubtypesOnly static may give any land type (#10123) · Accepted · S75
+
+The hundred and fourth amendment (#8817) read past a `SubtypesOnly` static beside a set counted by creature type, on the
+promise that such a static gives only basic land types (`TestSubtypesOnlyStaticsGiveOnlyLandTypes`). The reason it is
+sound is wider than the promise: a land type is never a creature type (CR 205.3), so no set the check counts by creature
+type can gain or lose a member through one. The promise is now "only land types" (CR 205.3i's list, `game.IsLandType`),
+and the readers' comments say so. No reader changes: none of them names a land subtype.
+
+**Dune Chanter** ("lands you control and land cards you own that aren't on the battlefield are Deserts in addition to
+their other types") declares `SubtypesOnly` on both statics. Before, they read as card-type changes, so
+`boardPropsLocked` found the board open and `staysOnBattlefieldLocked` couldn't vouch for a finality permanent the batch
+doesn't write (trig166's replay: Nightmare Shepherd beside Dune Chanter, twice). A static that gives only a land type
+changes no toughness and makes no card a creature, so CR 122.1h's replacement can't come to apply.
+
+### What still asks
+
+- A finality permanent beside Dune Chanter and a static that lowers toughness (Night of Souls' Betrayal).
+- #10123's other causes: Marshal's Anthem declares no `Anthem` (declaring it changes what the bot casts first), and an
+  attachment's fixed bonus has no declared amount.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_finality_dune_chanter_10123_test.go`: Uro's pair beside Dune Chanter and a
+  finality permanent doesn't ask (on develop it asked) and gives the same game in both orders; with Night of Souls'
+  Betrayal it still asks; both Desert statics are declared.
+- `effects/tests/st/subtypes_only_land_types_8817_test.go`: a static declared `SubtypesOnly` gives only land types.
+
+**Back-out.** Taking `SubtypesOnly` off Dune Chanter's statics brings the prompts back.
