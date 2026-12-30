@@ -11328,7 +11328,7 @@ Warriors (91204 t10).
 
 **Back-out.** Putting the closures back on Ukkima and Jyoti brings the prompts back.
 
-## Amendment 2026-12-30 (hundred and forty-fifth) — Rampaging Ferocidon's ping and Overclocked Electromancer's doubling (#9992) · Accepted · S75
+## Amendment 2026-12-30 (hundred and forty-fifth) — Rampaging Ferocidon's ping, Overclocked Electromancer's doubling, and two seven-lands landfall rows (#9992) · Accepted · S75
 
 trig148's audit (#9992 section 2) found two closures that asked "The game can't yet compare X's trigger with the others"
 where the order couldn't change the game: Rampaging Ferocidon's entry ping beside Topography Tracker's Map and Llanowar
@@ -11347,6 +11347,12 @@ Generator's energy (148502 T8, 148503 T8).
   the power through `DoubledBy`, as the closure's `DoublePowerUntilEOT` did: it recomputes stale layers and does nothing
   for a source that isn't a creature on the battlefield any more, besides the same-object check it already had (CR
   400.7). Devilish Valet and War-Trained Slasher use the same step.
+- **Nissa, Vastwood Seer** and **Twists and Turns** (#9992 section 1, "whenever a land you control enters, if you control
+  seven or more lands, …") declare `EntryWatch{Land, YourControl}` through a new `effects.WithEntryLand`, as
+  `effects.Landfall` does. trig149 left them for their intervening "if", but that is read only once a land has entered
+  (CR 603.4): a batch that puts no land onto the battlefield can't trigger either row, whatever it does to the lands
+  already there. `TestEntryWatchRowsMatchOnlyTheirFilter` holds both. Both are now landfall rows (`IsLandfallRow`), which
+  they are.
 
 ### What still asks
 
@@ -11361,6 +11367,10 @@ Generator's energy (148502 T8, 148503 T8).
   trigger"), and the Bear's controller takes 1; beside a damage watcher it still asks, for a reason read off the
   footprint. The Electromancer attacking beside an each-opponent drain doesn't ask (on develop it asked) and ends at 4
   power; beside a counter on each creature I control it still asks.
+- `effects/tests/to/trigger_independence_seven_lands_9992_test.go`: an opponent's Nissa or Twists and Turns beside my
+  Tireless Tracker's Clue and Tatyova doesn't ask (on develop each asked "… watches permanents entering the
+  battlefield"); beside Life and Limb, which can make the Clue a land, it still asks.
 - `effects/tests/ex/footprint_conformance_test.go`: `DamageTheEnteringCreaturesController`.
 
-**Back-out.** Putting the closures back on the two rows brings the prompts back.
+**Back-out.** Putting the closures back on Ferocidon and the Electromancer, or dropping `WithEntryLand` from Nissa and
+Twists and Turns, brings the prompts back.
