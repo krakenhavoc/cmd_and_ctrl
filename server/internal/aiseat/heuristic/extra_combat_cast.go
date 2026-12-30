@@ -177,6 +177,8 @@ const (
 	extraCombatEachCombat = "each_combat"
 	// #8300: Seize the Day.
 	extraCombatOneTarget = "one_target"
+	// #8300: Karlach, Fury of Avernus (attack_untap_trigger.go).
+	extraCombatAttacking = "attacking"
 )
 
 // readied is c untapped and attacking nobody: how it stands as an added

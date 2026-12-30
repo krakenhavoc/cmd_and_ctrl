@@ -220,3 +220,59 @@ func landEntryReplacementSetAside(r *ReplacementEffect, entries batchEntries, ty
 	}
 	return !entries.mayLetALandEnter(uuid.Nil, false, typesChange())
 }
+
+// CreatureEntryScope is whose creature entries a replacement declaring
+// ReplacementEffect.CreatureEntriesOnly applies to (#9896). The zero value
+// declares nothing.
+type CreatureEntryScope int
+
+const (
+	// CreatureEntriesUndeclared is the zero value: the declaration is
+	// unset.
+	CreatureEntriesUndeclared CreatureEntryScope = iota
+	// CreatureEntriesYours is a creature entering under the source's
+	// controller.
+	CreatureEntriesYours
+	// CreatureEntriesNotYours is a creature entering under any player but
+	// the source's controller: an opponent, and conservatively a teammate.
+	CreatureEntriesNotYours
+)
+
+// creatureEntryReplacementSetAside reports a battlefield replacement the
+// reactor rule reads past for a batch (#9896): it declares
+// CreatureEntriesOnly, watches only zone moves, and the batch's entries
+// are all known and put no creature onto the battlefield on the declared
+// side of controller, the replacement's controller. A row whose one change
+// is "enters tapped" (Kinjalli's Sunwing) also reads past an entry known to
+// enter tapped already: tapping it changes nothing (CR 614.1c), and the
+// Modification is held to what Replace does. typesChange reports whether a
+// static on the board could give an entering token a card type it was not
+// printed with: then any entry might be a creature.
+func creatureEntryReplacementSetAside(r *ReplacementEffect, controller uuid.UUID, entries batchEntries, typesChange func() bool) bool {
+	if r.CreatureEntriesOnly == CreatureEntriesUndeclared || len(r.Watches) != 1 || r.Watches[0] != EventZoneMove || entries.unknown {
+		return false
+	}
+	tapsOnly := r.Modification.op == modificationEntersTapped
+	for _, e := range entries.entries {
+		switch r.CreatureEntriesOnly {
+		case CreatureEntriesYours:
+			if e.controller != controller {
+				continue
+			}
+		case CreatureEntriesNotYours:
+			if e.controller == controller {
+				continue
+			}
+		default:
+			return false
+		}
+		if tapsOnly && e.tapped {
+			continue
+		}
+		if !e.mayBeCreature(typesChange()) {
+			continue
+		}
+		return false
+	}
+	return true
+}

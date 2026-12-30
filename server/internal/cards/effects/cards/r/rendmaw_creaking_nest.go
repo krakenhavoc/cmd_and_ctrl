@@ -41,15 +41,16 @@ func init() {
 }
 
 // rendmawRow is the one printed trigger. Its entry half is Rendmaw's own
-// entry alone, so it declares OwnEntry (#9970).
+// entry alone, so it declares OwnEntry (#9970). Its body is a Do step
+// that declares the Birds' footprint (EachPlayerCreatesGoadedBird, #8680).
 func rendmawRow() game.TriggeredAbility {
 	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventCast, game.EventZoneMove}, rendmawTriggers,
 		"Rendmaw, Creaking Nest — each player creates a tapped 2/2 Bird, goaded for the rest of the game",
-		func(g *game.Game, item *game.StackItem) error {
-			return effects.Cmdr2S34EachPlayerCreatesGoadedBird(effects.NewContext(g, item))
-		})
+		effects.Do(effects.EachPlayerCreatesGoadedBird{}))
 	t.OwnEntry = true
-	return t
+	// Its zone moves are lands played (B20LandPlayed), so a token's entry
+	// or an exile is none it sees (#8680).
+	return effects.LandPlaysOnly(t)
 }
 
 // rendmawTriggers is "When Rendmaw enters" or "whenever you play a card

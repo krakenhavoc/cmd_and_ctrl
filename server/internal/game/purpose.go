@@ -1357,7 +1357,9 @@ type Purpose struct {
 	// the creatures untapped as it resolves, which it gives vigilance
 	// (Resurgence), or every creature its controller controls, which it
 	// untaps (#8300: Aggravated Assault's row), or the attackers untapped
-	// at each combat this turn (#8300: Full Throttle). Empty says nothing, and a
+	// at each combat this turn (#8300: Full Throttle), or the creatures
+	// attacking as a free attack trigger resolves, which it untaps (#8300:
+	// Karlach, Fury of Avernus). Empty says nothing, and a
 	// bot does not price the combat from it.
 	ExtraCombatAttackers ExtraCombatAttackers
 	// ExtraTurns is the extra turns its controller takes after this one
@@ -4705,4 +4707,14 @@ const (
 	// turn's first combat it has nothing to untap, so it is worth nothing
 	// there.
 	ExtraCombatOneTarget ExtraCombatAttackers = "one_target"
+	// ExtraCombatAttacking: the creatures attacking as it resolves, which
+	// it untaps, attack again in the added combat, and it costs nothing:
+	// a mandatory trigger of an attack declared in the turn's first combat
+	// (#8300: Karlach, Fury of Avernus's "Whenever you attack, if it's the
+	// first combat phase of the turn, untap all attacking creatures ...
+	// After this phase, there is an additional combat phase"). So an
+	// attack in that combat leaves each attacker untapped, as vigilance
+	// would. A trigger its controller may pay for (Hellkite Charger)
+	// declares "attacked" instead.
+	ExtraCombatAttacking ExtraCombatAttackers = "attacking"
 )

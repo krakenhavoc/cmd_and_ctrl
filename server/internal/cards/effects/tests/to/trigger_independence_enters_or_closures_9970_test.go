@@ -23,12 +23,13 @@ var d151EntersOrRows = [][3]string{
 
 // Each is already on the battlefield, so Beskir Shieldmate's Warrior
 // can't trigger it, and the Warrior beside Blood Artist's drain gives the
-// same game in every order. Unshakable Tail and Rendmaw still ask here,
-// for their other halves: the Tail's "a creature card is put into your
-// graveyard from your library" row and Rendmaw's land-play watch read
-// the token's zone move (#9874), which OwnEntry doesn't cover.
+// same game in every order. Unshakable Tail still asks here, for its
+// other half: its "a creature card is put into your graveyard from your
+// library" row reads the token's zone move (#9874), which OwnEntry
+// doesn't cover. Rendmaw's land-play watch declares LandPlaysOnly, read
+// with its own entry (#8680), so it no longer does.
 func TestATokenEnteringBesideAnEntersOrClosureRowDoesNotAsk(t *testing.T) {
-	for _, row := range d151EntersOrRows[:2] {
+	for _, row := range [][3]string{d151EntersOrRows[0], d151EntersOrRows[1], d151EntersOrRows[3]} {
 		g := t75ShieldmateDies(t, row)
 		me, opp := g.Seats[0], g.Seats[1]
 		life, oppLife := me.Life, opp.Life

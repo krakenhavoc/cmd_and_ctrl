@@ -35,9 +35,11 @@ func init() {
 		Name:         "Karlach, Fury of Avernus",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #8300: the added combat, and who attacks in it: every
+			// creature attacking as it resolves, untapped by it.
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && effects.IsFirstCombatPhase(g)
-			}, label, karlachUntapAndCombat)),
+			}, label, karlachUntapAndCombat)), game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatAttacking}),
 		},
 	})
 }

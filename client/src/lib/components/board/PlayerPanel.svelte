@@ -1746,6 +1746,42 @@
       display: none;
     }
   }
+  /* #10281: on a phone at a team table your panel is half the screen
+     (about 160px at 360), and the column left of your rail is narrower
+     than your command-zone chip ("CMD 1", ExileStrip): at 360 it is 24px,
+     and the chip ran on over your exile pile's label and count at the
+     foot of the rail. On a panel that narrow the chip's word goes over
+     its count in smaller type, with no gap before it, so even its
+     longest word ("exile") stays clear of the pile. An "N ready" badge
+     would not fit: it is a ready-coloured dot under the count instead,
+     and the chip's aria-label still says how many. A container query, so a
+     free-for-all's full-width panel keeps its chip as it is, and only
+     below 600px, where the chip is shown. */
+  @media (max-width: 599px) {
+    @container (max-width: 239px) {
+      .panel.self > .grid-bottom:has(> :global(.exile-strip)) {
+        gap: 0;
+      }
+      .panel.self > .grid-bottom > :global(.exile-strip > .strip-toggle) {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        height: auto;
+        min-height: 30px;
+        padding: 3px 2px;
+        border-radius: 9px;
+        font-size: 8.5px;
+        letter-spacing: 0;
+      }
+      .panel.self > .grid-bottom > :global(.exile-strip > .strip-toggle > .toggle-count.ready) {
+        min-width: 0;
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        font-size: 0;
+      }
+    }
+  }
   .panel.opponent {
     /* Upright opponent (the "next" seat) gets the medium scale — it
        has the tall row to itself. Scales by --card-scale-opponent

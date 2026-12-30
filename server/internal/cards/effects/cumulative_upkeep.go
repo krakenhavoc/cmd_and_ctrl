@@ -2,6 +2,7 @@ package effects
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 	"sync"
 
@@ -85,6 +86,12 @@ func CumulativeUpkeepPaying(label string, each UpkeepPayment, noun, plural strin
 		// check can read (CumulativeUpkeepStep's footprint).
 		t.Effect = Do(CumulativeUpkeepStep{Tail: ref, Mana: each.Mana})
 	}
+	if a := each.Action; a != nil && a.Kind == game.PayActionLife && a.Count > 0 && reflect.DeepEqual(*a, game.PayAction{Kind: game.PayActionLife, Count: a.Count}) &&
+		each.Mana == "" && each.Flips == 0 && each.Life == 0 {
+		// #9493: so is a payment of life alone (Morinfen's "Pay 1
+		// life").
+		t.Effect = Do(CumulativeUpkeepStep{Tail: ref, Life: a.Count})
+	}
 	return t
 }
 
@@ -112,9 +119,14 @@ func cumulativeUpkeepTrigger(label string, ref game.TailRef) game.TriggeredAbili
 // the announcement either answer makes
 // (game.FootprintAnnounceCumulativeUpkeep). A cumulative upkeep's own
 // mana (Snowfall's, CR 106.6) is mana the payment can spend like any other.
+//
+// Life is the other payment it reads (#9493): Life life for each age
+// counter, declared as game.FootprintMayPayLife over the source's age
+// counters in place of the mana step. A step has one of Mana and Life.
 type CumulativeUpkeepStep struct {
 	Tail game.TailRef
 	Mana string
+	Life int
 }
 
 func (s CumulativeUpkeepStep) Apply(ctx *Context) error {
@@ -122,12 +134,16 @@ func (s CumulativeUpkeepStep) Apply(ctx *Context) error {
 }
 
 func (s CumulativeUpkeepStep) footprints() ([]game.FootprintStep, bool) {
-	if s.Mana == "" || s.Tail.Key() == "" {
+	if (s.Mana == "") == (s.Life <= 0) || s.Tail.Key() == "" {
 		return nil, false
+	}
+	pay := game.FootprintStep{Kind: game.FootprintMayPayMana, ManaCost: s.Mana}
+	if s.Life > 0 {
+		pay = game.FootprintStep{Kind: game.FootprintMayPayLife, N: s.Life, Counter: game.CounterAge}
 	}
 	return []game.FootprintStep{
 		{Kind: game.FootprintCounterOnSource, Counter: game.CounterAge, N: 1},
-		{Kind: game.FootprintMayPayMana, ManaCost: s.Mana},
+		pay,
 		{Kind: game.FootprintSacrificeSource},
 		{Kind: game.FootprintAnnounceCumulativeUpkeep},
 	}, true
