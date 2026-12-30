@@ -49,7 +49,7 @@ func (st *state) sweepDeaths(sweeps []protocol.SweepView, x int, spares map[stri
 // X: an exile or a bounce is no death.
 func (st *state) sweepsKill(c *protocol.CardView, sweeps []protocol.SweepView, x int) bool {
 	// #9182 (doomed_twice.go): the copy of a sweep kills what is left.
-	if c = st.afterOriginal(c); c == nil {
+	if c = st.afterOriginal(c); c == nil || st.sweepOutOfRange(c) {
 		return false
 	}
 	for k := range sweeps {

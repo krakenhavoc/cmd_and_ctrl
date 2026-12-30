@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -66,6 +67,11 @@ func (p *Policy) ownDeathDrainValue(st *state, dead map[string]bool) (v float64,
 	// drainTargetValue aims them.
 	var low *SeatEval
 	opps := st.oneLifeEach(st.opps)
+	if st.sweepDeathsInRange {
+		// #10329 (emperor_range.go): CR 801.10, a drain reaches no
+		// opponent out of the bot's range.
+		opps = slices.DeleteFunc(slices.Clone(opps), func(o *SeatEval) bool { return st.outOfMyRange(o.ID) })
+	}
 	for _, o := range opps {
 		if !o.Eliminated && !o.CantLoseLife && !o.NoDamage && (low == nil || o.Life < low.Life) {
 			low = o
