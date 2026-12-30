@@ -71,6 +71,9 @@ func (st *state) sweepMayKill(sweeps []protocol.SweepView, x int, spares, sure m
 // what sweepShare alone knows is spared (a subtype, an X below its floor)
 // is spared here.
 func (st *state) sweepsMayKill(c *protocol.CardView, sweeps []protocol.SweepView, x int) bool {
+	if st.sweepOutOfRange(c) {
+		return false
+	}
 	for k := range sweeps {
 		s := &sweeps[k]
 		if sweepIsDeath(s) && st.sweepRemoves(c, s, st.me, x) > 0 && st.sweepShare(c, s, x) > 0 {
