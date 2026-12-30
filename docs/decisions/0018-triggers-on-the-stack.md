@@ -11433,3 +11433,36 @@ changes no toughness and makes no card a creature, so CR 122.1h's replacement ca
 - `effects/tests/st/subtypes_only_land_types_8817_test.go`: a static declared `SubtypesOnly` gives only land types.
 
 **Back-out.** Taking `SubtypesOnly` off Dune Chanter's statics brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and forty-ninth) — Oran-Rief Hydra's "if that land is a Forest" (#8724) · Accepted · S75
+
+Oran-Rief Hydra's landfall puts one +1/+1 counter on it, or two when the land that entered is a Forest. The count
+depends on the triggering land's subtypes, and no `FootprintCond` read the object a triggering event names, so the row
+was a closure and asked "can't yet compare Oran-Rief Hydra's trigger" beside every other landfall trigger (trig101's
+audit; trig174 named the missing condition).
+
+`FootprintCondEnteredSubtype` (`entered_subtype`) is a subtype of the object the item's triggering event names. The
+check reads that object (`reads`, from `Trigger.Object` or the event's card), so a step that changes or moves it
+conflicts; it sets `ownReads`, since it reads its own event; and it reads the board while a static on the board can
+change subtypes (`boardChangesTypesLocked`), as `FootprintCondSourceSize` does for types. An item with no triggering
+event is refused. `effects.EnteredHasSubtype{Subtype}` is its `Condition`, read as the item resolves (the subtype a word
+of the source's text, CR 612.2). Oran-Rief Hydra is now
+`Do(IfElse{Cond: EnteredHasSubtype{"Forest"}, Then: CounterOnThis{+1/+1, 2}, Else: CounterOnThis{+1/+1, 1}})`.
+
+### What still asks
+
+- Oran-Rief Hydra beside an item that changes or moves the land that entered (Amulet of Vigor's untap of a tapped
+  land), or beside one that writes the Hydra, as any counter on its source does.
+- Undergrowth Champion (its prevention shield) and the rest of #8724's rows.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_oran_rief_hydra_8724_test.go`: the Hydra beside Courser of Kruphix's gain or
+  Rampaging Baloths' Beast, with a Forest and with an Island entering, doesn't ask (on develop all four asked "can't yet
+  compare Oran-Rief Hydra's trigger"), and gets two counters for the Forest, one for the Island.
+- `game/trigger_condition_entered_subtype_8724_test.go`: the condition reads the entered land and its own event, not the
+  board; a gain or a token beside it doesn't conflict, a counter on the land does; with no triggering event it is
+  refused.
+- `effects/tests/ex/footprint_conformance_entered_subtype_8724_test.go`: `If:the entered object's subtype`.
+
+**Back-out.** Putting the closure back on Oran-Rief Hydra brings the prompts back.
