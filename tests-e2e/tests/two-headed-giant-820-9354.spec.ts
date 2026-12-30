@@ -59,9 +59,16 @@ test("820px: every top bar button and every card in a teammate's hand is in reac
   let alice: JoinedPlayer | null = null;
   const admins: Awaited<ReturnType<typeof openAdminClient>>[] = [];
   try {
-    alice = await joinAsPlayer(browser, game.id, game.invite_token!, "Alice", undefined, {
-      viewport: { width: 820, height: 1180 },
-    });
+    // Tips off: a first-use tip opens over the expanded board's corner,
+    // after the page has settled, and covers the teammate's hand (#9962).
+    alice = await joinAsPlayer(
+      browser,
+      game.id,
+      game.invite_token!,
+      "Alice",
+      { help: { tipsOff: true } },
+      { viewport: { width: 820, height: 1180 } },
+    );
     const ids = [alice.playerID];
     for (const n of ["Bob", "Carol", "Dave"])
       ids.push((await joinViaAPI(game.id, game.invite_token!, n)).player_id);
@@ -90,9 +97,6 @@ test("820px: every top bar button and every card in a teammate's hand is in reac
     await expect(page.locator("header.bar").getByLabel(L.reportABug)).toBeAttached();
     expect.soft(await unreachable(page), "bar buttons out of reach").toEqual([]);
 
-    // The tutorial tip, on a first visit, sits over the expanded board's corner.
-    const tip = page.getByRole("button", { name: "Hide tips" });
-    if (await tip.isVisible()) await tip.click();
     await page.getByRole("button", { name: "Expand Bob's board" }).click();
     const hand = page.locator(".panel.expanded").getByLabel(L.teammateHand, { exact: true });
     await expect(hand.locator(".card")).toHaveCount(7);
