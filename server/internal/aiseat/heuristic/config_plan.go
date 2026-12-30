@@ -66,9 +66,17 @@ type PlanConfig struct {
 	// LoyaltyBeforeCast activates the best free plus loyalty ability
 	// before an instant or a sorcery that declares no sweep in the bot's
 	// own sorcery-speed window (loyalty_before_cast.go, #7088): Elspeth's
-	// +1 before Despark. On in DefaultConfig; off in BaselineConfig and
-	// the arena's `heuristic-loyaltyaftercast`.
+	// +1 before Despark, and, with an opponent's mana open, before a
+	// permanent spell when the plus is self-contained (#9994,
+	// LoyaltyBeforePermanentCast). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-loyaltyaftercast`.
 	LoyaltyBeforeCast bool
+	// LoyaltyBeforePermanentCast extends LoyaltyBeforeCast to a permanent
+	// spell when an opponent holds open mana and the plus is
+	// self-contained (loyalty_before_cast.go, #9994): Ugin, Eye of the
+	// Storms's +2 before Liliana, Dreadhorde General. On in DefaultConfig;
+	// off in BaselineConfig.
+	LoyaltyBeforePermanentCast bool
 	// PriceFirstMainRows reads a row that fires at the beginning of its
 	// controller's first main phase (Black Market Connections) as an engine
 	// row, less the life it costs (first_main_rows.go, #7654). On in
@@ -430,6 +438,8 @@ func planDefaults(c *PlanConfig) {
 	c.FreeBeforeHold = true
 	// #7088: a free plus ability before a cast.
 	c.LoyaltyBeforeCast = true
+	// #9994: and before a permanent spell, with an opponent's mana open.
+	c.LoyaltyBeforePermanentCast = true
 	c.PriceFirstMainRows = true
 	// #7634: the rest of the hand before Windfall.
 	c.PlanHandDiscardsLast = true
@@ -504,6 +514,7 @@ func planBaseline(c *PlanConfig) {
 	c.PlanSweepsPaidFirst = false
 	c.FreeBeforeHold = false
 	c.LoyaltyBeforeCast = false
+	c.LoyaltyBeforePermanentCast = false
 	c.PriceFirstMainRows = false
 	c.PlanHandDiscardsLast = false
 	c.PlanStormLast = false
