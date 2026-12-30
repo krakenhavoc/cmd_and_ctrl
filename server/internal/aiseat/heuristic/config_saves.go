@@ -360,6 +360,13 @@ type SaveConfig struct {
 	// `heuristic-without:ActivateReadsWard` and
 	// `heuristic-without:WardReadsAttached`.
 	ActivateReadsWard bool
+	// ActivateReadsWardAnswer declines, beside ActivateReadsWard, an
+	// activation whose pick's ward asks for life the bot would then decline
+	// to pay, as CastReadsWardAnswer does a cast (ward_activate.go,
+	// #10223, data175: Bounty Board at Valgavoth's "Ward—Pay 2 life", declined at
+	// 21 life three times in seed 17510200). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:ActivateReadsWardAnswer`.
+	ActivateReadsWardAnswer bool
 
 	WardReadsAttached bool
 	// WardReadsLostGrant leaves out a ward WardReadsAttached would read when
@@ -473,6 +480,7 @@ func saveDefaults(c *SaveConfig) {
 	c.CastReadsWard = true
 	// #7829 (ward_activate.go, ward_targets.go).
 	c.ActivateReadsWard = true
+	c.ActivateReadsWardAnswer = true
 	c.WardReadsAttached = true
 	// #9608: and none of a grant the creature has lost.
 	c.WardReadsLostGrant = true
@@ -565,6 +573,7 @@ func saveBaseline(c *SaveConfig) {
 	c.MazeAimsAtMe = false
 	c.CastReadsWard = false
 	c.ActivateReadsWard = false
+	c.ActivateReadsWardAnswer = false
 	c.WardReadsAttached = false
 	c.WardReadsLostGrant = false
 	c.ShieldsStand = false

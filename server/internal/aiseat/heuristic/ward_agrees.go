@@ -105,6 +105,16 @@ func (p *Policy) castWardDeclined(st *state, m legal.Move, card *protocol.CardVi
 	if !p.cfg.CastReadsWardAnswer || st.myEval == nil || card == nil || card.CantBeCountered {
 		return false
 	}
+	removes := p.cfg.WardPaysForRemoval && (card.Purpose.Declares("remove") || p.cfg.WardPaysForHarm && answersHost(card))
+	return p.wardLifeDeclined(st, m, targets, removes)
+}
+
+// wardLifeDeclined reports whether one of m's picks is an opposing permanent
+// whose ward asks for life the bot's confirm would then decline (choices.go):
+// removes says the item on the stack would be priced as the bot's own
+// removal there (wardOwnRemovalValue), so the pick's worth is on the accept
+// side.
+func (p *Policy) wardLifeDeclined(st *state, m legal.Move, targets []targetRef, removes bool) bool {
 	for _, t := range targets {
 		if t.Kind == "player" {
 			continue
@@ -119,7 +129,7 @@ func (p *Policy) castWardDeclined(st *state, m legal.Move, card *protocol.CardVi
 			return true
 		}
 		accept := 1 + p.cfg.LifePayoff*float64(n) - st.w.LifeCostValue(life, n)
-		if p.cfg.WardPaysForRemoval && (card.Purpose.Declares("remove") || p.cfg.WardPaysForHarm && answersHost(card)) {
+		if removes {
 			accept += max(p.wardedPickValue(st, c.InstanceID), 0)
 		} else {
 			// #9036 (confirm_life_attack.go): the ward's plain confirm
