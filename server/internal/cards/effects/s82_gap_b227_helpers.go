@@ -28,6 +28,9 @@ func interveningIfYou(cond Condition, test func(g *game.Game, you uuid.UUID) boo
 	// #8687: the wrapped condition is no longer Self, so the registry could
 	// not see that the row is still its own entry's alone.
 	t.Enters = IsWhenThisEntersRow(t)
+	// trig184: the wrapped condition is an "and", so a row that saw only
+	// its own object's damage still does (Kiyomaro, First to Stand).
+	t.DamageWatch.BySelf = t.DamageWatch.BySelf || DamageBySelfOf(t)
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 		return source != nil && test(g, source.Controller) && (when == nil || when(ev, source, lki, g))

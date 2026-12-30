@@ -25,7 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithDamageBySelf(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Kind == game.EventDealDamage && ev.Source == source.InstanceID && ev.Amount > 0 && g.PlayerByIDForEffect(ev.Target) != nil
 			}, "Barbed Shocker — that player discards all the cards in their hand, then draws that many cards",
 				func(g *game.Game, item *game.StackItem) error {
@@ -35,7 +35,7 @@ func init() {
 						return err
 					}
 					return effects.DrawCards{Player: victim, N: n}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Clambassadors",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithDamageBySelf(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Source == source.InstanceID && ev.Amount > 0 && g.PlayerByIDForEffect(ev.Target) != nil
 			}, "Clambassadors — choose an artifact, creature, or land you control; that player gains control of it",
 				func(g *game.Game, item *game.StackItem) error {
@@ -43,7 +43,7 @@ func init() {
 						Keyed: clambassadorsChosen,
 						Carry: []uuid.UUID{item.Trigger.Event.Target},
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

@@ -71,10 +71,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, vesselOfTheAllConsumingDealtDamage,
+			effects.WithDamageBySelf(effects.WithAtBatchEnd(effects.On(game.EventDealDamage, vesselOfTheAllConsumingDealtDamage,
 				"Vessel of the All-Consuming — put a +1/+1 counter on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-				effects.ThatMuchDamageDealtAtLeast(1)),
+				effects.ThatMuchDamageDealtAtLeast(1))),
 			effects.InterveningIf(effects.CondBoard{
 				Name: "it has dealt 10 or more damage to that player this turn",
 				Test: func(ctx *effects.Context) bool {
