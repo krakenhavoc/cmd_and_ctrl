@@ -139,8 +139,10 @@ func starKingmakerInput(t *testing.T, on bool) string {
 	c := heuristic.DefaultConfig()
 	c.HoldInstantRemoval = false
 	c.StarKingmakerSeat = on
-	// Seat 1 is also an ally of convenience: off is both switches off.
+	// Seat 1 is also an ally of convenience: off is every switch that
+	// spares one off (StarAllyChipAttacks too, #10183).
 	c.StarSparesAllies = on
+	c.StarAllyChipAttacks = on
 	d := decide(t, heuristic.NewWithConfig(c), in)
 	t.Logf("on=%v: %s", on, d.Reason)
 	return chose(t, in, d)
@@ -236,6 +238,8 @@ func TestStarBotPlansNoKillAtAnAllyOfConvenience(t *testing.T) {
 		c := heuristic.DefaultConfig()
 		c.HoldInstantRemoval = false
 		c.StarSparesAllies = on
+		// #10183: the chip-attack switch would hide the race as well.
+		c.StarAllyChipAttacks = on
 		d := decide(t, heuristic.NewWithConfig(c), in)
 		t.Logf("on=%v: %s", on, d.Reason)
 		return chose(t, in, d) + " | " + d.Reason
