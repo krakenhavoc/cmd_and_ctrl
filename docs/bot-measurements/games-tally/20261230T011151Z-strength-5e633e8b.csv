@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T01:11:51Z,strength,feat/bot-r11-bot347-3@053d3fed20cc,"preview-nauctis-sea-monsters,simic-ramp,mono-black-aristocrats,izzet-spellslinger",4,12,0,heuristic vs heuristic-without:RemovalReadsGrantedMana
