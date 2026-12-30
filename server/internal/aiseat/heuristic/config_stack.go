@@ -50,6 +50,14 @@ type StackConfig struct {
 	// Denial kept up over an equip at 1 life. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolifeguard`.
 	CounterGuardsLife bool
+	// CounterGuardsSignature holds a counterspell at KillGuardValue while
+	// an opponent's castable team-pump signature spell (Overrun in its
+	// command zone, its Oathbreaker on the battlefield) turns that
+	// opponent's next attack into the bot's death (signature_guard.go,
+	// #10179): Swan Song kept up over Hangarback Walker. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CounterGuardsSignature`.
+	CounterGuardsSignature bool
 	// CounterReanimations prices a counter at an opponent's spell with a
 	// declared reanimation (Dread Return, Reanimate) at no less than the
 	// body it returns, times the leader boost (counter_puts.go, #7203).
@@ -477,6 +485,8 @@ func stackDefaults(c *StackConfig) {
 	c.KillGuardValue = 8.0
 	// #6770: and against a creature whose enter payoffs kill it.
 	c.CounterGuardsLife = true
+	// #10179: and against an opponent's signature Overrun.
+	c.CounterGuardsSignature = true
 	c.CounterReanimations = true
 	// data31: not while its own counter keeps the permanent.
 	c.SalvageYieldsToOwnAnswer = true
@@ -549,6 +559,7 @@ func stackBaseline(c *StackConfig) {
 	c.ReadsManaValueCounters = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
+	c.CounterGuardsSignature = false
 	c.CounterReanimations = false
 	c.SalvageYieldsToOwnAnswer = false
 	c.CounterOpposingShields = false

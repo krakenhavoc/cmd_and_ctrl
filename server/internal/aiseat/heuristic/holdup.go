@@ -616,6 +616,11 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 				// whose enter payoffs kill it (life_guard.go).
 				v, chance = max(v, gv), max(chance, gc)
 			}
+			if gv, gc, ok := p.signatureGuard(st); ok {
+				// #10179: against an opponent's signature Overrun
+				// (signature_guard.go).
+				v, chance = max(v, gv), max(chance, gc)
+			}
 			if chance <= 0 || v <= 0 {
 				continue
 			}
