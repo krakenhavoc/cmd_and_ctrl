@@ -22,9 +22,9 @@ func init() {
 		Name:         "Spitfire Lagac",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Spitfire Lagac — 1 damage to each opponent", game.LandfallPayoff{DamageEachOpponent: 1}, func(g *game.Game, item *game.StackItem) error {
-				return effects.DamageToEachOpponent(g, item, 1)
-			}),
+			effects.LandfallPaying("Spitfire Lagac — 1 damage to each opponent", game.LandfallPayoff{DamageEachOpponent: 1},
+				// #8724: declared, so the order prompt can compare it.
+				effects.Do(effects.DamageEachOpponent{N: 1})),
 		},
 	})
 }

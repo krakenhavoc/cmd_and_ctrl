@@ -25,17 +25,12 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Guul Draz Overseer — other creatures you control get +1/+0 until end of turn, +2/+0 if that land is a Swamp",
-				func(g *game.Game, item *game.StackItem) error {
-					power := 1
-					if effects.S82OldB309EnteredLandIs(g, item, "Swamp") {
-						power = 2
-					}
-					ctx := effects.NewContext(g, item)
-					return effects.BoostUntilEOT{
-						Match: effects.And(effects.Creature(), effects.YouControl(), effects.NotSelf(ctx.Source())), Power: power,
-						Label: "Guul Draz Overseer — other creatures get +P/+0",
-					}.Apply(ctx)
-				}),
+				// #8724: declared, so the order prompt can compare it.
+				effects.Do(effects.IfElse{
+					Cond: effects.EnteredHasSubtype{Subtype: "Swamp"},
+					Then: []effects.Applier{effects.PumpEachCreatureYouControl{Power: 2, Others: true, Label: "Guul Draz Overseer — other creatures get +P/+0"}},
+					Else: []effects.Applier{effects.PumpEachCreatureYouControl{Power: 1, Others: true, Label: "Guul Draz Overseer — other creatures get +P/+0"}},
+				})),
 		},
 	})
 }
