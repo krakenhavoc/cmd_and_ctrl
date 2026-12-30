@@ -26,7 +26,7 @@ func playerOnlyStep(s FootprintStep) bool {
 	case FootprintDraw, FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintTargetPlayerLosesLife:
 		return true
 	case FootprintGainLife:
-		return !s.AmountFromSubject
+		return !s.AmountFromSubject && !s.AmountFromTarget
 	}
 	return false
 }

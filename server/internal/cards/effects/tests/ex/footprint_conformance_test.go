@@ -529,6 +529,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageTheEnteredPermanent:lethal": {step: effects.DamageTheEnteredPermanent{N: 3}, subject: true},
 	// #8487: Bladegriff Prototype's destroy, on the opponent's creature.
 	"DestroyChosenTarget": {step: effects.DestroyChosenTarget{}, target: true},
+	// #9881: Noxious Gearhulk's destroy, then life equal to the toughness.
+	"DestroyTargetGainItsToughness": {step: effects.DestroyTargetGainItsToughness{}, target: true},
 	// #8538: Amulet of Vigor's "untap it".
 	"UntapTheEntered": {step: effects.UntapTheEntered{}, subject: true, tappedSubject: true},
 

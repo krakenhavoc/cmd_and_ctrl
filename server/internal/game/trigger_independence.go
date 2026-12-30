@@ -1090,6 +1090,13 @@ type FootprintStep struct {
 	// once it has left, the amount is its frozen last-known value and
 	// nothing another item does can change it (#3013).
 	AmountFromSubject bool
+	// AmountFromTarget marks a FootprintGainLife step whose amount is the
+	// toughness, through the layers as the item resolves, of the card the
+	// item targets, read before an earlier step of the item destroys it
+	// (Noxious Gearhulk's "If a creature is destroyed this way, you gain
+	// life equal to its toughness", #9881). The check reads the target and
+	// its characteristics, so a pump or counter on it ties. N is unused.
+	AmountFromTarget bool
 	// AmountFromSourcePower marks a FootprintDamageEachOpponent step
 	// whose amount is the item's source's power through the layers as
 	// the item resolves (Giggling Skitterspike: "it deals damage equal
@@ -4575,6 +4582,17 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 			s.N = n
 		}
+		if s.AmountFromTarget {
+			// The toughness is read off the chosen card target (#9881):
+			// with none, there is nothing to read and the row is refused.
+			if len(targets) == 0 {
+				return false
+			}
+			for _, id := range targets {
+				a.reads[id] = true
+			}
+			a.charReads = true
+		}
 		if s.AmountFromSubject {
 			a.ownReads = true
 			if t.Trigger == nil || t.Trigger.Object == nil {
@@ -4590,7 +4608,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if a.gains == nil {
 			a.gains = map[uuid.UUID][]int{}
 		}
-		if s.AmountFromSubject || s.N <= 0 {
+		if s.AmountFromSubject || s.AmountFromTarget || s.N <= 0 {
 			a.gains[you] = append(a.gains[you], -1)
 		} else {
 			a.gains[you] = append(a.gains[you], s.N)
@@ -9043,7 +9061,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromTarget || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {
