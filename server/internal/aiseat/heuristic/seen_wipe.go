@@ -60,6 +60,13 @@ func (st *state) seenWipe(seat string) (*protocol.SweepView, int) {
 			}
 		}
 	}
+	// #9263: and one its grant lets it cast from exile (seen_exile.go).
+	plays := st.seenExilePlays(seat, exileByNextTurn)
+	for j := range plays {
+		if sw, x, ok := st.seenWipeCastable(seat, &plays[j]); ok {
+			return sw, x
+		}
+	}
 	return nil, 0
 }
 

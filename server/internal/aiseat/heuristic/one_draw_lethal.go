@@ -162,6 +162,11 @@ func (st *state) oneDrawLethalChance(seat string, gap, attackers int) (chance fl
 		known++
 		seen = max(seen, oneCardReach(c, attackers))
 	}
+	top := st.oneDrawKnownTop(pv)
+	if top != nil {
+		// #9263: its next draw is public; it counts as a seen card.
+		seen = max(seen, oneCardReach(top, attackers))
+	}
 	if seen >= gap {
 		return counterKnownShare, seen
 	}
@@ -173,7 +178,7 @@ func (st *state) oneDrawLethalChance(seat string, gap, attackers int) (chance fl
 		d = oneDrawReachRG
 	}
 	n := max(o.Hand-known, 0)
-	if o.Library > 0 {
+	if o.Library > 0 && top == nil {
 		n++
 	}
 	if n == 0 {
