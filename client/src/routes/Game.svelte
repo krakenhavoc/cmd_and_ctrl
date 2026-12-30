@@ -1,5 +1,6 @@
 <script lang="ts">
   import { refusalText } from "../lib/refusalText";
+  import { countsCommanderDamage } from "../lib/formats";
   import Wordmark from "../lib/components/Wordmark.svelte";
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { get } from "svelte/store";
@@ -3987,7 +3988,8 @@
     seated: dockShown,
     eliminated: viewerEliminated,
     gameEnded,
-    commanders: !view?.no_commanders,
+    // #10219: the tooltip's commander damage, absent at an Oathbreaker table.
+    commanders: !view?.no_commanders && countsCommanderDamage(view?.settings?.format),
     drawKey: keyHint(keys.drawCard) ? formatChord(keys.drawCard, mac) : "",
     drawTitle: `draw a card${keyHint(keys.drawCard)}`,
     canManage,
