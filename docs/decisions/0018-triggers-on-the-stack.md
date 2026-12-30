@@ -11972,3 +11972,30 @@ so the check read any write, and any card leaving a graveyard, as something that
   its output couldn't change. It no longer asks (a new subtest), and Coat of Arms is the stand-in now, with its sentence.
 
 **Back-out.** Dropping `PerObject` from `TribalAnthem` brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and sixty-third) — umbra armor beside a batch that destroys nothing it protects (#9896) · Accepted · S75
+
+trig132's audit (#9896) found Snake Umbra asking "Snake Umbra watches cards changing zones" beside Thopter Engineer's
+offspring copy and its Thopter (13502 t8). Umbra armor is a replacement that watches zone moves, so the reactor rule
+counted it for every batch that moved a card, though it applies only to a destruction of its Aura's host (CR 702.89a).
+
+- `footprintDestroyableLocked`, which every described step that destroys asks (`FootprintDestroyTargets`,
+  `FootprintDamageSubject`'s lethal damage, the damage steps that may kill), now also refuses a permanent with an Aura on
+  it that has umbra armor, its own or granted (`UmbraArmorAurasForEffect`). That is the regeneration shield's precedent
+  (#8487): the step can't say what a replaced destruction does, so the item asks.
+- The reactor rule then reads past a battlefield replacement marked `UmbraArmor`, and Umbra Mystic's `GrantsUmbraArmor`
+  row, when the batch's entries are known: no described step of the batch can destroy a permanent umbra armor protects.
+
+### What still asks
+
+- A described destroy of, or lethal damage to, a permanent with umbra armor: the step is refused.
+- #9896's Nissa, Who Shakes the World row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_snake_umbra_9896_test.go`: Noxious Gearhulk's destroy of an opponent's Bear beside
+  Agate Instigator, with Snake Umbra on another creature, doesn't ask (on develop it asked "Snake Umbra watches cards
+  changing zones"). With Snake Umbra on the Bear it still asks, and the Umbra is destroyed instead of the Bear.
+
+**Back-out.** Taking the umbra armor check out of `footprintDestroyableLocked` and the reactor rule brings the prompt
+back.
