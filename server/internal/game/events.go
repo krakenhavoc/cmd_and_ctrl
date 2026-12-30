@@ -2220,6 +2220,14 @@ type Event struct {
 	OldZone ZoneKind `json:"old_zone,omitempty"`
 	NewZone ZoneKind `json:"new_zone,omitempty"`
 
+	// CounteredTo is where an EventCounterSpell's card really went: its
+	// owner's graveyard, or the command zone, exile, a library or a hand
+	// when something sent it there instead (#10207). The log reads it to
+	// say so. It is not OldZone / NewZone on purpose: the layer listener
+	// and the zone-keyed watchers read those, and a counter has always
+	// reached them without zones.
+	CounteredTo ZoneKind `json:"countered_to,omitempty"`
+
 	// EnteredFrom is the zone an EventETB's permanent came from, and
 	// EnteredFromOwner that zone's owner (ADR 0113, amendment
 	// 2026-10-08): "enters from YOUR graveyard" compares the owner to the
