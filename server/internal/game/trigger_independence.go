@@ -6034,16 +6034,18 @@ func (g *Game) footprintDamageMayKillLocked(id uuid.UUID, n int, deathtouch bool
 }
 
 // footprintDestroyableLocked reports a permanent whose destruction is
-// only a move to its owner's graveyard, as far as its own state says: no
-// regeneration shield, which would tap it and remove it from combat
-// instead (CR 701.19a). A replacement printed on another permanent
-// (umbra armor) is the reactor rule's, which sees every catalog
-// replacement watching the zone move (#8487).
+// only a move to its owner's graveyard: no regeneration shield, which
+// would tap it and remove it from combat instead (CR 701.19a), and no
+// Aura on it with umbra armor, own or granted, which would destroy the
+// Aura instead (CR 702.89a, UmbraArmorAurasForEffect). Every described
+// step that destroys asks it, so the reactor rule reads past umbra armor
+// for a batch that is read step by step (#9896: Snake Umbra beside a
+// token copy and its Thopter).
 //
 // Caller must hold g.mu.
 func (g *Game) footprintDestroyableLocked(id uuid.UUID) bool {
 	c := findBattlefieldCard(g, id)
-	return c == nil || c.RegenerationShields == 0
+	return c == nil || (c.RegenerationShields == 0 && g.UmbraArmorAurasForEffect(id) == 0)
 }
 
 // effectManaReplacedLocked reports a replacement on the board that would
@@ -7528,6 +7530,14 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				// made each token or zone-moving batch ask until
 				// 2026-10-14.
 				if r.EntryOnly && z == g.Battlefield {
+					continue
+				}
+				// Umbra armor replaces only a destruction of its Aura's
+				// host (CR 702.89a), and Umbra Mystic's grant only hands
+				// it out. Every described step that destroys refuses a
+				// permanent with umbra armor (footprintDestroyableLocked),
+				// so a batch read step by step destroys none (#9896).
+				if (r.UmbraArmor || r.GrantsUmbraArmor) && z == g.Battlefield && !entries.unknown {
 					continue
 				}
 				// A replacement that only scales the amount of each
