@@ -212,3 +212,52 @@ func TestAttackPlansReadSeenRemoval(t *testing.T) {
 		})
 	}
 }
+
+// #9967 window 2: the ordinary attack price reads a seen fog. Seat 1 on 10
+// with Holy Day seen and a Plains open: the Bear's "undefended" attack,
+// priced on its damage and on next turn's kill, gave up its block
+// against seat 2 for nothing, and stays home. On 7 the wide swing sent
+// both creatures for "8 through" and passes too. With the Plains tapped
+// or the Holy Day unseen, the switch changes nothing.
+func TestAttackPriceReadsASeenFog(t *testing.T) {
+	const giant = "Attack Seat1 with " + "10000000-0000-0000-0000-000000000010"
+	tapPlains := func(in aiseat.Input) {
+		for i := range in.View.Battlefield.Cards {
+			if c := &in.View.Battlefield.Cards[i]; c.Name == "Plains" {
+				c.Tapped = true
+			}
+		}
+	}
+	for _, tc := range []struct {
+		name    string
+		in      func() aiseat.Input
+		on, off string // "" is the pass
+	}{
+		{"seen Holy Day, 10 life", func() aiseat.Input {
+			return seenRaceTable(t, 9, 10, false, holyDay(cardID(40), 1, true))
+		}, "", bearAtSeat1},
+		{"seen Holy Day, wide swing at 7", func() aiseat.Input {
+			return seenAttackTable(t, 7, 1, 0, false, holyDay(cardID(40), 1, true))
+		}, "", giant},
+		{"seen Holy Day, Plains tapped, 10 life", func() aiseat.Input {
+			in := seenRaceTable(t, 9, 10, false, holyDay(cardID(40), 1, true))
+			tapPlains(in)
+			return in
+		}, giant, giant},
+		{"Holy Day not seen, 10 life", func() aiseat.Input {
+			return seenRaceTable(t, 9, 10, false, holyDay(cardID(40), 1, false))
+		}, giant, giant},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := tc.in()
+			on := decide(t, seenAttackPolicy(nil), in)
+			if got := chose(t, in, on); !matches(got, tc.on) {
+				t.Errorf("on: chose %q (%s), want %q", got, on.Reason, orPass(tc.on))
+			}
+			off := decide(t, seenAttackPolicy(func(c *heuristic.Config) { c.AttackPriceReadsSeenFog = false }), in)
+			if got := chose(t, in, off); !matches(got, tc.off) {
+				t.Errorf("off: chose %q (%s), want %q", got, off.Reason, orPass(tc.off))
+			}
+		})
+	}
+}

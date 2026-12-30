@@ -671,6 +671,12 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		// #7351: the attacker's own hit triggers, where it connects
 		// (attack_hit_triggers.go).
 		hit := p.hitTriggerValue(st, atk, reason)
+		// #9967: no damage connects into a seen fog (seen_fog_attack.go).
+		fogged := !push[ap.Target] && p.foggedAttack(st, ap.Target)
+		if fogged {
+			v, hit = min(v, 0), 0
+			reason += foggedAttackNote
+		}
 		// #7644: a creature at home turns it face up (face_up_tapper.go).
 		faceUp := p.faceUpAttackGain(st, atk, reason)
 		if pressed {
@@ -709,7 +715,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		} else if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"
-		} else if (p.cfg.ThreatWeightedAttacks || p.cfg.SpreadAttacks) && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
+		} else if !fogged && (p.cfg.ThreatWeightedAttacks || p.cfg.SpreadAttacks) && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
 			// #3615: the damage is worth what it does to the table.
 			f := 1.0
 			if p.cfg.ThreatWeightedAttacks {
@@ -729,7 +735,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		}
 		// #7225: a hit on the monarch or the initiative takes it
 		// (crown_attack.go).
-		if !push[ap.Target] {
+		if !push[ap.Target] && !fogged {
 			if c, why := p.crownStealValue(st, atk, def, reason); c > 0 {
 				v += c
 				reason += why
@@ -738,6 +744,8 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 				v += hit
 				reason += fmt.Sprintf(" (hit triggers %+.2f)", hit)
 			}
+		}
+		if !push[ap.Target] {
 			if faceUp > 0 {
 				v += faceUp
 				reason += fmt.Sprintf(" (turned face up %+.2f)", faceUp)
@@ -749,7 +757,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		if s := p.commanderTrackSeat(st, atk, focus); s != "" {
 			seatFocus = s
 		}
-		if ap.Target == seatFocus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
+		if ap.Target == seatFocus && !fogged && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
 			!(untaxed[ap.Attacker] && attackTaxValue(moves[i]) > 0) {
 			fb := p.focusBonus(atk)
 			// #7943: the focus is spread as its damage is, short of a
@@ -761,7 +769,7 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 			reason += " (focus)"
 		}
 		// #6609: damage that brings the seat within next turn's kill.
-		if !push[ap.Target] {
+		if !push[ap.Target] && !fogged {
 			if k, why := p.nextKillValue(st, atk, def, available); k > 0 {
 				v += k
 				reason += why
