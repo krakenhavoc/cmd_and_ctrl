@@ -7562,6 +7562,20 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				}) {
 					continue
 				}
+				// A replacement that sees only creatures entering on one
+				// side of its controller does nothing to a batch that puts
+				// no such creature onto the battlefield (#9896: Kinjalli's
+				// Sunwing beside a Treasure maker, Curator Beastie beside
+				// an opponent's token).
+				if z == g.Battlefield && creatureEntryReplacementSetAside(&r, c.Controller, entries, func() bool {
+					if typesChange == nil {
+						tc := g.boardTypeChangesLocked()
+						typesChange = &tc
+					}
+					return typesChange.cardTypes
+				}) {
+					continue
+				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
 					return reactorName{card: whyCardName(*c)}, k, true

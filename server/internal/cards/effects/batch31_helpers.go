@@ -71,6 +71,9 @@ func B31OpponentsCreaturesEnterTapped(label string) game.ReplacementEffect {
 			return nil
 		},
 		Modification: game.ModifyEntersTapped(),
+		// It applies only to a creature entering under an opponent
+		// (#9896).
+		CreatureEntriesOnly: game.CreatureEntriesNotYours,
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

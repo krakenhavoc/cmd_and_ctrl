@@ -11710,3 +11710,44 @@ the Rootbloom's trigger with the others" beside Brightcap Badger's Saproling and
 - `effects/tests/ex/footprint_conformance_test.go`: `CopyTheChosenTokenTwiceIf`, with one copy and with two.
 
 **Back-out.** Putting the closure back on Hazel of the Rootbloom brings the prompt back.
+
+## Amendment 2026-12-30 (hundred and fifty-sixth) — creature-entry replacements: Kinjalli's Sunwing and Curator Beastie (#9896) · Accepted · S75
+
+trig132's audit (#9896) found Kinjalli's Sunwing's "creatures your opponents control enter tapped" asking "Kinjalli's
+Sunwing watches cards changing zones" beside Pitiless Plunderer's Treasure (13601 t10), and Curator Beastie's "colorless
+creatures you control enter with two additional +1/+1 counters" asking "Curator Beastie watches cards changing zones"
+beside two Treasures (13403 t7). Each is a replacement that watches zone moves, so the reactor rule counted it for every
+batch that moves a card. This is the creature-entry twin of the hundred and forty-eighth amendment's `LandEntriesOnly`.
+
+- `ReplacementEffect.CreatureEntriesOnly` declares that a row watches only zone moves and applies to nothing but a
+  creature being put onto the battlefield (CR 614.1c), under its source's controller (`CreatureEntriesYours`) or under
+  any other player (`CreatureEntriesNotYours`; an opponent, and conservatively a teammate). The reactor rule reads past
+  it (`creatureEntryReplacementSetAside`) when the batch's entries are all known and none can be a creature on the
+  declared side. A row whose one declared change is "enters tapped" (`ModifyEntersTapped`) also reads past an entry known
+  to enter tapped already: tapping it changes nothing, and the Modification is held to Replace. A static that could give
+  an entering token a card type keeps it counting, as for `LandEntriesOnly`.
+- `effects.B31OpponentsCreaturesEnterTapped` (Kinjalli's Sunwing, Imposing Sovereign) declares `CreatureEntriesNotYours`.
+  Curator Beastie, Sage of Fables' and Oona's Blackguard's rows declare `CreatureEntriesYours`. The check doesn't read
+  color or subtype: the Beastie still counts beside any creature of its controller's.
+- `TestCreatureEntriesOnlyDeclarations` probes every declaration with creature and noncreature entries, under each seat,
+  to every zone, and holds an "enters tapped" row to leaving a tapped entry unchanged.
+
+### What still asks
+
+- An opponent's Sunwing beside a creature entering untapped under its opponent, and the Beastie beside a creature
+  entering under its controller, whatever its color.
+- A batch whose entries aren't all known.
+- #9896's other rows: Snake Umbra, Kami of Whispered Hopes and Nissa, Who Shakes the World.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_creature_entries_9896_test.go`: an opponent's Sunwing and my own Beastie beside
+  Pitiless Plunderer's Treasure and Zulaport Cutthroat's drain don't ask (both asked on develop); my own Sunwing and an
+  opponent's Beastie beside Demonic Covenant's Demon don't ask; an opponent's Sunwing and my own Beastie beside the
+  Demon still ask.
+- `effects/tests/to/trigger_independence_creature_entries_only_9896_test.go`: the guard, and a test that it catches
+  wrong declarations.
+- `game/creature_entry_replacement_set_aside_test.go`: the set-aside's edges (a tapped entry, a retyping board, unknown
+  entries).
+
+**Back-out.** Taking `CreatureEntriesOnly` off the helpers brings the prompts back.
