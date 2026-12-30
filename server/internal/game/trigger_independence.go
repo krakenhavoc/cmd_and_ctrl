@@ -1043,7 +1043,9 @@ type FootprintStep struct {
 	// a token was not cast.
 	OnlyIfCast bool
 	// Subtype is the printed creature type a FootprintCounterOnEachSubtype
-	// step or an AmountFromBoard step counts, before a text change (#8298).
+	// step or an AmountFromBoard step counts, before a text change (#8298),
+	// or that narrows a FootprintPumpEachCreature step ("Human creatures
+	// you control get +1/+0", #8852).
 	Subtype string
 	// TokenKey is the catalog key of a FootprintCreateToken step's
 	// template ("" for one with no entry), and TokenManual whether the
@@ -1203,7 +1205,11 @@ type FootprintStep struct {
 	// attacking creatures the item's controller controls (Drana,
 	// Liberator of Malakir, #8461). A permanent put onto the battlefield
 	// isn't attacking (CR 506.3), so the set can't grow while the batch
-	// resolves; a creature that leaves is an object tie.
+	// resolves; a creature that leaves is an object tie. On a
+	// FootprintPumpEachCreature step it makes the set every attacking
+	// creature, whoever controls it, the source included ("attacking
+	// creatures get +1/+1", Iroh, Firebending Instructor, #8852): there a
+	// token created attacking joins it (addAttackerSetReadLocked).
 	Attacking bool
 	// AmountFromCastCount marks a FootprintCreateToken step whose count
 	// is the number of spells the item's controller has cast this turn,
@@ -5635,7 +5641,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintPumpOtherAttackers:
 		return g.addPumpOtherAttackersLocked(a, t)
 	case FootprintPumpEachCreature:
-		return g.addPumpEachCreatureLocked(a, t)
+		return g.addPumpEachCreatureLocked(a, t, s)
 	case FootprintSubjectDamagesTarget:
 		return g.addSubjectDamagesTargetLocked(a, t)
 	case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,

@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Riot Ringleader — Human creatures you control get +1/+0 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl(), effects.HasSubtype("Human")), Power: 1, Label: "Riot Ringleader — +1/+0"})),
+				effects.Do(effects.PumpEachCreatureYouControl{Subtype: "Human", Power: 1, Label: "Riot Ringleader — +1/+0"})),
 		},
 	})
 }
