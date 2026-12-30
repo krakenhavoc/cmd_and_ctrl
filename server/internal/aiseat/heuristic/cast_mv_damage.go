@@ -79,7 +79,7 @@ func (st *state) enterDoomed(cfg Config) bool {
 			continue
 		}
 		dmg := 0
-		for _, b := range st.bf {
+		for _, b := range st.bfCards() {
 			if b.Controller != it.Controller {
 				continue
 			}

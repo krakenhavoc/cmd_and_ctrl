@@ -33,7 +33,7 @@ func (st *state) manaDenialShare(cfg Config, c *protocol.CardView) float64 {
 		return 1
 	}
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == c.Controller {
 			n += repeatableMana(b)
 		}

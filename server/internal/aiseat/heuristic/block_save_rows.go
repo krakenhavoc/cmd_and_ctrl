@@ -52,7 +52,7 @@ func (st *state) freeSaveRows(ctrl string) []freeSaveAt {
 	m := st.freeSaves
 	if m == nil || m.in != k {
 		m = &freeSaveRowsMemo{in: k, rows: map[string][]freeSaveAt{}}
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Unimplemented {
 				continue
 			}

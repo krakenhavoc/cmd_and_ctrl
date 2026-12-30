@@ -30,7 +30,7 @@ package heuristic
 // death_extra_triggers.
 func (st *state) standingDeathDrain() int {
 	creatures, extra, per := map[string]int{}, map[string]int{}, map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			extra[c.Controller] += deathExtraTriggers(c)
 			if isCreature(c) {
@@ -39,7 +39,7 @@ func (st *state) standingDeathDrain() int {
 		}
 	}
 	times := st.eachLossOn(st.me, true) // #9573
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		// A drain needs a creature to die: an "another creature" row does
 		// not see its own source's death.
 		others := creatures[c.Controller]

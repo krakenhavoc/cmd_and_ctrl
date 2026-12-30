@@ -94,7 +94,7 @@ func (p *Policy) copiedTeamCountersValue(st *state, it *protocol.StackItemView, 
 	}
 	sub := strings.ToLower(pv.TeamSubtype)
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters && (sub == "" || hasSubtypeWord(b, sub)) {
 			n++
 		}

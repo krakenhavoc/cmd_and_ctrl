@@ -172,7 +172,7 @@ func (p *Policy) recurredOutletValue(st *state, src *protocol.CardView, row *pro
 		body.Power += n
 		body.Toughness += n
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if h := st.attach.hostOf(b); h != nil && h.InstanceID == c.InstanceID {
 			return 0, false
 		}
@@ -180,7 +180,7 @@ func (p *Policy) recurredOutletValue(st *state, src *protocol.CardView, row *pro
 	perCounter := float64(st.counterMultiplier()) * (st.w.Power + st.w.Toughness)
 	fights := stepUpcoming(st.view, "declare_attackers") || stepUpcoming(st.view, "combat_damage")
 	best, back := 0.0, false
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.InstanceID == c.InstanceID || b.Unimplemented {
 			continue
 		}
@@ -204,7 +204,7 @@ func (p *Policy) recurredOutletValue(st *state, src *protocol.CardView, row *pro
 			g := &st.seat.Graveyard.Cards[i]
 			taken = taken || takes(g, g.Power)
 		}
-		for _, o := range st.bf {
+		for _, o := range st.bfCards() {
 			// Nor one that may die in the combat still to come. The
 			// trigger's own source is not one: it can't return itself.
 			taken = taken || (fights && o.Controller == st.me && o.Owner == st.me && !o.IsToken && !o.IsCommander &&

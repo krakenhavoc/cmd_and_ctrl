@@ -88,7 +88,7 @@ func (st *state) sweepRowAwaitsTurn(c *protocol.CardView, a *protocol.ActivatedA
 		return false
 	}
 	sources, open := 0, 0
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller != c.Controller || len(o.ManaAbilities) == 0 || o.InstanceID == c.InstanceID {
 			continue
 		}

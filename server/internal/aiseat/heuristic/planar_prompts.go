@@ -169,7 +169,7 @@ func (st *state) twoStreamsAnchorValue() float64 {
 // can attack.
 func (st *state) twoStreamsWaterfallValue() float64 {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || c.Controller != st.me || !isCreature(c) ||
 			hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") {
 			continue

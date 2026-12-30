@@ -259,7 +259,7 @@ func (st *state) sweptDeathTokens(seat string, dead map[string]bool) []*protocol
 	}
 	var out []*protocol.CardView
 	times := 1 + st.deathExtraOf(seat)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != seat || !dead[c.InstanceID] {
 			continue
 		}

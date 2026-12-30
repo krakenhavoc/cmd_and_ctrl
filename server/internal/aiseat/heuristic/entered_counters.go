@@ -46,7 +46,7 @@ func (p *Policy) enteredCountersValue(st *state, src *protocol.CardView, row *pr
 	color := colorLetter(strings.TrimSpace(m[1]))
 	onlyMine := m[2] != ""
 	mine, theirs := 0, 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if !isCreature(b) || !b.SummoningSick || b.CantHaveCounters || (color != "" && !hasColor(b, color)) {
 			continue
 		}

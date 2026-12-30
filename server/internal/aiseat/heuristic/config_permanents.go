@@ -637,6 +637,15 @@ type PermanentConfig struct {
 	// bot's own pick kept the flat own-permanent price, so Venser's +2
 	// tied Peregrine Drake with its own Clue token.
 	OwnDelayedFlickersPriced bool
+	// ModeFlickerPicks prices a modal trigger's bullet that declares a
+	// flicker (TargetPurpose.Flickers or FlickersLater: Charming Prince's
+	// third bullet) by its best pick, as flickerValue and
+	// delayedFlickerValue price it, both when the bullet is chosen and
+	// when its target is (mode_flicker.go, #8029). Off (the baseline and
+	// `heuristic-without:ModeFlickerPicks`) such a bullet was worth
+	// nothing, since its clause can pick the bot's own, and its pick was
+	// priced flat: a token tied a creature with an enters trigger.
+	ModeFlickerPicks bool
 	// PriceSpareUtilityTokens prices a utility token (Blood, Clue, Food,
 	// Map) sacrificed to pay a cost at spareUtilityTokenCost (0.30) when
 	// the bot keeps at least SpareUtilityTokenKeep others of its name
@@ -827,6 +836,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.OwnFlickerRepeatsEnters = true
 	// #8029: a delayed flicker of its own permanent, by what it repeats.
 	c.OwnDelayedFlickersPriced = true
+	// #8029: and a modal trigger's flicker bullet.
+	c.ModeFlickerPicks = true
 	// #8354: the fourth Blood is paid before the last rock.
 	c.PriceSpareUtilityTokens = true
 	c.SpareUtilityTokenKeep = 3
@@ -928,6 +939,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
 	c.OwnDelayedFlickersPriced = false
+	c.ModeFlickerPicks = false
 	c.PriceSpareUtilityTokens = false
 	c.SpareUtilityTokenKeep = 0
 	c.ExposedLoyaltyBestLine = false

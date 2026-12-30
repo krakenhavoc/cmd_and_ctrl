@@ -31,7 +31,7 @@ func (st *state) idleEquipmentKeep(cfg Config, c *protocol.CardView, v float64) 
 		return v
 	}
 	equipment, creatures := 0, 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

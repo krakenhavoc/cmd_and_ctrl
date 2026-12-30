@@ -73,7 +73,7 @@ func (p *Policy) sweepGone(st *state, sweeps []protocol.SweepView, x int, spares
 	saved := st.freelySaved(p.cfg, sweeps)
 	gone := map[string]bool{}
 	theirs := false
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !isCreature(c) || spares[c.InstanceID] || saved[c.InstanceID] {
 			continue
 		}

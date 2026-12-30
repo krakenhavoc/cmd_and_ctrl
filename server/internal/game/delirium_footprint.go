@@ -65,7 +65,7 @@ func (g *Game) addCardTypesConditionLocked(a *triggerAccess, you uuid.UUID, n in
 // mill, a surveil and a token's creation, and the steps that move no card
 // between public zones at all and so may stand beside them.
 var graveyardOnlyGrows = map[FootprintKind]bool{
-	FootprintMill: true, FootprintMillEachOpponent: true, FootprintDamagedPlayerMills: true, FootprintSurveil: true,
+	FootprintMill: true, FootprintMillEachOpponent: true, FootprintDamagedPlayerMills: true, FootprintTargetPlayerMills: true, FootprintSurveil: true,
 	FootprintCreateToken: true, FootprintInvestigate: true, FootprintCreateOneOfTokens: true,
 	FootprintDraw: true, FootprintDrawEachPlayer: true, FootprintScry: true, FootprintGainLife: true, FootprintLoseLife: true,
 	FootprintLoseLifeEachOpponent: true, FootprintDamageEachOpponent: true, FootprintDamageController: true,

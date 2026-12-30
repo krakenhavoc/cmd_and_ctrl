@@ -141,7 +141,7 @@ func (st *state) ownsFlicker() bool {
 			return true
 		}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}
@@ -177,7 +177,7 @@ func (st *state) clampsOn(c *protocol.CardView) int {
 		return 0
 	}
 	n := 0
-	for _, e := range st.bf {
+	for _, e := range st.bfCards() {
 		if e.Controller != st.me || !isEquipment(e) || e.AttachedTo == nil || e.AttachedTo.Kind == "player" || e.AttachedTo.ID != c.InstanceID {
 			continue
 		}
@@ -221,7 +221,7 @@ func (p *Policy) clampOntoFodder(st *state, src *protocol.CardView, cp activateP
 		return false
 	}
 	loss := st.sacrificeLoss(p.cfg, target)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isCreature(c) && c.InstanceID != target.InstanceID && st.sacrificeLoss(p.cfg, c) <= loss {
 			return false
 		}
@@ -233,7 +233,7 @@ func (p *Policy) clampOntoFodder(st *state, src *protocol.CardView, cp activateP
 // triggered row that may sacrifice a creature. A row that wants a shared
 // card type (Spirit-Sister's Call) needs a creature card in the graveyard.
 func (st *state) sacrificeTriggerWaits() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Unimplemented {
 			continue
 		}

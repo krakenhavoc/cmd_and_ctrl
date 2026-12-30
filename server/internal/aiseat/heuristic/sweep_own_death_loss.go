@@ -34,7 +34,7 @@ func (st *state) sweepOwnDeathLoss(sweeps []protocol.SweepView, x int, spares ma
 		return 0
 	}
 	per := 0
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		if src.Unimplemented || src.Controller != st.me {
 			continue
 		}
@@ -51,7 +51,7 @@ func (st *state) sweepOwnDeathLoss(sweeps []protocol.SweepView, x int, spares ma
 	mult := 1 + st.seatDeathExtraTriggers(st.me)
 	return st.expectedDeathLoss(sweeps, x, spares, func(dead map[string]bool) int {
 		n := 0
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if dead[c.InstanceID] && !c.IsToken {
 				n++
 			}

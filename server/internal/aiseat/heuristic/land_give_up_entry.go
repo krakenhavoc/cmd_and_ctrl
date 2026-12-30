@@ -58,7 +58,8 @@ func (p *Policy) landGiveUpEntryCost(st *state, c *protocol.CardView) float64 {
 func (st *state) withoutPermanent(id string) *state {
 	next := *st
 	next.bf = make(map[string]*protocol.CardView, len(st.bf))
-	for k, c := range st.bf {
+	for _, c := range st.bfCards() {
+		k := c.InstanceID
 		if k != id {
 			next.bf[k] = c
 		}

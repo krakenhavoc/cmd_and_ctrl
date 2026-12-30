@@ -27,7 +27,7 @@ func (p *Policy) surveilGrowth(st *state, m legal.Move, card *protocol.CardView)
 		return 0
 	}
 	counters := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented || b.CantHaveCounters || !isCreature(b) {
 			continue
 		}

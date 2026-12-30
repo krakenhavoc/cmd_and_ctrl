@@ -36,7 +36,7 @@ func (p *Policy) untapsEnteringLands(st *state) bool {
 	if !p.cfg.CountUntappedEntries {
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Unimplemented {
 			continue
 		}
@@ -100,7 +100,7 @@ func (p *Policy) sharedLandMana(st *state, match func(c *protocol.CardView, inHa
 		}
 		shared &= src.units[0]
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			note(c, false)
 		}

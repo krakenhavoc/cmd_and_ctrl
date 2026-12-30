@@ -71,7 +71,7 @@ func (p *Policy) outletCastValue(st *state, c *protocol.CardView) (float64, bool
 		return v, true
 	}
 	fodder := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.IsToken && isCreature(b) {
 			fodder++
 		}

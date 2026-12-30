@@ -50,7 +50,7 @@ func (st *state) edictEngineCost(c *protocol.CardView, caster string) float64 {
 	}
 	fodder, extra := 0, 0
 	var mine []float64
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Unimplemented {
 			continue
 		}

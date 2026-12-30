@@ -55,7 +55,7 @@ func (p *Policy) earlyDeathGrowth(st *state, ids []string) int {
 		}
 	}
 	extra := 0
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		if src.Controller == st.me || src.Unimplemented {
 			continue
 		}
@@ -66,7 +66,7 @@ func (p *Policy) earlyDeathGrowth(st *state, ids []string) int {
 				continue
 			}
 			grown := 0
-			for _, a := range st.bf {
+			for _, a := range st.bfCards() {
 				if a.Controller != src.Controller || !isCreature(a) || a.CantHaveCounters || !st.atUs(a.AttackingTarget) {
 					continue
 				}

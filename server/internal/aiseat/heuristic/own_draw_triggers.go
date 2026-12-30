@@ -33,7 +33,7 @@ func (p *Policy) ownDrawTriggers(st *state, gifts map[string]*giftAmounts) float
 		return 0
 	}
 	draws, tokens := 0, 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Unimplemented {
 			continue
 		}

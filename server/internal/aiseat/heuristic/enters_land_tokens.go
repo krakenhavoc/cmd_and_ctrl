@@ -29,7 +29,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // landsControlled is how many lands the bot controls.
 func (st *state) landsControlled() int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c != nil && c.Controller == st.me && isLand(c) {
 			n++
 		}

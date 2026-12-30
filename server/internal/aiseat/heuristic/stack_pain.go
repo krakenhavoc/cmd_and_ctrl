@@ -35,6 +35,13 @@ import (
 //     now. A fog that declares only `prevent` may be combat-only (Holy
 //     Day; PreventsCombatDamageOnly is not on the wire), so it keeps
 //     attack_shield_hold.go's reading.
+//     #10231: a shield whose every prevention is of damage to the bot and
+//     not of combat damage alone (Riot Control's "prevent all damage that
+//     would be dealt to you this turn"; PreventsOnlyDamageToYou without
+//     PreventsCombatDamageOnly, both on the wire now) stops the stack's
+//     damage too. Short of lethal it is worth the life that damage takes
+//     (lifeLossCost), so at 9 life under a Brash Taunter trigger dealing
+//     8 it is cast. Teferi's Protection stays priced at lethal only.
 
 // painUnits is the bot's untapped mana as payMana reads it, with every
 // unit of a source that hurts the bot marked manaPain: a row with a life
@@ -117,12 +124,14 @@ func (p *Policy) chargeCastPainOnStack(st *state, m legal.Move, v float64, reaso
 	return v, reason
 }
 
-// shieldStackLethal is what a shield that stops all damage to the bot
-// saves before blockers when the stack's damage at the bot and the
-// attack as declared kill it: shieldLethalSave, less what shieldSave has
-// already counted. Zero otherwise.
+// shieldStackLethal is what a shield that stops the damage to the bot on
+// the stack saves before blockers: shieldLethalSave, less what shieldSave
+// has already counted, when the stack's damage at the bot and the attack
+// as declared kill it; otherwise (#10231) the life the stack's damage
+// takes, on the life curve counter_life_loss.go prices a counter by
+// (lifeLossCost). Zero when nothing on the stack damages the bot.
 func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved float64) (float64, string) {
-	if !p.cfg.ShieldReadsStackDamage || pv == nil || !pv.Declares("prevent") || !pv.SurvivePhasesOut ||
+	if !p.cfg.ShieldReadsStackDamage || !stopsStackDamage(pv, p.shieldPricesStackLife()) ||
 		saved >= shieldLethalSave || st.myEval == nil || st.myEval.CantLoseLife {
 		return 0, ""
 	}
@@ -141,7 +150,37 @@ func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved fl
 		}
 	}
 	if loss+dmg < st.myEval.Life {
-		return 0, ""
+		if !pv.PreventsOnlyDamageToYou || !p.shieldPricesStackLife() {
+			// Teferi's Protection keeps its lethal reading: spent on a
+			// few life, it is not there for the wipe.
+			return 0, ""
+		}
+		return st.w.lifeLossCost(st.myEval.Life, float64(loss)), ", shield: prevents the damage on the stack"
 	}
 	return shieldLethalSave - saved, ", shield: the damage on the stack and the attack kill me"
+}
+
+// shieldPricesStackLife is #10231's reading: a shield of damage to the
+// bot alone stops the stack's damage, and short of lethal is worth the
+// life it saves. It reads Config.ShieldReadsStackDamage for now; the
+// dedicated switch is posted on #10231 for the lane that holds config_*.
+func (p *Policy) shieldPricesStackLife() bool { return p.cfg.ShieldReadsStackDamage }
+
+// stopsStackDamage reports whether a shield's `prevent` stops damage on
+// the stack aimed at its controller: Teferi's Protection
+// (SurvivePhasesOut: its controller's life can't change), or, with
+// #10231's reading (youOnly), a prevention of damage to its controller
+// alone that is not of combat damage alone (Riot Control; not Holy Day).
+// The scope is the one smart auto-pass matches `prevent` by
+// (internal/legal, you_prevent.go).
+func stopsStackDamage(pv *protocol.PurposeView, youOnly bool) bool {
+	if pv == nil || !pv.Declares("prevent") {
+		return false
+	}
+	if pv.SurvivePhasesOut {
+		return true
+	}
+	// Ultimate Magic: Holy prevents only when cast from exile; its
+	// `survive` is the part that always holds, so it isn't read here.
+	return youOnly && pv.PreventsOnlyDamageToYou && !pv.PreventsCombatDamageOnly && !pv.Declares("survive")
 }

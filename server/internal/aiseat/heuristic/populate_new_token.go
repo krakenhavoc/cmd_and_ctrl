@@ -51,7 +51,7 @@ func (p *Policy) populateCopyValue(st *state, c *protocol.CardView) float64 {
 // creature token the bot keeps once `gone` is sacrificed.
 func (p *Policy) bestPopulateCopy(st *state, gone *protocol.CardView) float64 {
 	best := 0.0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !c.IsToken || c.InstanceID == gone.InstanceID || !isCreature(c) {
 			continue
 		}

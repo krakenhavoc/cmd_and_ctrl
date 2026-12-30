@@ -63,7 +63,7 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 		return !st.sameLife(c.Controller, loser) && (source == "" || c.Controller == source)
 	}
 	dies, extra := map[string]int{}, map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if dead[c.InstanceID] {
 			dies[c.Controller]++
 		}
@@ -73,7 +73,7 @@ func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, ot
 	}
 	times := st.eachLossOn(loser, true) // #9573
 	loss := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !counts(c) {
 			continue
 		}

@@ -69,7 +69,7 @@ func (p *Policy) cashedInGraveyard(st *state, c *protocol.CardView) bool {
 	if slices.ContainsFunc(st.seat.Graveyard.Cards, func(g protocol.CardView) bool { return g.Name == c.Name }) {
 		return false
 	}
-	for _, l := range st.bf {
+	for _, l := range st.bfCards() {
 		if l.Controller == st.me && isLand(l) && hasSubtypeWord(l, c.Purpose.GraveyardTeamWith) {
 			return true
 		}

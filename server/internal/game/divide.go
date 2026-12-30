@@ -495,6 +495,32 @@ func PickTargetModeLabelForEffect(c *PendingChoice) string {
 	return f.modeSpec.Options[option].Label
 }
 
+// PickTargetModePurposeForEffect is the purpose the catalog declares for
+// the bullet a modal trigger's pick_target prompt is asking for (#8029):
+// Charming Prince's "exile another target creature you own. Return it ... at
+// the beginning of the next end step" declares its pick's delayed flicker
+// on its ModeOption, which the trigger's row doesn't carry. The slot is the
+// prompt's clause within that bullet. Nil when the prompt is no modal
+// bullet's or the bullet declares nothing.
+func PickTargetModePurposeForEffect(c *PendingChoice) (*Purpose, int) {
+	if c == nil || c.Kind != PendingChoicePickTarget || c.pickTargetResume == nil {
+		return nil, 0
+	}
+	f := c.pickTargetResume
+	if f.modeSpec == nil || f.step < 0 || f.step >= len(f.steps) {
+		return nil, 0
+	}
+	option := f.steps[f.step].Option
+	if option < 0 || option >= len(f.modeSpec.Options) {
+		return nil, 0
+	}
+	p := f.modeSpec.Options[option].Purpose
+	if p.IsZero() {
+		return nil, 0
+	}
+	return &p, f.steps[f.step].Slot
+}
+
 // PickTargetDefaultDistribution is EvenDistribution for one answer to a
 // trigger's pick_target prompt: the refs answer the prompt's current
 // step. Nil when the step divides nothing.

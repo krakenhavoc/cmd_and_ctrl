@@ -51,7 +51,7 @@ func (p *Policy) chosenTypeKeepValue(st *state, ch *protocol.PendingChoiceView, 
 	want := strings.ToLower(t)
 	var v float64
 	ours, theirs := 0, 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if !isCreature(c) || !hasSubtypeWord(c, want) {
 			continue
 		}

@@ -225,7 +225,7 @@ func (p *Policy) splitOf(st *state, view protocol.GameView, sent map[string]stri
 // haste.
 func (st *state) moveGrant(src, host, target *protocol.CardView, g protocol.PumpView) protocol.GameView {
 	kept := map[string]bool{}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if h := st.attach.hostOf(b); b.InstanceID == src.InstanceID || h == nil || h.InstanceID != host.InstanceID {
 			continue
 		}

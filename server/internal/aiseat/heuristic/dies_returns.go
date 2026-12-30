@@ -39,7 +39,7 @@ func (st *state) returnFuel(cfg Config, ids []string) float64 {
 	if !cfg.DeathsReadReturns || st.seat == nil {
 		return 0
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented || slices.Contains(ids, b.InstanceID) {
 			continue
 		}

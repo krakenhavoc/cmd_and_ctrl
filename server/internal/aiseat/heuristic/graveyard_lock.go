@@ -79,7 +79,7 @@ func (p *Policy) graveyardLockValue(st *state, card *protocol.CardView) (float64
 		v += st.graveyardHateValue(p.cfg, []targetRef{{Kind: "player", ID: st.me}}) + p.cfg.SelfTargetPenalty
 	}
 	if stopsOwn {
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller != st.me || c.InstanceID == card.InstanceID {
 				continue
 			}

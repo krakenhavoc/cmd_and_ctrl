@@ -77,7 +77,8 @@ func (p *Policy) idleAfter(st *state, m legal.Move) bool {
 		from = decode[activateParams](m.Params).SourceCardID
 	}
 	row := 0
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		if c.Controller != st.me || id == from || st.oneShotSource(c) {
 			continue
 		}
@@ -166,7 +167,8 @@ func (st *state) worthTwice(it *protocol.StackItemView) bool {
 	if !strings.Contains(text, "destroy target creature an opponent controls") {
 		return false
 	}
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		if c.Controller == st.me || !isCreature(c) || hasKeyword(c, "hexproof") || hasKeyword(c, "shroud") || hasKeyword(c, "indestructible") {
 			continue
 		}
@@ -209,7 +211,7 @@ func (p *Policy) idleEnergy(st *state, src *protocol.CardView, row *protocol.Act
 		}
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && uses(c) {
 			return false
 		}

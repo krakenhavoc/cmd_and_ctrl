@@ -142,7 +142,7 @@ func (p *Policy) clampSurvivorValue(st *state, src *protocol.CardView, cp activa
 	}
 	host := st.attach.hostOf(src)
 	best, found := 0.0, false
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) || c.IsCommander || c.InstanceID == target.InstanceID ||
 			(host != nil && host.InstanceID == c.InstanceID) || c.Toughness-c.DamageMarked > drop {
 			continue

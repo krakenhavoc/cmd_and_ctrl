@@ -61,7 +61,7 @@ func (st *state) abilityThreat(cfg Config, b *protocol.CardView) float64 {
 // or not.
 func (st *state) manaSourcesOf(seat string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == seat {
 			n += repeatableMana(c)
 		}

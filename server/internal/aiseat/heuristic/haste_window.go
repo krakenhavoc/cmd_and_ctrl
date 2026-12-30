@@ -49,7 +49,7 @@ func (st *state) ownAttackerDeclared() bool {
 	if !st.myTurn || st.step != "declare_attackers" {
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.AttackingTarget != "" {
 			return true
 		}

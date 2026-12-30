@@ -638,7 +638,7 @@ func (st *state) expectedDeaths(c *protocol.CardView) float64 {
 	if isCreature(c) {
 		creatures++
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}
@@ -669,7 +669,7 @@ func (st *state) expectedOpponentDeaths(cfg Config) float64 {
 		return 0
 	}
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me && b.Controller != "" && isCreature(b) {
 			n++
 		}
@@ -691,7 +691,7 @@ func (st *state) rowDeaths(cfg Config, r drainRow, own float64, mult int) float6
 // controls, with c cast.
 func (st *state) deathMultiplier(c *protocol.CardView) int {
 	m := 1 + deathExtraTriggers(c)
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me {
 			m += deathExtraTriggers(b)
 		}
@@ -744,7 +744,7 @@ func (st *state) deathLifeGain(cfg Config, c *protocol.CardView) (events, life f
 			}
 		}
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me {
 			add(b)
 		}

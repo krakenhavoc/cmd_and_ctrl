@@ -37,7 +37,7 @@ import (
 // kills at X, true, skipping spares.
 func (st *state) sweepDeaths(sweeps []protocol.SweepView, x int, spares map[string]bool) map[string]bool {
 	out := map[string]bool{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if isCreature(c) && !spares[c.InstanceID] && st.sweepsKill(c, sweeps, x) {
 			out[c.InstanceID] = true
 		}
@@ -76,7 +76,7 @@ func (st *state) deathAftermath(dead map[string]bool) map[string]float64 {
 	mult := map[string]int{}
 	edicts := map[string]int{}
 	deaths := map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Unimplemented {
 			continue
 		}
@@ -92,7 +92,7 @@ func (st *state) deathAftermath(dead map[string]bool) map[string]float64 {
 		}
 	}
 	out := map[string]float64{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if dead[c.InstanceID] {
 			out[c.Controller] -= st.selfDiesTokens(c) * float64(1+mult[c.Controller])
 		}
@@ -111,7 +111,7 @@ func (st *state) deathAftermath(dead map[string]bool) map[string]float64 {
 	}
 	for seat, n := range sacrifices {
 		var vals []float64
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Controller == seat && isCreature(c) && !dead[c.InstanceID] {
 				vals = append(vals, st.permanentValue(c))
 			}

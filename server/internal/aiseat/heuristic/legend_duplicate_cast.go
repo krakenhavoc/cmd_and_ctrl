@@ -25,7 +25,7 @@ func (p *Policy) duplicateLegendCast(st *state, card *protocol.CardView) bool {
 	if !p.cfg.DuplicateLegendCasts || card == nil || card.IsToken || !isLegendaryLine(card.TypeLine) || !isPermanentSpell(card) {
 		return false
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.InstanceID != card.InstanceID && b.Name == card.Name && isLegendaryLine(b.TypeLine) {
 			return true
 		}

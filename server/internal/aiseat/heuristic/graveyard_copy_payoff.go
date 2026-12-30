@@ -44,7 +44,7 @@ func (p *Policy) graveyardCopySources(st *state, card *protocol.CardView) []*pro
 		return nil
 	}
 	var out []*protocol.CardView
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

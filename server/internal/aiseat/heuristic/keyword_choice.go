@@ -208,13 +208,13 @@ func (p *Policy) openedBlockGain(st *state, c *protocol.CardView, kw string, gra
 // LethalBonus when the attack is lethal without the block and not with it.
 func (p *Policy) bestBlockGain(st *state, b *protocol.CardView) float64 {
 	incoming := 0
-	for _, a := range st.bf {
+	for _, a := range st.bfCards() {
 		if st.atUs(a.AttackingTarget) {
 			incoming += combatPower(a)
 		}
 	}
 	best := 0.0
-	for _, a := range st.bf {
+	for _, a := range st.bfCards() {
 		if !st.atUs(a.AttackingTarget) || !couldBlock(st, st.me, a, b) {
 			continue
 		}

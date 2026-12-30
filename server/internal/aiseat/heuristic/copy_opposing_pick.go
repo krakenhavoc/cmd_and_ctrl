@@ -100,7 +100,7 @@ func (st *state) copiesKept(c *protocol.CardView, n int) int {
 	if !isLegendaryLine(c.TypeLine) {
 		return n
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.Name == c.Name && isLegendaryLine(b.TypeLine) {
 			return 0
 		}

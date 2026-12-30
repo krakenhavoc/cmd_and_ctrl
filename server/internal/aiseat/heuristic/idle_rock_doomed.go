@@ -24,7 +24,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // declares both fields is counted once.
 func (st *state) enteringShrink() int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me && c.Purpose != nil && c.Purpose.OpponentsCreaturesShrink > 0 {
 			n += c.Purpose.OpponentsCreaturesShrink
 			continue

@@ -111,7 +111,7 @@ func (st *state) takesOwnCreatureCards(m legal.Move) int {
 // countsGraveyard reports whether the bot controls a creature whose attack
 // counts the creature cards in its graveyard.
 func (st *state) countsGraveyard() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isCreature(c) && (graveyardDrains(c) > 0 || graveyardSized(c)) {
 			return true
 		}

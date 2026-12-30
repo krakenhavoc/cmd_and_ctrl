@@ -83,7 +83,7 @@ func (p *Policy) namedRowYield(st *state, r *protocol.AbilityRowView) (float64, 
 			return 0, false
 		}
 		best := 0.0
-		for _, c := range st.bf {
+		for _, c := range st.bfCards() {
 			if c.Owner == st.me && !isLand(c) {
 				best = max(best, p.ownReturnGain(st, c, pp.OwnReturnDraws))
 			}
@@ -110,7 +110,7 @@ func (p *Policy) namedRowYield(st *state, r *protocol.AbilityRowView) (float64, 
 // as a token does.
 func (st *state) expectedNontokenDeaths() float64 {
 	creatures, nontoken := 0, 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) {
 			continue
 		}
@@ -192,7 +192,7 @@ func (p *Policy) ownReturnGain(st *state, c *protocol.CardView, n int) float64 {
 	}
 	v -= st.replayMana(c) + phaseOutShare*worth
 	v -= (st.w.Power + st.w.Toughness) * float64(max(c.Counters["+1/+1"], 0))
-	for _, a := range st.bf {
+	for _, a := range st.bfCards() {
 		if a.Controller == st.me && a.AttachedTo != nil && a.AttachedTo.ID == c.InstanceID && hasSubtypeWord(a, "aura") {
 			v -= st.w.utilityPermanentValue(a)
 		}

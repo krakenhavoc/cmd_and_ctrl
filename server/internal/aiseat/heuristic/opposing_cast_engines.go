@@ -42,7 +42,7 @@ func (st *state) opposingCastFiring(cfg Config, pp *protocol.PurposeView, seat s
 	}
 	if pp.TeamCounters > 0 {
 		n := 0
-		for _, b := range st.bf {
+		for _, b := range st.bfCards() {
 			if b.Controller == seat && isCreature(b) && !b.CantHaveCounters {
 				n++
 			}
@@ -66,7 +66,7 @@ func castRowDoubled(pp *protocol.PurposeView) bool {
 // instant and sorcery cast triggers (Veyran 1).
 func (st *state) instantSorceryExtra(seat string) int {
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == seat && b.Purpose != nil {
 			n += b.Purpose.InstantSorceryExtraTriggers
 		}
@@ -106,7 +106,7 @@ func (st *state) doublerYield(cfg Config, c *protocol.CardView, seat string) flo
 		return 0
 	}
 	var v float64
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != seat || b.InstanceID == c.InstanceID || b.Unimplemented {
 			continue
 		}

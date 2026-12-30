@@ -29,7 +29,7 @@ func (p *Policy) landCountedTokensValue(st *state, src *protocol.CardView, pp *p
 		return 0, false
 	}
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c != nil && c.Controller == src.Controller && isLand(c) {
 			n++
 		}

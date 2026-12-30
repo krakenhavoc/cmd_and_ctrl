@@ -46,7 +46,7 @@ func (p *Policy) lastOutletKeep(st *state, c *protocol.CardView, ids []string) f
 		return 0
 	}
 	fodder := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || slices.Contains(ids, b.InstanceID) {
 			continue
 		}

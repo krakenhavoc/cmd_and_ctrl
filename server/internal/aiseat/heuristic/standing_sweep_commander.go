@@ -47,7 +47,7 @@ func (p *Policy) standingSweepCommanderCost(st *state, card *protocol.CardView, 
 	body := *card
 	body.Controller = st.me
 	share, name := 0.0, ""
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me || c.Unimplemented {
 			continue
 		}
@@ -78,7 +78,7 @@ func (st *state) standingSweepReady(c *protocol.CardView, a *protocol.ActivatedA
 		return !a.LoyaltyCostX && c.Counters["loyalty"]+*a.LoyaltyCost >= 0
 	}
 	sources := 0
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller == c.Controller && len(o.ManaAbilities) > 0 && o.InstanceID != c.InstanceID {
 			sources++
 		}

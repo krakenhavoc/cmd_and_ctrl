@@ -73,7 +73,7 @@ func (st *state) ownLandTypePickValue(cfg Config, ch *protocol.PendingChoiceView
 	}
 	t := landTypeWord(ch.PickOptions[*index].Label)
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isLand(c) && hasSubtype(c.TypeLine, t) {
 			n++
 		}

@@ -49,7 +49,7 @@ func (st *state) lordBonus(c *protocol.CardView) float64 {
 		kind := strings.ToLower(m[1])
 		pw, _ := strconv.Atoi(m[2])
 		tg, _ := strconv.Atoi(m[3])
-		for _, o := range st.bf {
+		for _, o := range st.bfCards() {
 			if o.InstanceID == c.InstanceID || o.Controller != c.Controller || !isCreature(o) {
 				continue
 			}

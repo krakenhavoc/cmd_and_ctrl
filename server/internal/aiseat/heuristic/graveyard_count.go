@@ -31,7 +31,7 @@ func (p *Policy) graveyardCountGain(st *state, binned []*protocol.CardView) floa
 	gy := st.myGraveyardCards()
 	var after []*protocol.CardView
 	var v float64
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented || b.Purpose == nil || b.Purpose.GraveyardCount == nil || !isCreature(b) {
 			continue
 		}

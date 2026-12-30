@@ -36,7 +36,7 @@ func (p *Policy) pumpKillValue(st *state, atk, b *protocol.CardView) (float64, b
 	if !p.cfg.BlockPumpKills || st.seat == nil || atk == nil || b == nil {
 		return 0, false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.BlockingTarget != "" {
 			if _, _, dies := combatDeath(st, c); dies {
 				return 0, false

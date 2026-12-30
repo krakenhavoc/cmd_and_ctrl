@@ -88,7 +88,7 @@ func lends(c *protocol.CardView, cards string) bool {
 // same effect makes included, and reports whether any is a creature.
 func (st *state) lentTo(l *protocol.ExileLendsView, source *protocol.CardView) (n int, creatures bool) {
 	bare := 0 // creatures with no +1/+1 counter
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}
@@ -128,7 +128,7 @@ func (st *state) alreadyLent(c, source *protocol.CardView) bool {
 			return true
 		}
 	}
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me {
 			continue
 		}

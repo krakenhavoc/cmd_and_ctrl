@@ -52,7 +52,7 @@ func (p *Policy) unsupportedCast(st *state, card *protocol.CardView) bool {
 // controlsTyped reports whether the bot controls a permanent other than
 // skip whose type line holds every one of words.
 func (st *state) controlsTyped(words []string, skip string) bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && c.InstanceID != skip &&
 			!slices.ContainsFunc(words, func(w string) bool { return !typeLineWord(c.TypeLine, w) }) {
 			return true
@@ -64,7 +64,7 @@ func (st *state) controlsTyped(words []string, skip string) bool {
 // upkeepEdicts is how many creatures the bot's next upkeep takes from it.
 func (st *state) upkeepEdicts() int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Unimplemented {
 			continue
 		}
@@ -100,7 +100,7 @@ func (p *Policy) upkeepEdictCost(st *state, card *protocol.CardView, cp castPara
 		return st.w.permanentValue(p.countedBody(st, c)) * st.w.SickCreature
 	}
 	var feed []float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isCreature(c) {
 			feed = append(feed, st.w.permanentValue(c))
 		}

@@ -64,7 +64,7 @@ func (p *Policy) paymentTakesTargets(st *state, m legal.Move) bool {
 		inTargets[t.ID] = true
 	}
 	have := protocol.ManaPoolTotal(st.seat.ManaPool)
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Tapped || c.InstanceID == tapped || inTargets[c.InstanceID] {
 			continue
 		}
@@ -113,7 +113,7 @@ func (p *Policy) paymentBodyCost(st *state, m legal.Move) float64 {
 	}
 	have := protocol.ManaPoolTotal(st.seat.ManaPool)
 	var bodies []float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Tapped || c.InstanceID == tapped {
 			continue
 		}
@@ -145,7 +145,7 @@ func (p *Policy) paymentBodyCost(st *state, m legal.Move) float64 {
 // kill c, those cards, whichever is more.
 func (p *Policy) crackedBodyLoss(st *state, c *protocol.CardView) float64 {
 	loss := st.sacrificeLoss(p.cfg, c)
-	for _, e := range st.bf {
+	for _, e := range st.bfCards() {
 		if e.Controller != st.me {
 			continue
 		}

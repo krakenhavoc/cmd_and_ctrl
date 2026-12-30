@@ -39,7 +39,7 @@ func (p *Policy) readySweepCastCost(st *state, card *protocol.CardView) float64 
 		return 0
 	}
 	most := 0.0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || c.Unimplemented || c.Controller == st.me || st.mate(c.Controller) {
 			continue
 		}
@@ -72,7 +72,7 @@ func (st *state) sweepRowReady(c *protocol.CardView, a *protocol.ActivatedAbilit
 		return false
 	}
 	sources := 0
-	for _, o := range st.bf {
+	for _, o := range st.bfCards() {
 		if o.Controller == c.Controller && len(o.ManaAbilities) > 0 && o.InstanceID != c.InstanceID && !WontUntap(o) {
 			sources++
 		}

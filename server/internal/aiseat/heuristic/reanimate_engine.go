@@ -106,7 +106,7 @@ func (p *Policy) teamKeywordGrantValue(st *state, c *protocol.CardView) float64 
 			if per <= 0 {
 				continue
 			}
-			for _, b := range st.bf {
+			for _, b := range st.bfCards() {
 				if b.Controller == st.me && isCreature(b) && b.InstanceID != c.InstanceID && !hasKeyword(b, k) {
 					v += st.w.Keyword * per
 				}

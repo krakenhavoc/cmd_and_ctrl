@@ -60,7 +60,7 @@ func (st *state) foodTreasureValue(ch *protocol.PendingChoiceView, idx *int, thr
 // nonland card whose mana value is more than the bot's mana sources.
 func (st *state) handNeedsMana() bool {
 	sources := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && len(c.ManaAbilities) > 0 {
 			sources++
 		}
@@ -82,7 +82,7 @@ func (st *state) handNeedsMana() bool {
 // the bot. Never below 1.
 func (st *state) foodLifeAfterSwing() int {
 	swing := map[string]int{}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c == nil || c.Controller == st.me || !isCreature(c) || c.Power <= 0 || hasKeyword(c, "defender") {
 			continue
 		}

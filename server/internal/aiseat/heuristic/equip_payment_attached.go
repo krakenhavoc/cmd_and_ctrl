@@ -64,7 +64,7 @@ func (p *Policy) equipCracksAttached(st *state, src *protocol.CardView, cp activ
 	spareOneShot, attachedOneShot := 0, 0
 	keepEquipment := p.cfg.EquipKeepsTreasureEquipment && st.myTurn && !stepUpcoming(st.view, "begin_combat") &&
 		(st.step == "postcombat_main" || st.step == "end")
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || c.Tapped {
 			continue
 		}

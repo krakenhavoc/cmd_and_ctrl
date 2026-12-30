@@ -201,7 +201,8 @@ func (p *Policy) UntapPrice(in aiseat.Input) legal.UntapOrder {
 		return nil
 	}
 	mine := map[string]bool{}
-	for id, c := range st.bf {
+	for _, c := range st.bfCards() {
+		id := c.InstanceID
 		mine[id] = c.Controller == st.me
 	}
 	return func(c legal.TargetCandidate) float64 {

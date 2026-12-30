@@ -156,6 +156,8 @@ PurposeView.own_turn_animates
 PurposeView.per_opponent
 PurposeView.picked_removal
 PurposeView.power_counts_creatures
+PurposeView.prevents_combat_damage_only
+PurposeView.prevents_only_damage_to_you
 PurposeView.puts_creature_from_hand_or_top
 PurposeView.reflects_damage_of
 PurposeView.removes_by_bounce
@@ -200,6 +202,7 @@ ResolutionManaView
 SacrificePayoffView
 SavesView
 SnapshotPayload.annotation
+StackItemView.event_damage
 StandingGrantView
 SweepView.by_vote
 SweepView.keeps_one_of_each_type

@@ -36,7 +36,7 @@ func (st *state) tokenDoublingYield(cfg Config, c *protocol.CardView) float64 {
 	}
 	v := st.expectedTokensValue(cfg, c)
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller == st.me && b.InstanceID != c.InstanceID && b.Purpose != nil && b.Purpose.DoublesTokens && n < 3 {
 			v *= 2
 			n++
@@ -49,7 +49,7 @@ func (st *state) tokenDoublingYield(cfg Config, c *protocol.CardView) float64 {
 // window with c out are worth, before any doubling.
 func (st *state) expectedTokensValue(cfg Config, c *protocol.CardView) float64 {
 	var v float64
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

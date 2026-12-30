@@ -77,7 +77,7 @@ func (st *state) flashSacrificeEarnsItsKeep(card *protocol.CardView, cp castPara
 	if st.step != "declare_blockers" {
 		return false
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && inCombat(c) {
 			return true
 		}

@@ -68,7 +68,7 @@ func (st *state) subtypeLandfallShare(cfg Config) float64 {
 		return 0
 	}
 	var v float64
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me {
 			continue
 		}

@@ -20,12 +20,9 @@ func init() {
 		Name:         "Umezawa's Jitte",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverEquippedCreatureDealsCombatDamage("Umezawa's Jitte — put two charge counters on it", func(g *game.Game, item *game.StackItem) error {
-				if !effects.B09SourceStillOnBattlefield(g, item) {
-					return nil
-				}
-				return effects.AddCounter{Target: item.SourceCardID, Kind: "charge", N: 2}.Apply(effects.NewContext(g, item))
-			}),
+			// #10049: a described step (CounterOnThis keeps the zone guard),
+			// so the trigger-order check can read it beside the Swords.
+			effects.WheneverEquippedCreatureDealsCombatDamage("Umezawa's Jitte — put two charge counters on it", effects.Do(effects.CounterOnThis{Kind: "charge", N: 2})),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

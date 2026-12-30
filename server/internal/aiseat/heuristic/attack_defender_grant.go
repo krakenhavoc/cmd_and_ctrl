@@ -25,7 +25,7 @@ func (p *Policy) defenderGrantSaves(st *state, def *SeatEval, atk, b *protocol.C
 	}
 	foes := []*protocol.CardView{atk}
 	dmg := p.grantDamage(atk)
-	for _, src := range st.bf {
+	for _, src := range st.bfCards() {
 		if src.Controller != def.ID || src.Unimplemented {
 			continue
 		}

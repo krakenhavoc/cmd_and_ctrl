@@ -19,7 +19,7 @@ func (p *Policy) ownCastLifeLoss(st *state, m legal.Move) int {
 		return 0
 	}
 	n := 0
-	for _, b := range st.bf {
+	for _, b := range st.bfCards() {
 		if b.Controller != st.me || b.Unimplemented {
 			continue
 		}

@@ -112,7 +112,7 @@ func (st *state) wantsSelfMill(n int) bool {
 			}
 		}
 	}
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			count(c)
 		}

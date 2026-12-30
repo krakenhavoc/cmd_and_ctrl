@@ -2575,6 +2575,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 	}
 	v += targetV
+	// #9626 (Config.AuraRemovalRisk, aura_removal_risk.go): a buff Aura
+	// at the bot's own creature, into removal that could answer the host.
+	if ac := p.auraRemovalCharge(st, card, cp, targets, effectV+targetV); ac > 0 {
+		v -= ac
+		reason += " (into open removal)"
+	}
 	// #8334: and each copy storm makes of it (storm_copies.go).
 	if sv := p.stormCopiesValue(st, card, effectV, targetV); sv > 0 {
 		v += sv
@@ -2704,7 +2710,7 @@ func (p *Policy) rampFor(st *state, card *protocol.CardView, amount int) float64
 		return 0
 	}
 	sources := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me {
 			sources += repeatableMana(c)
 		}

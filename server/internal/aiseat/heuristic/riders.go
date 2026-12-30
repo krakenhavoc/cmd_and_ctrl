@@ -119,7 +119,7 @@ func (st *state) amassValue(n int) float64 {
 		return 0
 	}
 	best, found := 0.0, false
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller != st.me || !isCreature(c) || !isType(c, "army") {
 			continue
 		}
@@ -139,7 +139,7 @@ func (st *state) amassValue(n int) float64 {
 
 // controlsCreature reports whether the bot controls a creature.
 func (st *state) controlsCreature() bool {
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == st.me && isCreature(c) {
 			return true
 		}

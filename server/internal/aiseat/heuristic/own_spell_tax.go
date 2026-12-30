@@ -86,7 +86,7 @@ func (p *Policy) ownSpellTaxWaits(st *state, m legal.Move) bool {
 // untappedManaOf is the mana seat's untapped permanents make now.
 func (st *state) untappedManaOf(seat string) int {
 	n := 0
-	for _, c := range st.bf {
+	for _, c := range st.bfCards() {
 		if c.Controller == seat && !c.Tapped {
 			n += repeatableMana(c)
 		}
