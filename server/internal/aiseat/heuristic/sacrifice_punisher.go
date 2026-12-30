@@ -74,8 +74,16 @@ func (p *Policy) moveSacrificePoison(st *state, m legal.Move) int {
 	case legal.KindActivate:
 		cp := decode[activateParams](m.Params)
 		if src := st.bf[cp.SourceCardID]; src != nil {
-			if row := activatedRow(src, cp.AbilityIndex); row != nil && row.SacrificeSelf {
-				add(cp.SourceCardID)
+			if row := activatedRow(src, cp.AbilityIndex); row != nil {
+				switch {
+				case row.SacrificeSelf:
+					add(cp.SourceCardID)
+				case row.TapCost:
+					// The {T} in the cost taps the source, so its own
+					// mana can't pay the rest (#10248: Leechridden
+					// Swamp's {B} came from a Treasure).
+					seen[cp.SourceCardID] = true
+				}
 			}
 		}
 		for _, id := range cp.SacrificeIDs {
