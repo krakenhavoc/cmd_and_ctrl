@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-30T05:47:59Z,strength,feat/bot-r11-strength49-1@426d4d1e4913,precon,4,144,0,heuristic vs heuristic-pinned
