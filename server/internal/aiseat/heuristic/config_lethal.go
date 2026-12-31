@@ -260,6 +260,11 @@ type LethalConfig struct {
 	// BaselineConfig and as the arena's
 	// `heuristic-without:OpensCommanderTrack`.
 	OpensCommanderTrack bool
+	// OpenedTrackMeetsReserve has OpensCommanderTrack open nothing for a
+	// commander the attack reserve keeps home (cmdr_track_reserve.go,
+	// #3615 judged159). On in DefaultConfig; off in BaselineConfig and as
+	// the arena's `heuristic-without:OpenedTrackMeetsReserve`.
+	OpenedTrackMeetsReserve bool
 	// KillWipeLast casts a kill line's sweep of the bot's own creatures
 	// after its other spells, and counts no cast payoff of a creature it
 	// removes for a spell after it (lethal_search.go, #6610: closeout1's
@@ -854,6 +859,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.SweepAfterKillActivated = true
 	// #7715: removing Aurelia opens Valgavoth's commander hit.
 	c.OpensCommanderTrack = true
+	// judged159: but not for a commander the reserve keeps home.
+	c.OpenedTrackMeetsReserve = true
 	// #6610: a kill line's own wipe goes last.
 	c.KillWipeLast = true
 	// #10083: a kill that leaves the game going yields to a bigger wipe.
@@ -1052,6 +1059,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepAfterKillTokens = false
 	c.SweepAfterKillActivated = false
 	c.OpensCommanderTrack = false
+	c.OpenedTrackMeetsReserve = false
 	c.KillWipeLast = false
 	c.KillYieldsToWipe = false
 	c.ForcedDrawKills = false
