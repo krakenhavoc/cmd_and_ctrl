@@ -12337,3 +12337,43 @@ pinned the reactor prompt, not an order that shows.
 
 **Back-out.** Removing the `OnlyWithCounter` check from `boardTypeChangesLocked`, and putting the draw back in
 `inducedEntryItemsLocked`'s refusal, brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and seventy-second) — extort and the other "you may pay mana. If you do, …" rows are source-blind (#10333) · Accepted · S75
+
+trig200's audit (seed 200305, turns 9–12) found 13 prompts on one board: once Ondu Spiritdancer made a token copy of
+Life Insurance, every spell its controller cast asked for the order of "Life Insurance — extort" and the token's
+"Life Insurance — extort", with "The game can't yet compare Life Insurance's trigger with the others". The board had
+a payment the check can't describe (`addMayPayManaLocked` refuses the payment while a triggered mana ability, or a
+mana ability any player may activate, is on the battlefield), and on a plain board two extorts asked for the shared "you may" instead.
+Neither prompt was needed: the two items are one ability of one catalog row with nothing chosen for either.
+
+**The #1968 list gains two primitives** (`effects.sourceBlindStep`):
+
+- `DrainEachOpponentGainTheTotal`: each opponent loses a fixed amount and the controller gains the total. The source
+  is passed on only as the loss's and the gain's attribution (CR 119.9), as `GainLife` passes it.
+- `MayPay` in its footprint form (`MayPay.footprints`): the controller's own mana payment, no other chooser, no life
+  or non-mana payment, nothing carried and no held step, for a `MayPayStep` branch whose one step is itself on the
+  list (not another `MayPay`). The source is the offer's attribution, and a standing answer (ADR 0127) is filed by
+  the catalog row, so a card and its token copy share it.
+
+**Why such copies commute.** Two copies are one offer queued twice to one player. Whichever goes first, the player
+answers the same offer with the same mana, and then the same offer again: the first payment can leave the second
+unpayable, but that is true in both orders, and every sequence of answers ends in the same game. Nothing either item
+does reads its own source.
+
+The skip is the batch-wide one: every item names the same `AbilityRef`. Extort beside any other trigger is the
+pairwise check's, as before. `TestExtortAndItsCopyStillAskBesideADraw` keeps Archmage of Runes' draw asking, since
+resolved first it shows the payer a card before either offer. `TestTwoExtortsStillAsk` (#8680) pinned the prompt for
+two Life Insurances and is now `TestTwoExtortsDoNotAsk`; the "two may-pays for one mana" case of
+`TestMentorOfTheMeekStillAsks` (#8508), two Mentors of the Meek and one Plains, is now
+`TestTwoMentorsOfTheMeekForOneManaDoNotAsk`, which plays both orders and gets the same game. Rows newly read as source-blind besides extort's: Azorius
+Aethermage, Eyes of the Watcher, Goblinslide, Lifecrafter's Bestiary, Mind's Eye, Uhura, Xenolinguist and Urza's Miter
+(may pay, then draw, scry or a token), and Subversion, Servant of Tymaret and Agent of Masks (the drain).
+
+**Tezzeret, Cruel Captain** (trig201's audit, seed 201407 turn 13). "Whenever an artifact you control enters, put a
+loyalty counter on Tezzeret" was a closure, so it asked "The game can't yet compare Tezzeret's trigger with the
+others". It is now `Do(CounterOnThis{loyalty, 1})`, as Nissa of Shadowed Boughs' and Ral, Crackling Wit's are, and
+is read as an item of the batch beside a Treasure it sees enter (the hundred and seventieth amendment).
+`TestTezzeretBesideATreasureBatchStillAsksTrig154` pinned the prompt the closure caused, and is now
+`TestTezzeretBesideATreasureBatchSeesTheTreasureTrig154`: no prompt, and Tezzeret gets its counter for the Treasure.
+The audit's own batch still asks, for Solemn Simulacrum's land search, which declares no footprint.

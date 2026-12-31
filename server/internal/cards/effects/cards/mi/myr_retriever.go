@@ -21,7 +21,8 @@ import (
 // than by name: a second Myr Retriever — a Clone or a token copy of
 // this one — is a legal target, as printed, and the Retriever whose
 // trigger it is never is. The resolution re-check (CR 608.2b) runs
-// the same clause.
+// the same clause, and so does ReturnChosenGraveyardCardsToHand, which
+// also declares the return's footprint (trig201).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d07d3be3-f69d-4484-8467-cffd43871788",
@@ -39,8 +40,10 @@ func init() {
 			Purpose: game.Purpose{Targets: game.ForTargets(effects.ToHandTarget(0))}, // #6699
 			// #10050: the row sees only its own death, so the trigger-order
 			// check sets it aside where nothing can kill it (#8572).
-			Dies:   true,
-			Effect: effects.ReturnTargetedCardToHand,
+			Dies: true,
+			// trig201: the declared return, as Scrap Trawler's, so the
+			// trigger-order check can read it.
+			Effect: effects.Do(effects.ReturnChosenGraveyardCardsToHand{}),
 		}},
 	})
 }
