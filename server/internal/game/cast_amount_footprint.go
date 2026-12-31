@@ -172,7 +172,7 @@ func (g *Game) addTargetDamageLocked(a *triggerAccess, t *StackItem, n int, targ
 			return false
 		}
 		a.writes[id] = true
-		a.emit(EventDealDamage)
+		a.emitDamageTo([]uuid.UUID{id})
 		// Damage takes loyalty or defense counters off a planeswalker or a
 		// battle (CR 120.3c, 120.3h), and may take the last (CR 704.5i,
 		// 704.5v): read as able to.

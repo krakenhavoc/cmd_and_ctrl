@@ -1658,8 +1658,14 @@ type triggerAccess struct {
 	nonlandUntapReads bool
 	// permanentDamage is set when the item emits EventDealDamage from any
 	// step other than one that damages only players (playerDamageSteps,
-	// #9896). playerDamageStep is set while such a step is read.
+	// #9896), unless the step named its recipients (emitDamageTo, #10403).
+	// playerDamageStep is set while such a step is read.
 	permanentDamage, playerDamageStep bool
+	// damagedPermanents are the permanents a step named as the only
+	// recipients of its damage (emitDamageTo, #10403). damageNamed is set
+	// while such a step emits.
+	damagedPermanents []uuid.UUID
+	damageNamed       bool
 	// suspectedSetReads is set when a FootprintSuspectTargetsGoadSuspected
 	// step goads every suspected creature as it resolves, and suspects when
 	// the item makes a creature suspected (#8686).
@@ -2114,9 +2120,11 @@ type batchEntries struct {
 	cardMoves bool
 	// damageOnlyToPlayers is set when the batch is read step by step and
 	// no item deals damage from a step other than one that damages only
-	// players (triggerAccess.permanentDamage, #9896). Unset, damage may
-	// reach a permanent.
+	// players (triggerAccess.permanentDamage, #9896), or only the
+	// permanents in damagedPermanents (#10403). Unset, damage may reach
+	// any permanent.
 	damageOnlyToPlayers bool
+	damagedPermanents   map[uuid.UUID]bool
 	// creatureLeaves is set when an item can make a creature leave the
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
@@ -2461,6 +2469,17 @@ func (a *triggerAccess) emitLibraryExile() {
 	a.libraryExileStep = false
 }
 
+// emitDamageTo emits EventDealDamage, plus any other kinds, for a step
+// whose damage goes only to the permanents named, and to players if any
+// (#10403): a "whenever this creature is dealt damage" row of any other
+// permanent can't see it (damageWatchSetAside).
+func (a *triggerAccess) emitDamageTo(permanents []uuid.UUID, kinds ...EventKind) {
+	a.damagedPermanents = append(a.damagedPermanents, permanents...)
+	a.damageNamed = true
+	a.emit(append([]EventKind{EventDealDamage}, kinds...)...)
+	a.damageNamed = false
+}
+
 func (a *triggerAccess) emit(kinds ...EventKind) {
 	fromLibrary := a.libraryExileStep
 	for _, k := range kinds {
@@ -2481,7 +2500,7 @@ func (a *triggerAccess) emit(kinds ...EventKind) {
 		if k == EventDealDamage && !a.hitNoted {
 			a.hitUnknown = true
 		}
-		if k == EventDealDamage && !a.playerDamageStep {
+		if k == EventDealDamage && !a.playerDamageStep && !a.damageNamed {
 			a.permanentDamage = true
 		}
 		if k == EventLTB && !a.leaverExiled {
@@ -2801,6 +2820,18 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	var dealers batchDealers
 	for _, a := range accs {
 		entries.damageOnlyToPlayers = entries.damageOnlyToPlayers && !a.permanentDamage
+		// A replacement on the board can send damage elsewhere (CR 614.1:
+		// Pariah's "dealt to this creature instead"), so a named
+		// recipient is read only without one.
+		if len(a.damagedPermanents) > 0 && g.damageReplacedOnBoardLocked() {
+			entries.damageOnlyToPlayers = false
+		}
+		for _, id := range a.damagedPermanents {
+			if entries.damagedPermanents == nil {
+				entries.damagedPermanents = map[uuid.UUID]bool{}
+			}
+			entries.damagedPermanents[id] = true
+		}
 		lives.add(&a)
 		drawers.add(&a)
 		counters.add(&a)
@@ -5425,7 +5456,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 		a.writes[subject.ID] = true
-		a.emit(EventDealDamage)
+		a.emitDamageTo([]uuid.UUID{subject.ID})
 		if g.footprintDamageMayKillLocked(subject.ID, s.N, deathtouch) {
 			if !c.IsToken() {
 				a.cards[c.Owner] = true
@@ -6773,7 +6804,7 @@ func (g *Game) triggerOrderBoardOpaqueLocked(watches *[]stateWatchRef) (card str
 		}
 		for i := range p.Statics {
 			if !playerStaticReadable(p.Statics[i]) {
-				return "", true
+				return g.opaqueRecordNameLocked(p.Statics[i].Source, "", p.Statics[i].Label), true
 			}
 		}
 		zones = append(zones, p.Emblems)
@@ -6813,7 +6844,7 @@ func (g *Game) triggerOrderBoardOpaqueLocked(watches *[]stateWatchRef) (card str
 		}
 		if se.Scope != ScopeNone {
 			if !allCombatDeclarationMods(se.Mods) {
-				return "", true
+				return g.opaqueRecordNameLocked(se.Source.ID, se.SourceName, se.Label), true
 			}
 			continue
 		}
@@ -6822,11 +6853,32 @@ func (g *Game) triggerOrderBoardOpaqueLocked(watches *[]stateWatchRef) (card str
 		}
 		for _, m := range se.Mods {
 			if !characteristicModKinds[m.Kind] {
-				return "", true
+				return g.opaqueRecordNameLocked(se.Source.ID, se.SourceName, se.Label), true
 			}
 		}
 	}
 	return "", false
+}
+
+// opaqueRecordNameLocked names the source of a player static or a
+// continuing effect that makes the board opaque, for the prompt's
+// sentence (#10406): the card, as whyCardName names it, when the check
+// can find it; else the record's source name, or its label up to the
+// first " — ". "" when it has none, and the sentence says "Something in
+// play".
+//
+// Caller must hold g.mu.
+func (g *Game) opaqueRecordNameLocked(source uuid.UUID, sourceName, label string) string {
+	if source != uuid.Nil {
+		if c, ok := g.LookupCardForEffect(source); ok && c.Name != "" {
+			return whyCardName(c)
+		}
+	}
+	if sourceName != "" {
+		return sourceName
+	}
+	name, _, _ := strings.Cut(label, " — ")
+	return strings.TrimSpace(name)
 }
 
 // wardTaxAccessLocked describes an item of a row with no footprint whose
@@ -7512,6 +7564,11 @@ var combatDeclarationModKinds = map[ModKind]bool{
 	ModCantBlockPlayersCreatures: true, ModCantBeBlockedByPower: true, ModCantBeBlockedByPowerAtLeast: true,
 	ModCantBeBlockedByTokens: true, ModCantBeBlockedByColor: true, ModCantBeBlockedBySubtypes: true,
 	ModCantBlockSubtypes: true, ModCantBeBlockedByObject: true, ModCantBeBlockedByMoreThan: true,
+	// #10406: a tax on attacking or blocking (Summon: Yojimbo, War Tax,
+	// Sivitri, War Cadence) is priced only as attackers or blockers are
+	// declared (CR 508.1h, 509.1d), as a permanent's own
+	// tax is (defFieldInert's AttackTaxes and BlockTaxes).
+	ModAttackTax: true, ModAttackTaxLife: true, ModBlockTaxThisTurn: true,
 }
 
 // allCombatDeclarationMods reports a non-empty set of mods that are each
@@ -7734,7 +7791,11 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if z == g.Battlefield && ownEntryAndLandPlaysSetAside(t, emits, entries) {
 						continue
 					}
-					if damageWatchSetAside(t, emits, entries) {
+					self := uuid.Nil
+					if z == g.Battlefield {
+						self = c.InstanceID
+					}
+					if damageWatchSetAside(t, self, emits, entries) {
 						continue
 					}
 					if z == g.Battlefield && damageBySelfSetAside(t, c.InstanceID, emits, dealers) {
@@ -8402,8 +8463,16 @@ var playerDamageSteps = map[FootprintKind]bool{
 // #9896: or it sees only damage dealt to its own object
 // (DamageWatch.DealtToSelfOnly), and every item of the batch deals its
 // damage only to players (batchEntries.damageOnlyToPlayers).
-func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
-	if !t.DamageWatch.CombatOnly && !(t.DamageWatch.DealtToSelfOnly && entries.damageOnlyToPlayers) {
+//
+// #10403: or only to players and named permanents, none of which is the
+// row's object self (uuid.Nil for a row not on the battlefield). Marauding
+// Raptor's 2 damage to the creature that entered can't reach Ranging
+// Raptors or Hornet Nest: a damaged permanent is one object, and an entering
+// one is new (CR 400.7). Damage to each creature, or to a target that is
+// the watcher, still asks.
+func damageWatchSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, entries batchEntries) bool {
+	toSelf := entries.damagedPermanents[self] || (self == uuid.Nil && len(entries.damagedPermanents) > 0)
+	if !t.DamageWatch.CombatOnly && !(t.DamageWatch.DealtToSelfOnly && entries.damageOnlyToPlayers && !toSelf) {
 		return false
 	}
 	for _, k := range t.Watches {
