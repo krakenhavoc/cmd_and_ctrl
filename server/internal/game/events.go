@@ -2924,10 +2924,12 @@ func (g *Game) emitBecameTargetChosenByLocked(actor, chooser, source, itemID uui
 	}
 	// #9959: an object or player becomes the target of one spell or
 	// ability once, however many of its instances of the word "target"
-	// name it. That is one trigger event, and an ability triggers once
-	// for it (CR 603.2c): an Eldrazi Confluence copy with three +3/-3
-	// modes at one warded creature triggers its ward once, not three
-	// times. Each distinct object still gets its own event. A crime
+	// name it ("the chosen objects and/or players each become a target of
+	// that spell", CR 601.2c). That is one trigger event, and an ability
+	// triggers once for it (CR 603.2c), ward's "becomes the target of a
+	// spell or ability" (CR 702.21a) included: an Eldrazi Confluence copy
+	// with three +3/-3 modes at one warded creature triggers its ward
+	// once, not three times. Each distinct object still gets its own event. A crime
 	// announced on a repeated slot rides on that object's one event.
 	type targeted struct {
 		kind TargetRefKind
