@@ -38599,6 +38599,7 @@ loopRecording.totals.players	array
 loopRecording.totals.players[]	object
 loopRecording.totals.players[].counters	map:string
 loopRecording.totals.players[].counters{}	number:int
+loopRecording.totals.players[].damage	number:int
 loopRecording.totals.players[].energy	number:int
 loopRecording.totals.players[].exile	number:int
 loopRecording.totals.players[].graveyard	number:int
