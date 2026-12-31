@@ -393,7 +393,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// #8697 (goad_buffer.go): no attack that finishes the goad's buffer,
 	// nor a Star kingmaker (star_kingmaker.go).
 	safe, back := p.bufferSafeMoves(st, moves)
+	// #10396 (attack_self_loss.go): nor one whose own attack trigger
+	// takes the bot to 0 life before damage.
+	safe, back2 := p.selfLossSafeMoves(st, safe)
 	d, ok := p.decideAttackAny(st, safe)
+	if ok && back2 != nil {
+		d.Index = back2[d.Index]
+	}
 	if ok && back != nil {
 		d.Index = back[d.Index]
 	}

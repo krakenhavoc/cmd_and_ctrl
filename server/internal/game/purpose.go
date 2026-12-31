@@ -205,8 +205,9 @@ type Purpose struct {
 	// controller differ (ADR 0106 §1 decision 8), on an activated row
 	// of the controller's own, the life one activation loses it
 	// (#10344: Professor Onyx's "+1: You lose 1 life"), or on a
-	// your_first_main or your_upkeep trigger, what one firing costs
-	// (#7654, #8168).
+	// your_first_main, your_upkeep or you_attack_player trigger, what
+	// one firing costs (#7654, #8168, #10396: Demonic Covenant's 1 for
+	// each player its Demons attack).
 	ControllerLosesLife int
 	// UntapsLands is set on an activated row that untaps every land its
 	// controller controls (#6713): Beledros Witherbloom's "Pay 10 life:
@@ -1328,7 +1329,9 @@ type Purpose struct {
 	// cast a Merfolk spell" is "Merfolk", Sanctum Seeker's "whenever a
 	// Vampire you control attacks" is "Vampire". On a DeathPayoff row it is
 	// the creatures whose death fires it (#9281): Rampage of the Valkyries
-	// "Angel". Refused on any other row but your_card_binned (#8698).
+	// "Angel". On a you_attack_player row, the attackers that fire it
+	// (#10396): Demonic Covenant's "Demon". Refused on any other row but
+	// your_card_binned (#8698).
 	FiresSubtype string
 	// Manifests is the cards one firing manifests from the top of its
 	// controller's library (#7331, CR 701.40a): Ugin's Mastery 1. Each is
