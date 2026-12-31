@@ -99,7 +99,9 @@ func TestStarWeights(t *testing.T) {
 
 // ADR 0252 §6: once the ally on seat 1 has one of its own enemies (3,
 // 4) out, it is a departure from winning; with its board the bot turns
-// on it. Seat 3 is out, so the bot's remaining enemy is seat 2.
+// on it. Seat 3 is out, so the bot's remaining enemy is seat 2. It runs
+// on DefaultConfig, where StarAllyChipAttacks is on, so it also pins that
+// the switch leaves an attack at a racing ally alone (#10183).
 func TestStarBotChecksARacingAlly(t *testing.T) {
 	seats := starSeats()
 	seats[3].Eliminated = true

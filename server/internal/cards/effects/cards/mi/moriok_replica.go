@@ -22,7 +22,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Sacrifice this creature: You draw two cards and you lose 2 life.",
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.SacrificeThis()),
-			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 2},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 2, ControllerLosesLife: 2},
 			Effect:  effects.Do(effects.DrawCards{N: 2}, effects.YouLoseLife(2)),
 		}},
 	})

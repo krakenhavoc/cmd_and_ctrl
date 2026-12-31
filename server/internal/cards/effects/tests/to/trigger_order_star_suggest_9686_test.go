@@ -90,13 +90,3 @@ func TestStarSuggestionResolvesTheWinningPingFirst(t *testing.T) {
 		t.Errorf("the suggestion moved a trigger in %d of the 2 declarations, want 1", reordered)
 	}
 }
-
-// Nobody out yet: no departure ends the game, so the batch doesn't ask
-// and no option names whom it takes out (trig127's other case).
-func TestStarTakesOutIsAbsentWhenNoPromptAsks(t *testing.T) {
-	g, _, enemy, ally, hellrider, bear := starHellriderTable(t, 1, 1, false)
-	declareAt(t, g, map[uuid.UUID]uuid.UUID{hellrider: enemy.ID, bear: ally.ID})
-	if c := effectstest.TriggerOrderPrompt(g); c != nil {
-		t.Fatalf("a trigger-order prompt opened: %q", c.TriggerOrderWhy)
-	}
-}

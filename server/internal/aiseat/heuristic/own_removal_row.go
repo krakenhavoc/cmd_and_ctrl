@@ -53,8 +53,38 @@ func (p *Policy) removalRowHarmsOwn(src *protocol.CardView, index int, t targetR
 		return false
 	}
 	row := rowAt(src, index)
-	if row == nil || !removalRowLabel(row.Label) {
+	if row == nil || !(removalRowLabel(row.Label) || (p.cfg.RemovalRowsUpToN && removalRowUpToNLabel(row.Label))) {
 		return false
 	}
 	return rowEntryFor(src, index, t) == nil
+}
+
+// removalRowUpToNLabel is Config.RemovalRowsUpToN (#10345, data189): an
+// activated row that destroys or exiles "up to N target" permanents,
+// any N, and never returns them. Lord Windgrace's −11 ("Destroy up to
+// six target nonland permanents, then create six 2/2 … Cat Warrior
+// creature tokens") declares only its tokens, so removalRowLabel's
+// "destroy up to one target" missed it, and each pick at the team's own
+// permanent kept the flat OwnPermanentTarget. A general out of reach of
+// the other team destroyed its emperor's Yuriko and Cloud of Faeries
+// for +0.40 each (seed 18930105, round 9).
+func removalRowUpToNLabel(label string) bool {
+	l := strings.ToLower(label)
+	if strings.Contains(l, "return") {
+		return false
+	}
+	for _, verb := range []string{"destroy up to ", "exile up to "} {
+		for rest := l; ; {
+			i := strings.Index(rest, verb)
+			if i < 0 {
+				break
+			}
+			rest = rest[i+len(verb):]
+			// "up to six target", "up to x target": one word, then "target".
+			if sp := strings.IndexByte(rest, ' '); sp > 0 && strings.HasPrefix(rest[sp+1:], "target ") {
+				return true
+			}
+		}
+	}
+	return false
 }

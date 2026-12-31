@@ -58,7 +58,7 @@ func init() {
 			{
 				Label:   "−2: Create a 5/5 black Demon creature token with flying. You lose 2 life.",
 				Cost:    effects.LoyaltyCost(-2),
-				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1},
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, ControllerLosesLife: 2},
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					if err := (effects.CreateToken{Template: effects.TokenCard("5/5 black Demon with flying"), N: 1}).Apply(ctx); err != nil {
 						return err

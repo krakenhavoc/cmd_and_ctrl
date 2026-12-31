@@ -68,7 +68,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, {T}, Remove a dread counter from this land: You draw a card and you lose 1 life.",
 			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.TapCost(), effects.RemoveCountersFromThis(DreadCounter, 1)),
-			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue, ControllerLosesLife: 1},
 			Effect:  effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1}),
 		}},
 	})

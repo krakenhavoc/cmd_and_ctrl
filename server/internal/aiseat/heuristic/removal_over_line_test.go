@@ -62,12 +62,3 @@ func TestHeldRemovalOverLineKeepsTheOtherAnswers(t *testing.T) {
 		}
 	}
 }
-
-// A line that leaves the Grasp's mana keeps it held for an opponent's
-// turn (TestHeldRemovalLetsDevelopmentThatFits is the same window).
-func TestHeldRemovalOverLineLeavesAFittingLine(t *testing.T) {
-	in := graspTable(t, "Bear", "{1}{B}")
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Cast Bear" {
-		t.Errorf("chose %q, want the two-drop that leaves Infernal Grasp's mana", got)
-	}
-}

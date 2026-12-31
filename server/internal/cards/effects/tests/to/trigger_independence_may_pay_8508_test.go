@@ -97,6 +97,18 @@ func TestMentorOfTheMeekTwiceBesideALifeGainDoesNotAsk(t *testing.T) {
 	}
 }
 
+// Two Mentors and one Plains (#10333): the two payments want the same
+// mana, but they are one offer queued twice to one player, so whichever
+// goes first is paid and the other can't be, and the game is the same.
+// Copies of one source-blind row don't ask (ADR 0018's #1968 and hundred
+// and seventy-second amendments). Until #10333 this asked "mana".
+func TestTwoMentorsOfTheMeekForOneManaDoNotAsk(t *testing.T) {
+	state := t8508SameBothWays(t, t8508Enter([]string{"Cub"}, t8508Perms(t8508Mentor, t8508Mentor), t8508Lands("Plains", 1)))
+	if !strings.Contains(state, "Plains under 0 1/1 damage 0 tapped true") {
+		t.Errorf("want the Plains spent on one payment:\n%s", state)
+	}
+}
+
 func TestMentorOfTheMeekStillAsks(t *testing.T) {
 	plains := t8508Lands("Plains", 1)
 	mentorAndElas := t8508Perms(t8508Mentor, t8508Elas)
@@ -105,8 +117,6 @@ func TestMentorOfTheMeekStillAsks(t *testing.T) {
 		build func(*testing.T, game.TriggerOrderMode) *game.Game
 		why   string
 	}{
-		// Two payments want the same Plains.
-		{"two may-pays for one mana", t8508Enter([]string{"Cub"}, t8508Perms(t8508Mentor, t8508Mentor), plains), "mana"},
 		// A card seen first can change whether to pay.
 		{"beside a draw", t8508Enter([]string{"Cub"}, t8508Perms(t8508Mentor, "Guardian Project|Enchantment"), plains), ""},
 		// A watcher of tapping: Verity Circle sees creatures tap.

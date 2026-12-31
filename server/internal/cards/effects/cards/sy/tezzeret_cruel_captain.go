@@ -47,12 +47,9 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsArtifact()
 			}, "Tezzeret, Cruel Captain — put a loyalty counter on Tezzeret",
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.B15OnBattlefield(g, item.SourceCardID) {
-						return nil
-					}
-					return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterLoyalty, N: 1}.Apply(effects.NewContext(g, item))
-				}), true),
+				// #10333's audit (trig201): a declared counter on Tezzeret, so
+				// the trigger-order check can read it (it was a closure).
+				effects.Do(effects.CounterOnThis{Kind: game.CounterLoyalty, N: 1})), true),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

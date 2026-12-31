@@ -658,6 +658,15 @@ type HandConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:PlayerHarmOwnLossDeclared`.
 	PlayerHarmOwnLossDeclared bool
+	// DiscardKeepsOverloadWipe keeps, at a discard, a card whose
+	// overload is a one-sided sweep with an opposing permanent to take
+	// above every single-target instant answer in hand
+	// (discard_overload_wipe.go, #10343: the cleanup priced Cyclonic Rift
+	// as its printed two mana, the cheapest card in a hand of answers,
+	// so the bot cast it at a 2/3 in its own end step). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DiscardKeepsOverloadWipe`.
+	DiscardKeepsOverloadWipe bool
 }
 
 // handDefaults sets the shipped values.
@@ -819,6 +828,8 @@ func handDefaults(c *HandConfig) {
 	c.PlayerHarmKeepsProxy = true
 	// #9682: but not when it also destroys the bot's own permanent.
 	c.PlayerHarmOwnLossDeclared = true
+	// #10343: an overload wipe outranks the single answers at a discard.
+	c.DiscardKeepsOverloadWipe = true
 }
 
 // handBaseline turns off what BaselineConfig leaves out.
@@ -916,4 +927,5 @@ func handBaseline(c *HandConfig) {
 	c.KeepCountsFastMana = false
 	c.PriceHandSwaps = false
 	c.DiscardLandBeforeDrop = false
+	c.DiscardKeepsOverloadWipe = false
 }
