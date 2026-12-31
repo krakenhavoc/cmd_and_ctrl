@@ -77,3 +77,18 @@ func TestTakeLeavesLethalOnTheWindow(t *testing.T) {
 		}
 	}
 }
+
+// TestTeferisProtectionAfterBlocks: the same game on the branch, seq
+// 1421. Utter End waited, the bot blocked Mikaeus and the Spirit, and 9
+// comes at 3 life. Teferi's Protection (+18.64) was waited for the held
+// Utter End at Adeline (+19.62, a commander whose next hit kills the
+// bot), and the bot died.
+func TestTeferisProtectionAfterBlocks(t *testing.T) {
+	in := loadWindow(t, "look49-tp-after-blocks")
+	if got := decideLabel(t, shieldKeepOff(), in); got != "Pass priority" {
+		t.Fatalf("AttackKeepsShield off: chose %q, want the pass the log has; the test no longer shows the difference", got)
+	}
+	if got := decideLabel(t, DefaultConfig(), in); got != "Cast Teferi's Protection" {
+		t.Errorf("chose %q, want Teferi's Protection", got)
+	}
+}

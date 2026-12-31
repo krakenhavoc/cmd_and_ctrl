@@ -26,6 +26,15 @@ import (
 // the fog's mana. The take is then weighed against the fog's save as any
 // other take is. An attack that isn't lethal, and a take whose attacker's
 // removal ends the lethal, keep the exemption.
+//
+// The fog then has to be cast in the blockers step, and #7084's
+// takeSpendsHeld (held_spend.go) waited it there: Utter End was held at
+// the non-attacking Adeline, Resplendent Cathar (+19.62), and #10293
+// keeps a held answer to a commander whose next hit kills the bot at its
+// whole price, over Teferi's Protection's lethal save (+18.64). Without
+// the fog the bot dies in this combat and the held answer never gets its
+// window, so a shield spell is never waited for held mana while the combat
+// damage coming at the bot, with blocks known (blocksKnown), kills it.
 
 // takeLeavesLethal reports whether m's removal of the attackers it targets
 // leaves the attack at the bot lethal after the bot's best blocks.
@@ -47,4 +56,18 @@ func (p *Policy) takeLeavesLethal(st *state, m legal.Move) bool {
 		return false
 	}
 	return st.bestBlockedDamage(skip)+reach >= life
+}
+
+// takeShieldsLethal reports whether m casts a shield spell while the
+// combat damage coming at the bot, with blocks known, kills it.
+func (p *Policy) takeShieldsLethal(st *state, m legal.Move) bool {
+	if !p.cfg.AttackKeepsShield || !p.cfg.PriceShieldSaves || m.Kind != legal.KindCast {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	card := st.castCard(cp)
+	if card == nil || !p.shieldSpell(card, cp) {
+		return false
+	}
+	return st.blocksKnown(p.cfg.EvasiveAttackSave) && st.combatKills(nil, 0)
 }
