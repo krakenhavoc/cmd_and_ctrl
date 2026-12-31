@@ -60,6 +60,11 @@ func (p *Policy) departedDamageValue(st *state, ch *protocol.PendingChoiceView, 
 	if err != nil || n <= 0 {
 		return 0, false
 	}
+	// #10379 (drain_each_pending.go): a seat the bot's own drains
+	// already on their way kill takes nothing more from it.
+	if st.pickedSeatAlreadyDrained(p.cfg, targets) {
+		return 0, true
+	}
 	entry := &protocol.TargetPurposeView{Damage: n}
 	v, _ := p.pricedTargetsValue(st, targets, func(targetRef) *protocol.TargetPurposeView { return entry }, nil, src)
 	return v, true
