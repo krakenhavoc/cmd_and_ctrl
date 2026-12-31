@@ -168,7 +168,8 @@ type PurposeView struct {
 	// ControllerLosesLife is the life the SOURCE'S controller loses.
 	// Any-player activated rows (ADR 0106 §1 decision 8), the
 	// controller's own activated rows (#10344), and your_first_main,
-	// your_upkeep and nontoken_creature_dies triggers.
+	// your_upkeep, nontoken_creature_dies and you_attack_player (#10396)
+	// triggers.
 	ControllerLosesLife int `json:"controller_loses_life,omitempty"`
 	// UntapsLands: an activated row that untaps every land its
 	// controller controls (#6713, Beledros Witherbloom).
@@ -712,7 +713,8 @@ type PurposeView struct {
 	// creature type, or an Aura) and a "creature_attacks" row to attacking
 	// creatures of it (#8385): Deeproot Waters "Merfolk", Sanctum Seeker
 	// "Vampire". On a death_payoff row, the creatures whose death fires it
-	// (#9281). Not an amount: Priced ignores it.
+	// (#9281). On a "you_attack_player" row, the attackers that fire it
+	// (#10396, Demonic Covenant "Demon"). Not an amount: Priced ignores it.
 	FiresSubtype string `json:"fires_subtype,omitempty"`
 	// Manifests is the cards one firing manifests from the top of the
 	// controller's library, each a face-down 2/2 (#7331, CR 701.40a).

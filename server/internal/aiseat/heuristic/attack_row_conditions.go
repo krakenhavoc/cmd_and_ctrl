@@ -36,11 +36,18 @@ func conditionalAttackRow(pp *protocol.PurposeView) bool {
 	return pp.Fires == "you_attack_player" || (pp.Fires == "you_attack" && pp.AttackerMinPower > 0)
 }
 
+// attackerFiresRow reports whether creature c meets row pp's condition on
+// its attackers: its power, and its FiresSubtype (#10396: Demonic
+// Covenant fires on Demons only).
+func attackerFiresRow(pp *protocol.PurposeView, c *protocol.CardView) bool {
+	return c.Power >= pp.AttackerMinPower && spellOfFiresSubtype(c, pp.FiresSubtype)
+}
+
 // conditionalRowFires reports whether declaring atk at target fires row
 // pp of the bot's: atk meets the row's condition, and no attacker already
 // declared has.
 func (p *Policy) conditionalRowFires(st *state, pp *protocol.PurposeView, atk *protocol.CardView, target string) bool {
-	if !p.cfg.AttackRowConditions || !conditionalAttackRow(pp) || atk.Power < pp.AttackerMinPower {
+	if !p.cfg.AttackRowConditions || !conditionalAttackRow(pp) || !attackerFiresRow(pp, atk) {
 		return false
 	}
 	perPlayer := pp.Fires == "you_attack_player"
@@ -50,7 +57,7 @@ func (p *Policy) conditionalRowFires(st *state, pp *protocol.PurposeView, atk *p
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if c.Controller == st.me && c.InstanceID != atk.InstanceID && c.AttackingTarget != "" &&
-			c.Power >= pp.AttackerMinPower && (!perPlayer || c.AttackingTarget == target) {
+			attackerFiresRow(pp, c) && (!perPlayer || c.AttackingTarget == target) {
 			return false
 		}
 	}
@@ -63,12 +70,12 @@ func (st *state) conditionalRowReady(cfg Config, pp *protocol.PurposeView, seat 
 	if !cfg.AttackRowConditions {
 		return false
 	}
-	if isCreature(c) && c.Power >= pp.AttackerMinPower {
+	if isCreature(c) && attackerFiresRow(pp, c) {
 		return true
 	}
 	for i := range st.view.Battlefield.Cards {
 		b := &st.view.Battlefield.Cards[i]
-		if b.Controller == seat && isCreature(b) && b.Power >= pp.AttackerMinPower {
+		if b.Controller == seat && isCreature(b) && attackerFiresRow(pp, b) {
 			return true
 		}
 	}
@@ -116,7 +123,7 @@ func (st *state) conditionalRowFired(pp *protocol.PurposeView) int {
 	hit := map[string]bool{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.AttackingTarget == "" || c.Power < pp.AttackerMinPower {
+		if c.Controller != st.me || c.AttackingTarget == "" || !attackerFiresRow(pp, c) {
 			continue
 		}
 		if pp.Fires != "you_attack_player" {

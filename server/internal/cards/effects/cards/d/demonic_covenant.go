@@ -28,6 +28,9 @@ import (
 // when they are. Library of one card: only one is milled, so no pair, no
 // sacrifice.
 //
+// The attack row declares its draw and its life for the bot (#10396): Fires
+// you_attack_player for Demons, a card and 1 life a firing.
+//
 // The end-step row declares its token for the bot (#8070): one 5/5 flier
 // each end step, and its mill of two (#10127), which the bot's library
 // floor reads. The sacrifice it may bring is not declared there. For the trigger-order check it declares all three (#8617,
@@ -40,11 +43,14 @@ func init() {
 		Name:         "Demonic Covenant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, cmdr2S50DemonAttackAPlayer,
+			// #10396: once for each player its Demons attack, a card and a
+			// life, which a seat on 1 life cannot pay before damage.
+			effects.TriggerWithPurpose(effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, cmdr2S50DemonAttackAPlayer,
 				"Demonic Covenant — you draw a card and lose 1 life",
 				effects.Do(effects.DrawCards{N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 					return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), ctx.Controller(), -1)
 				})))),
+				game.Purpose{Fires: game.FiresYouAttackPlayer, FiresSubtype: "Demon", Draws: 1, ControllerLosesLife: 1}),
 			effects.TriggerWithPurpose(effects.AtYourEndStep("Demonic Covenant — create a 5/5 black Demon with flying, then mill two cards; sacrifice this if they share all card types",
 				effects.Do(effects.CreateTokenThenMillMaySacrificeThis{
 					Template: effects.TokenCard("5/5 black Demon with flying"), Mill: 2, Then: demonicCovenantMill,
