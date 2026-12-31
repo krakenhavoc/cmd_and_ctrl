@@ -76,6 +76,16 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 	if len(sweeps) == 0 || (!p.cfg.HoldRemovalThroughStack && st.opponentOnStack()) {
 		return false
 	}
+	// #10401: an attacker of the bot's the sweep takes too gains nothing
+	// from the blocker it clears (Evacuation after the attack).
+	keeps := func(a *protocol.CardView) bool {
+		for k := range sweeps {
+			if st.sweepRemoves(a, &sweeps[k], st.me, cp.XValue) > 0 {
+				return false
+			}
+		}
+		return true
+	}
 	swept := map[string]bool{}
 	takes, fought := false, false
 	cards := st.view.Battlefield.Cards
@@ -90,8 +100,9 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 				if p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, c.InstanceID) {
 					return false
 				}
-				if ownCombat && st.step == "declare_attackers" && st.couldBlockMyAttack(c) {
-					// #10320: a blocker it clears before blocks.
+				if ownCombat && st.step == "declare_attackers" && st.couldBlockMyAttack(c, keeps) {
+					// #10320: a blocker it clears before blocks, for an
+					// attacker the sweep leaves in combat (#10401).
 					return false
 				}
 				if fights(c.InstanceID) {
@@ -124,15 +135,16 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 // couldBlockMyAttack reports whether c is an untapped creature that could
 // block one of the bot's declared attackers: one attacking c's controller,
 // or a permanent c's controller controls or protects
-// (Config.SweepOwnCombatNeedsBlocker, #10320).
-func (st *state) couldBlockMyAttack(c *protocol.CardView) bool {
+// (Config.SweepOwnCombatNeedsBlocker, #10320). Only an attacker keeps
+// reports true for counts (#10401): one the sweep leaves in combat.
+func (st *state) couldBlockMyAttack(c *protocol.CardView, keeps func(*protocol.CardView) bool) bool {
 	if c.Tapped || !isCreature(c) {
 		return false
 	}
 	cards := st.view.Battlefield.Cards
 	for i := range cards {
 		a := &cards[i]
-		if a.Controller != st.me || a.AttackingTarget == "" || st.leavesCombat(a.InstanceID) {
+		if a.Controller != st.me || a.AttackingTarget == "" || st.leavesCombat(a.InstanceID) || (keeps != nil && !keeps(a)) {
 			continue
 		}
 		def := a.AttackingTarget
