@@ -61,6 +61,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #10060 (stack_fight_reflect.go): and the damage an opponent's fight
 	// on the stack would reflect at the bot, which removing a fighter stops.
 	v, reason = p.creditStoppedFightReflect(st, m, v, reason)
+	// #10375 (drain_punisher_hold.go): and a drain looping at the bot.
+	v, reason = p.creditStoppedDrain(st, m, v, reason)
 	// #9987 (activation_pain.go): and an activation whose painful mana,
 	// under the damage already on the stack, is the bot's last life.
 	v, reason = p.chargeActivationPainOnStack(st, m, v, reason)
