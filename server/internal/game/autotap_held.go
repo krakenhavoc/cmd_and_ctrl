@@ -1087,6 +1087,9 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	// tap74 (#8734): and one more tap that floats a spare mana for a held card.
 	best = g.floatOneMoreLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
+	// #10302: and one Eldrazi Spawn or Scion sacrificed for a held card,
+	// when it isn't needed as a blocker.
+	best = g.spawnForHeldLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	return g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best)
 }
 
