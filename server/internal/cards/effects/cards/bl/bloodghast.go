@@ -42,19 +42,24 @@ func init() {
 	// not price its death as a card gone for good.
 	back := effects.Optional(effects.InGraveyard(effects.Landfall(
 		"Bloodghast — return it from your graveyard to the battlefield",
-		effects.ReturnThisCardFromYourGraveyard)), "Bloodghast — return it to the battlefield?")
+		// #10346 (trig201's audit, row 1): the declared return, so the
+		// trigger-order check can read it (it was a closure).
+		effects.Do(effects.ReturnThisCardToTheBattlefield{}))), "Bloodghast — return it to the battlefield?")
 	back.Purpose.ReturnsSource = game.ReturnsSourceBattlefield
 	// #7242: nor its discard, which reads where a card returns to and for
 	// what.
 	back.Purpose.SelfReturn = &game.SelfReturn{To: game.ZoneBattlefield}
+	cantBlock := effects.RestrictSelf(game.CantBlock)
+	haste := effects.LifeGatedKeyword(effects.SelfWhileAnOpponentsLifeAtMost(10), "haste")
+	cantBlock.SelfOnly, haste.SelfOnly = true, true
 	effects.Register(effects.Spec{
 		OracleID:     "e97f9c2b-b41e-4f36-9245-77c0ac125647",
 		Name:         "Bloodghast",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			effects.RestrictSelf(game.CantBlock),
-			effects.LifeGatedKeyword(effects.SelfWhileAnOpponentsLifeAtMost(10), "haste"),
-		},
+		// Both statics apply to Bloodghast alone (#10346: so the
+		// trigger-order check reads its return as an entry that changes
+		// nothing else; TestSelfOnlyStaticsApplyToTheirSourceOnly holds it).
+		Static:    []game.StaticAbility{cantBlock, haste},
 		Triggered: []game.TriggeredAbility{back},
 	})
 }

@@ -1149,6 +1149,12 @@ type FootprintStep struct {
 	// (#10216). Nothing in the batch can change it. With none above zero
 	// the step does nothing (footprintDepartedSubjectPowerLocked).
 	AmountFromDepartedSubjectPower bool
+	// AmountFromDevotion marks a FootprintDamageEachOpponent step whose
+	// amount is the item's controller's devotion to this colour letter as
+	// it resolves (Fanatic of Mogis: "damage to each opponent equal to your
+	// devotion to red", CR 700.5; #10346). N is unused. The check reads
+	// what FootprintCondDevotion reads (footprintDevotionLocked).
+	AmountFromDevotion string
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
@@ -4189,6 +4195,11 @@ func footprintReveals(steps []FootprintStep) bool {
 			}
 		case FootprintNextSpellPromise:
 			// A promise about the next spell, public and fixed (#8746).
+		case FootprintReflexiveIfSourceCounters:
+			// A count of counters on its own source and, past it, a
+			// target permanent: nothing hidden (#10346, Earthbender
+			// Ascension's quest counter beside Bloodghast's return). The
+			// target it picks is footprintDecides'.
 		default:
 			return true
 		}
@@ -4776,6 +4787,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			n, ok = g.footprintDepartedSourcePowerLocked(t)
 		case s.SubjectDealsByPower:
 			dealer, n, ok = g.footprintSubjectPowerLocked(a, t)
+		case s.AmountFromDevotion != "":
+			n, ok = g.footprintDevotionLocked(a, t, s.AmountFromDevotion)
 		}
 		if !ok || !g.footprintDamageSourceLocked(a, dealer) {
 			return false
@@ -9354,7 +9367,7 @@ func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAb
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromTarget || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromEvent || s.AmountFromSubject || s.AmountFromTarget || s.AmountFromDefendersYouControl || s.AmountFromBoard || s.AmountFromSourcePower || s.AmountFromDepartedSourcePower || s.AmountFromDepartedSubjectPower || s.AmountFromDevotion != "" || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

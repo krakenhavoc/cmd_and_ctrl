@@ -59,6 +59,11 @@ type conformanceCase struct {
 	// departed destroys the item's source before the probe, so a damage
 	// step deals its damage as the source last existed (CR 608.2h).
 	departed bool
+	// fromGraveyard is departed for a row that triggers from its card's
+	// graveyard (Bloodghast's landfall, #10346): the item's source object
+	// is stamped as the graveyard card it became, and its triggering event
+	// is a land of mine entering.
+	fromGraveyard bool
 	// diedSource is departed for a dies trigger: the item's triggering event
 	// is the source's own death, its object the source as it was (#8684).
 	diedSource bool
@@ -372,6 +377,18 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// "Double this creature's power" (Devilish Valet, #7836).
 	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
+	// #10346: Fanatic of Mogis' damage equal to my devotion to red, off a
+	// source that costs {R}{R}.
+	"DamageEachOpponentForDevotion": {step: effects.DamageEachOpponentForDevotion{Color: "R"},
+		setup: func(_ *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			for i := range g.Battlefield.Cards {
+				if g.Battlefield.Cards[i].InstanceID == src {
+					g.Battlefield.Cards[i].ManaCost = "{R}{R}"
+				}
+			}
+		}},
+	// #10346: Bloodghast's return of its own card from my graveyard.
+	"ReturnThisCardToTheBattlefield": {step: effects.ReturnThisCardToTheBattlefield{}, fromGraveyard: true},
 	// #8659: Giggling Skitterspike's damage equal to its power.
 	"ThisDealsDamageEqualToItsPowerToEachOpponent": {step: effects.ThisDealsDamageEqualToItsPowerToEachOpponent{}, stamped: true},
 	// #8657: Inversion Behemoth's switch, Octavia's base 8/8 and Patron of
@@ -1426,6 +1443,17 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 						}
 					}
 				})
+			}
+			if c.fromGraveyard {
+				g.WithWriteLock(func() {
+					if err := g.DestroyPermanentForEffect(src); err != nil {
+						t.Fatalf("destroying the source: %v", err)
+					}
+				})
+				item.SourceObject = game.ObjectRef{ID: src, Epoch: g.ObjectEpochForEffect(src)}
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventETB, CardID: uuid.New(), Actor: me.ID},
+				}
 			}
 			var subject uuid.UUID
 			if c.subject {
