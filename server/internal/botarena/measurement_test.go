@@ -634,12 +634,13 @@ func TestValidateRefusesAVariantOfTheWrongTier(t *testing.T) {
 // A short real run fills the per-contestant Play table and the Cards
 // section, in the Summary and in the Markdown.
 func TestRunReportsContestantsAndCards(t *testing.T) {
+	botarena.ParallelGame(t) // #10342: a lockstep game, beside the others like it
 	cfg := botarena.Config{
 		Seats: []botarena.SeatSpec{
 			{Tier: tiers.Heuristic},
 			{Tier: tiers.Heuristic, Variant: botarena.VariantBaseline},
 		},
-		Games: 2, Seed: 66, TurnBudget: 5, Wall: 2 * time.Minute, Lockstep: true, Rotate: true,
+		Games: 2, Seed: 66, TurnBudget: 5, Wall: 10 * time.Minute, Lockstep: true, Rotate: true,
 	}
 	sum, err := botarena.Run(context.Background(), cfg, nil)
 	if err != nil {
