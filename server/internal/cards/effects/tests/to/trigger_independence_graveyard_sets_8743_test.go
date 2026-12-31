@@ -44,6 +44,7 @@ func d8743Milled(_ *testing.T, _ *game.Game, me *game.Player) {
 }
 
 func TestGraveyardReadersAskForNoOrder(t *testing.T) {
+	parallelUnlessRace(t)
 	lands := d8743Yard("Forest", "Swamp", "Golgari Guildgate")
 	d8743Quiet(t, map[string]d8743Board{
 		"Reveillark":       {cards: []string{"Reveillark", "Blood Artist"}, aims: []string{"Bear A", "Old Elf"}, setup: d8743Yard("Old Elf")},

@@ -118,6 +118,7 @@ var (
 // creature with defender" Bird joins the batch, and it sees neither the
 // Birds nor the Thopter enter.
 func TestWingmantleChaplainBesideAThopterDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		name   string
 		inPlay bool

@@ -97,6 +97,7 @@ func probeDamageRow8627(t *testing.T, g *game.Game, key string, r game.Triggered
 // judged; TestCombatDamageRowsOf8627DeclareTheirFilter names the ones
 // #8627 found by reading.
 func TestCombatOnlyDamageRowsDeclareTheirFilter(t *testing.T) {
+	parallelUnlessRace(t)
 	if len(effectstest.ProductionDefKeys) == 0 {
 		t.Fatal("TestMain did not capture the production catalog keys")
 	}

@@ -33,6 +33,7 @@ func t10123Equipped(power, toughness, damage int) func(g *game.Game, me *game.Pl
 }
 
 func TestAnEquippedFinalityPermanentAsksOnlyWhenTheBonusKeepsItAlive(t *testing.T) {
+	parallelUnlessRace(t)
 	forest := []t8572Land{{"Forest", "Basic Land — Forest"}}
 	// A 1/1 that is 3/3 equipped: 1 toughness without the +2.
 	sturdy := t10123Equipped(1, 1, 0)

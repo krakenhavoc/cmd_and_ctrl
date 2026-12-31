@@ -42,7 +42,9 @@ import (
 //     amount (Nadier's Nightblade) and an outlet's own ping count nothing.
 //   - Triggers on the stack count nothing. A window that needs them
 //     finds no win and passes; they resolve, and the next window counts
-//     again.
+//     again. When the bot's own waiting drains are lethal by themselves,
+//     it makes no sacrifice at all (DrainWinCountsStack,
+//     drain_win_stack.go).
 //   - One death's targeted drains all go to the opponent closest to dead,
 //     and what is over is lost.
 //   - What each opponent gains per sacrifice, death or entering creature
@@ -200,6 +202,9 @@ func (p *Policy) drainWin(st *state, moves []legal.Move) (aiseat.Decision, bool)
 		}
 	}
 	if !drains || p.drainWinFailed(st) {
+		return aiseat.Decision{}, false
+	}
+	if p.cfg.DrainWinCountsStack && st.waitingDrainsKill() {
 		return aiseat.Decision{}, false
 	}
 	first, deaths, ok := st.playDrain(bodies, lifeCost)

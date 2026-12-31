@@ -31,6 +31,7 @@ func playAForest(t *testing.T, g *game.Game) {
 }
 
 func TestSelfPumpRowsDeclareAPumpOfTheirSource(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		want []game.FootprintKind

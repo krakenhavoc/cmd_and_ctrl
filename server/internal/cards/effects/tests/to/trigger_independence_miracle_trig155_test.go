@@ -42,6 +42,7 @@ func miracleWatcher(g *game.Game, owner *game.Player, inHand bool) {
 // watcher: the drawer has drawn already, so nothing asks, and the drawer
 // draws two and takes 2.
 func TestMiracleWatcherBesideSpitefulVisionsDrawStepDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, inHand := range []bool{false, true} {
 		for _, whose := range []string{"drawer", "visions", "third"} {
 			g := effectstest.NewCatalogGame(t)

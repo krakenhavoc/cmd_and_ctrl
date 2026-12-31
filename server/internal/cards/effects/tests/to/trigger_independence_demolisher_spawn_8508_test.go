@@ -223,6 +223,7 @@ const t8508Winter = "Winter, Cynical Opportunist"
 // cards". Four types are in the graveyard, so the mill can't change the
 // answer, and it touches no attacker.
 func TestDemolisherSpawnBesideWintersMillDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	state := t8508SameBothWays(t, func(t *testing.T, mode game.TriggerOrderMode) *game.Game {
 		return t8508SpawnAttack(t, mode, t8508FourTypes, nil, t8508Winter)
 	})

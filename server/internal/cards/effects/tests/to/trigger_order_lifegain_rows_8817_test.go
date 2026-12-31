@@ -160,6 +160,7 @@ func t8817Run(t *testing.T, mode game.TriggerOrderMode, reversed bool, n int, ai
 }
 
 func TestLifegainRowsBesideAnotherPayoffDoNotAsk8817(t *testing.T) {
+	parallelUnlessRace(t)
 	pridemate := []string{"Ajani's Pridemate"}
 	bat := t8817Bear("My Bat", "Creature — Bat")
 	spiderLand := t8817Card{name: "My Web", typeLine: "Land — Spider"}
@@ -215,6 +216,7 @@ func TestLifegainRowsBesideAnotherPayoffDoNotAsk8817(t *testing.T) {
 }
 
 func TestLifegainRowsBesideAReaderOrWriterStillAsk8817(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		name  string
 		gain  int

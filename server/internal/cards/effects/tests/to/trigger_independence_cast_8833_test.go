@@ -184,6 +184,7 @@ func attack8838(t *testing.T, names ...string) (*game.Game, *game.Player, *game.
 // Rows on their own source: a sacrifice, a return to hand and a tap, and
 // the shared Eventide helpers.
 func TestThe8833OwnSourceRowsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	noAsk8833(t, "Creature — Bear", map[string]string{"Jalira's Showroom": "Artifact"}, "Ogre Recluse")
 	noAsk8833(t, "Sorcery", nil, "Illusory Demon", "Jackalope Herd", "Ogre Recluse", "Cinder Pyromancer", "Voracious Hatchling", "Crystal, Inhuman Princess")
 	for _, n := range []string{"Skittering Horror", "Skittering Skirge", "Skittering Monstrosity"} {
@@ -200,6 +201,7 @@ func TestThe8833OwnSourceRowsDoNotAsk(t *testing.T) {
 }
 
 func TestThe8838PairsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	merfolk := "Creature — Merfolk Wizard"
 	t.Run("Deeproot Waters beside Merrow Reejerey", func(t *testing.T) {
 		g, me := board8833(t, map[string]string{"Deeproot Waters": "Enchantment", "Merrow Reejerey": merfolk}, "Deeproot Waters", "Merrow Reejerey")

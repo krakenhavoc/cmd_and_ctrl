@@ -87,6 +87,7 @@ func TestSmotheringTitheDeclaresItsTaxAndTreasure(t *testing.T) {
 // loses 2 life". At 20 nothing asks, whether the drawer pays or not, for
 // one card and for two.
 func TestSmotheringTitheBesideSheoldredDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	sheoldred := [2]string{"Sheoldred, the Apocalypse", "Legendary Creature — Phyrexian Praetor"}
 	for _, n := range []int{1, 2} {
 		for _, pay := range []bool{false, true} {
@@ -122,6 +123,7 @@ func TestSmotheringTitheBesideSheoldredDoesNotAsk(t *testing.T) {
 // Still asks: the drawer at 2, whom Sheoldred's loss can take out before
 // they pay; and a permanent that reacts to the Treasure entering.
 func TestSmotheringTitheStillAsksWhenTheOrderCanShow(t *testing.T) {
+	parallelUnlessRace(t)
 	sheoldred := [2]string{"Sheoldred, the Apocalypse", "Legendary Creature — Phyrexian Praetor"}
 	for _, c := range []struct {
 		name   string

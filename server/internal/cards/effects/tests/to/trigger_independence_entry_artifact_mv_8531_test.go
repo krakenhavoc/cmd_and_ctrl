@@ -104,6 +104,7 @@ func TestSimulacrumSynthesizerDeclaresItsEntryFilter(t *testing.T) {
 // #8601: Young Pyromancer's Elemental is no artifact, so Reckless
 // Fireweaver can't see it. Storm-Kiln Artist's Treasure is one.
 func TestRecklessFireweaverWatchesOnlyArtifacts(t *testing.T) {
+	parallelUnlessRace(t)
 	g, me := board8833(t, nil, "Young Pyromancer", "Guttersnipe", "Reckless Fireweaver")
 	if ch := cast8833(t, g, me, "Instant"); ch != nil {
 		t.Errorf("an Elemental beside Guttersnipe asked: %q", ch.TriggerOrderWhy)

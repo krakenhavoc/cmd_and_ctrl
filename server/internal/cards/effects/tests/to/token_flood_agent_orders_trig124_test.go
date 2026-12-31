@@ -40,6 +40,7 @@ func movesJSON(t *testing.T, moves []legal.Move) int {
 }
 
 func TestAnAgentIsOfferedALongTriggerOrderByRow(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tokens := range []int{12, 80} {
 		t.Run(fmt.Sprintf("tokens=%d", tokens), func(t *testing.T) {
 			g, c := trig124AgentPrompt(t, tokens)
@@ -125,6 +126,7 @@ func TestAnAgentIsOfferedALongTriggerOrderByRow(t *testing.T) {
 
 // The bot and a person still get every trigger-level order.
 func TestTheBotStillGetsEveryTriggerOrder(t *testing.T) {
+	parallelUnlessRace(t)
 	g, c := trig121Prompt(t, 12)
 	n := len(c.TriggerOrderIDs)
 	if got := len(legal.EnumerateFor(g, c.Chooser)); got != 2*n {

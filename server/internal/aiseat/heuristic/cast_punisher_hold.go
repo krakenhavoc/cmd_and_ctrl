@@ -33,12 +33,22 @@ import (
 // kept Putrefy off Guttersnipe at 13 life. A cast payoff that only pays
 // its controller, an opponent's turn that isn't the punisher's, and a
 // punisher whose trigger isn't on the stack all leave the hold as it was.
+// Since #10369 (Config.PunisherNeedsCasts) so does a punisher whose
+// controller has no card in hand or in the command zone: seed 484801204,
+// round 8, let a Cyclonic Rift go at Firebrand Archer while mono-red had
+// nothing left to cast.
 
 // castPunisherFiring reports whether opposing permanent c is, or doubles,
 // a cast payoff hurting the bot whose trigger is on the stack now in c's
 // controller's turn.
 func (st *state) castPunisherFiring(cfg Config, c *protocol.CardView) bool {
 	if !cfg.CastPunisherReleasesHold || c == nil || c.Controller == st.me || c.Unimplemented || st.activeID() != c.Controller {
+		return false
+	}
+	if cfg.PunisherNeedsCasts && !st.hasCastsLeft(c.Controller) {
+		// #10369 (held_sweep_pick.go): with no card in hand or in the
+		// command zone its controller casts nothing more this turn, so
+		// there are no next triggers to stop.
 		return false
 	}
 	for i := range st.view.StackItems {

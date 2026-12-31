@@ -18,6 +18,7 @@ import (
 // one.
 
 func TestACounterRulesReasonNamesThePermanentTrig162(t *testing.T) {
+	parallelUnlessRace(t)
 	faceDownMarked := func(c *game.Card) {
 		t8572Marked(c)
 		c.SetFaceDown(game.FaceDownManifested)

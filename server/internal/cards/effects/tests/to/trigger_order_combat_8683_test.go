@@ -134,6 +134,7 @@ func t8683Blocked(t *testing.T, mine ...string) (*game.Game, []uuid.UUID) {
 // A blocker names the attacker it blocks, which is no record of
 // anything the pump changes.
 func TestBlockedAttackersPumpsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		pair  [2]string
 		power [2]int

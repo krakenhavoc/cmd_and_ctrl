@@ -46,6 +46,7 @@ func tribalWatcherBesideAZombieMaker(t *testing.T, name, typeLine string) (*game
 // Fungus or Mutant (Fludge), not a flying Dinosaur (Swooping Pteranodon).
 // Before #9829 each asked "… watches permanents entering the battlefield".
 func TestAZombieMakerBesideOtherTribesDoesNotAsk9829(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct{ name, typeLine string }{
 		{"Necroduality", "Enchantment"},
 		{"Dread Presence", "Creature — Nightmare"},

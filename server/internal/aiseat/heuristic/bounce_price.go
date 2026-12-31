@@ -200,6 +200,10 @@ func (st *state) bouncedTargetValue(cfg Config, id string) float64 {
 func (st *state) bouncePrice(cfg Config, id string) float64 {
 	removal := st.cardTargetValue(cfg, id)
 	c := st.bf[id]
+	if v, ok := st.ownBouncePick(cfg, c); ok {
+		// data192 (own_bounce_pick.go): the bot's own pick.
+		return v
+	}
 	if removal <= 0 || c == nil || c.Controller == st.me || st.mateCard(c) || st.countsAsMine(c) || c.IsToken || c.Owner != c.Controller || isLand(c) {
 		return removal
 	}

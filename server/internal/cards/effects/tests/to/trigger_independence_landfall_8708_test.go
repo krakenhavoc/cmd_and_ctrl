@@ -68,6 +68,7 @@ func TestScuteSwarmAndOmnathRowsDeclareFootprints(t *testing.T) {
 // Scute Swarm beside Tireless Tracker at three lands, and at six: an
 // Insect or a copy of the Swarm, and a Clue, in either order.
 func TestScuteSwarmBesideTirelessTrackerDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		lands       int
 		insects     int
@@ -96,6 +97,7 @@ func TestScuteSwarmBesideTirelessTrackerDoesNotAsk(t *testing.T) {
 
 // Two Scute Swarms at six lands: each copies itself, in either order.
 func TestTwoScuteSwarmsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	g, me := t8708Game(t)
 	pushLandfallCard(t, g, me, "Scute Swarm", "Creature — Insect")
 	pushLandfallCard(t, g, me, "Scute Swarm", "Creature — Insect")
@@ -143,6 +145,7 @@ func TestOmnathFirstAndSecondLandfallBesideTatyovaDoNotAsk(t *testing.T) {
 // The third resolution deals damage, which is still a closure: beside
 // Tatyova the batch that can reach it asks.
 func TestOmnathThirdLandfallStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	g, me := t8708Game(t)
 	pushLandfallCard(t, g, me, "Omnath, Locus of Creation", "Legendary Creature — Elemental")
 	pushLandfallCard(t, g, me, "Tatyova, Benthic Druid", "Legendary Creature — Merfolk Druid")

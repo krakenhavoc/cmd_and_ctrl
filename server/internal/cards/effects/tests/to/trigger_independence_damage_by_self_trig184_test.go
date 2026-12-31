@@ -37,6 +37,7 @@ var ownDamageUndeclaredTrig184 = map[string]bool{syrCarahOracleTrig184: true}
 // CombatOnly, and matches its own object's damage but no other object's,
 // declares DamageWatch.BySelf.
 func TestEveryOwnDamageRowDeclaresBySelf(t *testing.T) {
+	parallelUnlessRace(t)
 	if len(effectstest.ProductionDefKeys) == 0 {
 		t.Fatal("TestMain did not capture the production catalog keys")
 	}

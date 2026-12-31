@@ -170,6 +170,17 @@ type GeneralConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:EmperorDeployByNeed`.
 	EmperorDeployByNeed bool
+	// EmperorDeployLasting deploys (CR 804.2) only a creature that stays
+	// one: a permanent that is a creature this turn only
+	// (CardView.CreatureThisTurnOnly: a manland the emperor animated, a
+	// crewed Vehicle) stays home (emperor_deploy_lasting.go, #10357). The
+	// deploy taps it, so it can't attack that turn, and once the effect
+	// ends it is a land or an artifact the general controls for good.
+	// Before, the emperor paid {2}{R}{G} to animate Raging Ravine and gave
+	// it away. Needs EmperorAware. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:EmperorDeployLasting`.
+	EmperorDeployLasting bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
 	// damage, a "you may destroy", a harmful counter and a shrink until
@@ -831,6 +842,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.StarKingmakerSeat = true
 	c.StarSparesAllies = true
 	c.EmperorDeployByNeed = true
+	// #10357: and only a creature that stays one.
+	c.EmperorDeployLasting = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
 	// #10044: and a tap-only row spares the teammate's permanents.
@@ -980,6 +993,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.StarKingmakerSeat = false
 	c.StarSparesAllies = false
 	c.EmperorDeployByNeed = false
+	c.EmperorDeployLasting = false
 	c.TeamLosses = false
 	c.TapsSpareTeammate = false
 	c.TeamTriggerLosses = false

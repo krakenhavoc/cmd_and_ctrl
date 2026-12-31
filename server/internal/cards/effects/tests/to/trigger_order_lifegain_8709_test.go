@@ -90,6 +90,7 @@ func t8709Counters(g *game.Game, id uuid.UUID) int {
 // The audit's pairs: each gain of 3 life beside another payoff. Neither
 // order changes a life total or a counter, so none asks.
 func TestLifegainPayoffPairsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		pair     [2]string
 		oppLife  int            // the next seat's life after the batch

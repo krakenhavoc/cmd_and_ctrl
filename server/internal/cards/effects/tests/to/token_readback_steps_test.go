@@ -431,6 +431,7 @@ var trbStepRows = []struct {
 }
 
 func TestReadbackStepsWaitForTheOrder(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, row := range trbStepRows {
 		for _, saved := range []bool{false, true} {
 			name := row.name

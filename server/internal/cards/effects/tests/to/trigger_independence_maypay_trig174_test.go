@@ -107,6 +107,7 @@ var t174Rows = []struct {
 // Beside Ajani's Pridemate each pays and does its step without a prompt,
 // and asked always, both orders end in the same game.
 func TestTrig174MayPayGainPayoffsBesidePridemateDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, r := range t174Rows {
 		t.Run(r.name, func(t *testing.T) {
 			push := t174Push(r.name, r.typeLine)

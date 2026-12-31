@@ -148,6 +148,7 @@ func a10216Check(t *testing.T, quiet, asks map[string]a10216Board) {
 const a10216Clavileno = "Clavileño, First of the Blessed"
 
 func TestCarmenBesideClavilenoAsksOnlyWhereItReadsCarmen(t *testing.T) {
+	parallelUnlessRace(t)
 	board := func(aims ...string) a10216Board {
 		return a10216Board{
 			perms: [][3]any{
@@ -170,6 +171,7 @@ func TestCarmenBesideClavilenoAsksOnlyWhereItReadsCarmen(t *testing.T) {
 }
 
 func TestMajesticHeliopterusBesideClavilenoAsksOnlyOnOneCreature(t *testing.T) {
+	parallelUnlessRace(t)
 	board := func(aims ...string) a10216Board {
 		return a10216Board{
 			perms: [][3]any{

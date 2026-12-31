@@ -20,6 +20,7 @@ import (
 // (TestAnEscapedUrosPairDoesNotAskBesideADeathWatcher).
 
 func TestUrosPairDoesNotAskBesideAnotherCreaturesDiesRow(t *testing.T) {
+	parallelUnlessRace(t)
 	forest := []t8572Land{{"Forest", "Basic Land — Forest"}}
 	wurmcoil := func(g *game.Game, me *game.Player) {
 		effectstest.PushCatalogPermanent(g, me.ID, "Wurmcoil Engine", "Artifact Creature — Phyrexian Wurm", effectstest.OracleByName("Wurmcoil Engine"), false)

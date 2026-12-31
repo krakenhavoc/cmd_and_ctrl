@@ -57,6 +57,7 @@ func t8721Settle(t *testing.T, g *game.Game) *game.PendingChoice {
 }
 
 func TestMoraugBesideOtherLandfallDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, other := range []string{"Tireless Tracker", "Lotus Cobra", "Tatyova, Benthic Druid", "Moraug, Fury of Akoum"} {
 		t.Run(other, func(t *testing.T) {
 			g, ch, plan, delayed := t8721Landfall(t, "Moraug, Fury of Akoum", other)

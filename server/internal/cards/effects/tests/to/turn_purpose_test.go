@@ -12,6 +12,7 @@ import (
 // TestExtraTurnCardsDeclareTheirTurns pins the shipped extra-turn cards
 // the slice declares, spell by spell and row by row.
 func TestExtraTurnCardsDeclareTheirTurns(t *testing.T) {
+	parallelUnlessRace(t)
 	// "Target player takes N extra turns": a target entry, because whoever
 	// the move aims it at takes them.
 	for name, n := range map[string]int{"Time Warp": 1, "Time Stretch": 2} {

@@ -56,6 +56,9 @@ type heldPick struct {
 type heldPickAt struct {
 	index int
 	value float64
+	// sweep says the cast is an untargeted sweep the sweep hold keeps
+	// (held_sweep_pick.go, #10369).
+	sweep bool
 }
 
 // noteHeldPicks prices every cast this window holds for an opponent's
@@ -80,7 +83,7 @@ func (p *Policy) noteHeldPicks(st *state, moves []legal.Move) map[int]heldPick {
 		out[i] = heldPick{value: v, reason: reason}
 		id := decode[castParams](m.Params).InstanceID
 		if b, ok := st.heldPickBest[id]; !ok || v > b.value {
-			st.heldPickBest[id] = heldPickAt{index: i, value: v}
+			st.heldPickBest[id] = heldPickAt{index: i, value: v, sweep: st.heldSweepCast(m)}
 		}
 		// #9120 (discard_held_up.go): a discard later this turn keeps it.
 		p.noteDiscardHold(st, id, v)
@@ -92,6 +95,17 @@ func (p *Policy) noteHeldPicks(st *state, moves []legal.Move) map[int]heldPick {
 // the same card, is not held itself, and is priced (v) more than
 // HeldPickMargin below it.
 func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
+	j, ok := p.bestPickAny(st, m, v)
+	if ok && p.cfg.HeldSweepKeepsCard && st.heldPickBest[decode[castParams](m.Params).InstanceID].sweep {
+		// #10369 (held_sweep_pick.go): not onto a sweep the sweep hold
+		// keeps; heldSweepWaits holds the weak pick instead.
+		return 0, false
+	}
+	return j, ok
+}
+
+// bestPickAny is bestPickOf before #10369's sweep exception.
+func (p *Policy) bestPickAny(st *state, m legal.Move, v float64) (int, bool) {
 	if !p.cfg.KeepBestPick || len(st.heldPickBest) == 0 || m.Kind != legal.KindCast {
 		return 0, false
 	}
@@ -153,6 +167,10 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 // bot went on to spend the mana that paid Diluvian Primordial's ward and took
 // a 1/1 with Withering Torment instead (seed 11500100).
 func (p *Policy) weakPickWaits(st *state, m legal.Move, v float64) bool {
+	if p.heldSweepWaits(st, m, v) {
+		// #10369 (held_sweep_pick.go): the card waits for its held sweep.
+		return true
+	}
 	if !p.cfg.WeakPickKeepsCard || !p.cfg.KeepBestPick || !st.myTurn || m.Kind != legal.KindCast || st.opponentOnStack() {
 		return false
 	}

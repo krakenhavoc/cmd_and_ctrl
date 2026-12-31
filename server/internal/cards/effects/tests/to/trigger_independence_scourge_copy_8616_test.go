@@ -51,6 +51,7 @@ func TestSalinaesCopyOfScourgeOfFleetsBesideArixmethesDoesNotAsk(t *testing.T) {
 
 // Where the order can change what returns, the prompt stays.
 func TestSalinaesCopyOfScourgeOfFleetsStillAsksWhereItMatters(t *testing.T) {
+	parallelUnlessRace(t)
 	for name, c := range map[string]struct {
 		counters int
 		board    func(t *testing.T, g *game.Game, me *game.Player)

@@ -43,6 +43,7 @@ func TestSevenLandsRowsDeclareALandYouControl9992(t *testing.T) {
 // Clue and Tatyova: on develop each asked "… watches permanents entering
 // the battlefield", though no item puts a land onto the battlefield.
 func TestSevenLandsRowsBesideATrackerClueDoNotAsk9992(t *testing.T) {
+	parallelUnlessRace(t)
 	for name, typeLine := range map[string]string{"Nissa, Vastwood Seer": "Legendary Creature — Elf", "Twists and Turns": "Enchantment"} {
 		if ch := landfallBesideTracker(t, nil, [][2]string{{name, typeLine}}); ch != nil {
 			t.Errorf("an opponent's %s: asked %q, want no prompt", name, ch.TriggerOrderWhy)
@@ -53,6 +54,7 @@ func TestSevenLandsRowsBesideATrackerClueDoNotAsk9992(t *testing.T) {
 // Life and Limb can make the entering Clue a land, so beside it the
 // declared watch can't set the row aside.
 func TestSevenLandsRowBesideLifeAndLimbStillAsks9992(t *testing.T) {
+	parallelUnlessRace(t)
 	if ch := landfallBesideTracker(t, [][2]string{{"Life and Limb", "Enchantment"}}, [][2]string{{"Twists and Turns", "Enchantment"}, {"Life and Limb", "Enchantment"}}); ch == nil {
 		t.Fatal("no prompt beside Life and Limb, want one: its type change can make an entering token a land")
 	}

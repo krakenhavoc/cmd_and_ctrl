@@ -1637,6 +1637,13 @@ type AnswerConfig struct {
 	// OwnPermanentTarget, so Lord Windgrace's -11 destroyed the emperor's
 	// Yuriko and Cloud of Faeries for +0.40 each (data189).
 	RemovalRowsUpToN bool
+	// HeldSweepKeepsCard keeps the best-pick swap (KeepBestPick,
+	// held_pick.go) off a sweep the sweep hold keeps, and holds the weak
+	// pick it would have moved (held_sweep_pick.go, #10369). Off (the
+	// baseline and `heuristic-without:HeldSweepKeepsCard`) a single-target
+	// Cyclonic Rift that got through its hold was cast as the held overload
+	// in a main phase (seeds 484801204, 484801402, 484801105).
+	HeldSweepKeepsCard bool
 }
 
 // answerDefaults sets the shipped values.
@@ -2049,6 +2056,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.AnswersByThreat = true
 	c.LethalSwingKeepsRemoval = true
 	c.RemovalRowsUpToN = true
+	// #10369: and no best-pick swap onto a held sweep.
+	c.HeldSweepKeepsCard = true
 }
 
 // answerBaseline turns off what BaselineConfig leaves out.
@@ -2281,4 +2290,5 @@ func answerBaseline(c *AnswerConfig) {
 	c.AnswersByThreat = false
 	c.LethalSwingKeepsRemoval = false
 	c.RemovalRowsUpToN = false
+	c.HeldSweepKeepsCard = false
 }

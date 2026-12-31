@@ -63,6 +63,7 @@ func TestGarruksUprisingDrawForANewFiveFiveDoesNotAsk(t *testing.T) {
 // A draw watcher the check can't read as items still sees Garruk's draw:
 // the batch keeps asking.
 func TestGarruksUprisingDrawBesideAnUnreadDrawWatcherStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	if _, _, ch, _ := garrukLandfallBatch(t, [2]string{"Niv-Mizzet, Parun", "Legendary Creature — Dragon Wizard"}); ch == nil {
 		t.Fatal("no prompt beside Niv-Mizzet, Parun, want one: its targeted ping for Garruk's draw lands among the batch items")
 	}
