@@ -593,6 +593,15 @@ type LethalConfig struct {
 	// drain_win.go, #6610). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:DrainWinsNow`.
 	DrainWinsNow bool
+	// DrainWinCountsStack, with DrainWinsNow, makes no drain-win
+	// sacrifice while the bot's own death drains on the stack, or waiting
+	// to go on it, already drain out every opponent left
+	// (drain_win_stack.go, #10358). Before, each window counted from the
+	// life totals as they stood, so the bot kept sacrificing into a stack
+	// that had already won: Wurmcoil Engine and its commander in seed
+	// 19100100. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DrainWinCountsStack`.
+	DrainWinCountsStack bool
 
 	DamageByKills bool
 	// KillReadsAbilityThreat adds, to a blocker a division of the bot's
@@ -939,6 +948,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.DrainBeforeSwing = true
 	// #6610: a drain that wins the game starts at any window.
 	c.DrainWinsNow = true
+	// #10358: and waits while the stack's drains already win.
+	c.DrainWinCountsStack = true
 	c.DamageByKills = true
 	// #7641: combat choices read the opposing board.
 	c.KillReadsAbilityThreat = true
@@ -1097,6 +1108,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepStopsKillKeepsBlockers = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
+	c.DrainWinCountsStack = false
 	c.DamageByKills = false
 	c.KillReadsAbilityThreat = false
 	c.PriceKillDrains = false
