@@ -100,11 +100,12 @@ func TestTeamFireCountsOnlyTeammates(t *testing.T) {
 // #8598: at a Two-Headed Giant table pressure's threat leader is an
 // opponent, never the seat's teammate.
 func TestPressureThreatLeaderSkipsTheTeammate(t *testing.T) {
+	ParallelGame(t) // #10342: a lockstep game, beside the others like it
 	cfg := Config{
 		Seats: []SeatSpec{
 			{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}, {Tier: tiers.Heuristic},
 		},
-		Games: 1, Seed: 1190000, TurnBudget: 10, Wall: 2 * time.Minute, Lockstep: true, Pressure: true,
+		Games: 1, Seed: 1190000, TurnBudget: 10, Wall: 10 * time.Minute, Lockstep: true, Pressure: true,
 		TwoHeadedGiant: true, Runner: aiseat.Config{BlockGrace: -1},
 	}
 	res, err := Play(context.Background(), cfg, cfg.Seed, TeamOrder(0, false))
