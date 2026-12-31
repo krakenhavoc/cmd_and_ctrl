@@ -107,8 +107,10 @@ func hasAdjacentOpponent(v *protocol.GameView, i int) bool {
 // offers, so timing (sorcery speed), the {T} cost and the target's range
 // are already the engine's. byNeed (Config.EmperorDeployByNeed,
 // emperor_flank.go) sends that creature to the general who needs it most;
-// without it the first general the moves list gets it.
-func deployMove(in aiseat.Input, byNeed bool) int {
+// without it the first general the moves list gets it. lasting
+// (Config.EmperorDeployLasting, emperor_deploy_lasting.go) leaves a
+// creature for this turn only at home.
+func deployMove(in aiseat.Input, byNeed, lasting bool) int {
 	v := &in.View
 	me := in.Seat.String()
 	mi := -1
@@ -133,6 +135,9 @@ func deployMove(in aiseat.Input, byNeed bool) int {
 	power := map[string]int{}
 	for i := range v.Battlefield.Cards {
 		c := &v.Battlefield.Cards[i]
+		if lasting && c.CreatureThisTurnOnly {
+			continue
+		}
 		power[c.InstanceID] = c.Power
 	}
 	best, bestPower := -1, 0

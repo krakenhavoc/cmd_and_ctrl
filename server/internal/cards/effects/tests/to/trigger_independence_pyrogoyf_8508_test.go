@@ -46,6 +46,7 @@ func t8508PyrogoyfEnters(t *testing.T, mode game.TriggerOrderMode, setup func(g 
 // The issue's batches: the damage beside a draw. The draw changes no
 // graveyard, so the power is 4 either way.
 func TestPyrogoyfBesideADrawDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, n := range []string{"Garruk's Uprising", "Guardian Project"} {
 		t.Run(n, func(t *testing.T) {
 			state := t8508SameBothWays(t, func(t *testing.T, mode game.TriggerOrderMode) *game.Game {
@@ -60,6 +61,7 @@ func TestPyrogoyfBesideADrawDoesNotAsk(t *testing.T) {
 
 // A damaged creature that survives moves nothing: the draw still commutes.
 func TestPyrogoyfAtASurvivingCreatureBesideADrawDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	state := t8508SameBothWays(t, func(t *testing.T, mode game.TriggerOrderMode) *game.Game {
 		return t8508PyrogoyfEnters(t, mode, func(g *game.Game, _ *game.Player) {
 			effectstest.B12Creature(g, g.Seats[1].ID, "Dummy", "Creature — Wall", 0, 9)
@@ -73,6 +75,7 @@ func TestPyrogoyfAtASurvivingCreatureBesideADrawDoesNotAsk(t *testing.T) {
 // Two Pyrogoyfs see one enter: the same creature deals its power twice to a
 // player, in either order.
 func TestTwoPyrogoyfTriggersAtAPlayerDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	state := t8508SameBothWays(t, func(t *testing.T, mode game.TriggerOrderMode) *game.Game {
 		return t8508PyrogoyfEnters(t, mode, nil, "Pyrogoyf")
 	})
@@ -83,6 +86,7 @@ func TestTwoPyrogoyfTriggersAtAPlayerDoNotAsk(t *testing.T) {
 
 // Anything that changes the card types in a graveyard changes the power.
 func TestPyrogoyfStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	bear := func(tough int) func(g *game.Game, me *game.Player) {
 		return func(g *game.Game, _ *game.Player) {
 			effectstest.B12Creature(g, g.Seats[1].ID, "Dummy", "Creature — Bear", 2, tough)

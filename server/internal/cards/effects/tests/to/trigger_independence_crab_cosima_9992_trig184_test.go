@@ -62,6 +62,7 @@ func TestHedronCrabDeclaresATargetPlayerMill(t *testing.T) {
 // touches that player's library or graveyard. On develop it asked "can't
 // yet compare Hedron Crab's trigger". The opponent still mills three.
 func TestHedronCrabMillingAnOpponentBesideMyDrawDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	var lib, gy int
 	ch, g, opp := crabBesideTatyova(t, func(me, opp *game.Player) *game.Player {
 		lib, gy = len(opp.Library.Cards), len(opp.Graveyard.Cards)
@@ -130,6 +131,7 @@ func TestCosimaInExileBesideATrackerClueDoesNotAsk(t *testing.T) {
 }
 
 func TestCosimaInExileBesideLifeAndLimbStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	if ch := cosimaInExileBesideTracker(t, [][2]string{{"Life and Limb", "Enchantment"}}); ch == nil {
 		t.Fatal("no prompt beside Life and Limb, want one: its type change can make an entering token a land")
 	}

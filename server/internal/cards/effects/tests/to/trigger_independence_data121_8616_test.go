@@ -102,6 +102,7 @@ func t8616Named(g *game.Game, name string) (cards, tokens int) {
 // The issue's 19 prompts: a creature or artifact spell cast with both in
 // play. The copy lands and the counter comes off with no prompt.
 func TestSalinaesCopyBesideArixmethesDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct{ name, typeLine, oracle string }{
 		{"Grizzly Bears", "Creature — Bear", effectstest.SocB7GrizzlyBearsOracle},
 		{"Arcane Signet", "Artifact", effectstest.OracleByName("Arcane Signet")},
@@ -124,6 +125,7 @@ func TestSalinaesCopyBesideArixmethesDoesNotAsk(t *testing.T) {
 
 // Where the order can show, the prompt stays.
 func TestSalinaesCopyBesideArixmethesStillAsksWhereItMatters(t *testing.T) {
+	parallelUnlessRace(t)
 	bears := func(t *testing.T, g *game.Game) {
 		t61CastCreature(t, g, "Grizzly Bears", "Creature — Bear", effectstest.SocB7GrizzlyBearsOracle)
 	}
@@ -157,6 +159,7 @@ func TestSalinaesCopyBesideArixmethesStillAsksWhereItMatters(t *testing.T) {
 
 // A legendary copy that would meet its own name (CR 704.5j) isn't read.
 func TestSalinaesCopyOfALegendYouControlStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	const name, typeLine = "Probe Legend", "Legendary Creature — Bear"
 	for _, already := range []bool{false, true} {
 		g, me, _ := t8616SalinaeAndArixmethes(t, 4)

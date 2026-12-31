@@ -16,6 +16,7 @@ import (
 // asked for an order. They are Do steps now.
 
 func TestThePlusOneCounterOnTargetBodiesDeclareAFootprint(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Sage of the Fang", "Ivy Lane Denizen", "Vineshaper Mystic", "Pridemalkin", "Obsessive Skinner", "Deeproot Elite"} {
 		rows := game.CatalogTriggers(effectstest.OracleByName(name))
 		found := false
@@ -90,6 +91,7 @@ func plusOneCountersOf(g *game.Game, p *game.Player) int {
 // Tremors' damage too: a counter on a creature, a gain of life and damage
 // to each opponent give one game in either order.
 func TestACounterOnATargetBesideALifeGainDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		name     string
 		board    [][2]string

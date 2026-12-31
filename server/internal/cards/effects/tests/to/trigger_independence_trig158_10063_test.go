@@ -127,6 +127,7 @@ func TestEyeOfNidhoggsReturnStillAsksBesideAGraveyardLeaveWatcher(t *testing.T) 
 
 // The other "return it to its owner's hand" rows declare the same step.
 func TestReturnItToItsOwnersHandRowsAreDescribed(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Eye of Nidhogg", "Endless Cockroaches", "Immortal Phoenix", "Mortus Strider", "Fallen Ideal", "Spreading Algae", "Glistening Oil"} {
 		var found bool
 		for _, r := range game.CatalogTriggers(effectstest.OracleByName(name)) {

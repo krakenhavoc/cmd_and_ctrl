@@ -978,6 +978,13 @@ type BlockConfig struct {
 	// removal (the hand less the cards the bot has seen that can't be)
 	// before BlockGangRemovalRisk charges anything.
 	BlockGangRemovalMinHand int
+	// BlockReadsDamageDoublers has a block read the damage doublers that
+	// chose the bot (Purpose.DoublesDamageToChosen, Sawhorn Nemesis) on
+	// the life it can lose: on 20 under one Nemesis it is as near to dead
+	// as on 10 (block_doublers.go, #10372). Needs CountsDamageDoublers.
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:BlockReadsDamageDoublers`.
+	BlockReadsDamageDoublers bool
 }
 
 // blockDefaults sets the shipped values.
@@ -1243,6 +1250,9 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockGangRemovalRisk = true
 	c.BlockGangRemovalPerCard = 0.06
 	c.BlockGangRemovalMinHand = 6
+	// #10372: a Sawhorn Nemesis that chose the bot doubles what a block
+	// leaves coming.
+	c.BlockReadsDamageDoublers = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1386,4 +1396,5 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockTrickReadsSeenHand = false
 	c.BlockChumpsHalvers = false
 	c.BlockGangRemovalRisk = false
+	c.BlockReadsDamageDoublers = false
 }

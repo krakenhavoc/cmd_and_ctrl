@@ -16,6 +16,7 @@ import (
 // a red test rather than a mid-game panic.
 
 func TestEveryTokenKeyResolves(t *testing.T) {
+	parallelUnlessRace(t)
 	fset := token.NewFileSet()
 	files, err := effectstest.FlatGlob("*.go")
 	if err != nil || len(files) == 0 {

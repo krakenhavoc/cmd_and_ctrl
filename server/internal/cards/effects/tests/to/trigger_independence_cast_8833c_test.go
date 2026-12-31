@@ -16,6 +16,7 @@ var types8833c = map[string]string{
 }
 
 func TestThe8833CRowsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	noAsk8833(t, "Sorcery", types8833c,
 		"Burning Prophet", "Elusive Spellfist", "TVA Bureaucrat", "Gale, Temporal Conduit",
 		"Gelectrode", "Leonin Battlemage", "Merrow Levitator", "Harnesser of Storms", "Mine Is the Only Truth",
@@ -61,6 +62,7 @@ func live8833(t *testing.T, g *game.Game, name string) game.Card {
 }
 
 func TestThe8833CRowsStillDoWhatTheyDid(t *testing.T) {
+	parallelUnlessRace(t)
 	t.Run("pump", func(t *testing.T) {
 		g, me := board8833(t, types8833c, "Burning Prophet", "Elusive Spellfist")
 		before := [2]int{live8833(t, g, "Burning Prophet").Effective().Power, live8833(t, g, "Elusive Spellfist").Effective().Power}
@@ -155,6 +157,7 @@ func TestThe8833CRowsStillDoWhatTheyDid(t *testing.T) {
 // undone by a tap, a new token takes a counter only if it is there first,
 // and a "you may" can wait for what a draw shows.
 func TestThe8833CRowsStillAskWhereTheOrderMatters(t *testing.T) {
+	parallelUnlessRace(t)
 	asks8833(t, "Sorcery", types8833c, "Pristine Angel", "Young Pyromancer")
 	asks8833(t, "Sorcery", types8833c, "Gale, Temporal Conduit", "Archmage Emeritus")
 	asks8833(t, "Sorcery", types8833c, "Burning Prophet", "Archmage Emeritus")

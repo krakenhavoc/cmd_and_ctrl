@@ -158,6 +158,7 @@ func TestSwordOfTheAnimistBesideTesaksManaDoesNotAsk(t *testing.T) {
 // attack trigger, whose everything counter makes a land every land type
 // (#8838 left it out on purpose).
 func TestSwordOfTheAnimistStillAsksBesideALandfallWatcher(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, b := range [][2]string{
 		{"Lotus Cobra", "Creature — Snake"},
 		{"Tireless Tracker", "Creature — Human Scout"},

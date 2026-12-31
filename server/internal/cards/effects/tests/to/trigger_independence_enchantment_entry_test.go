@@ -19,6 +19,7 @@ import (
 // Zombie isn't an enchantment, so none of these watchers keeps the batch.
 // Before #9961 each asked "… watches permanents entering the battlefield".
 func TestAZombieMakerBesideConstellationDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct{ name, typeLine string }{
 		{"Archon of Sun's Grace", "Creature — Archon"},
 		{"Grim Guardian", "Enchantment Creature — Zombie"},

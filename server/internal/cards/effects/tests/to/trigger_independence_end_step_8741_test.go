@@ -15,6 +15,7 @@ import (
 // other goes on with no prompt.
 
 func TestThe8741RowsDeclareAFootprint(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		row  int
@@ -133,6 +134,7 @@ func (f end8741) count(name string) int {
 }
 
 func TestThe8741RowsDoNotAskBesideEachOther(t *testing.T) {
+	parallelUnlessRace(t)
 	// What each card has done once the end step has settled.
 	did := map[string]func(t *testing.T, f end8741){
 		"Wilderness Reclamation": func(t *testing.T, f end8741) {

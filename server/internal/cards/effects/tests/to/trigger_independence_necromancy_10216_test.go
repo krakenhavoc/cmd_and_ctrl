@@ -168,6 +168,7 @@ func t10216End(t *testing.T, g *game.Game, reversed bool) (int, string) {
 
 // Asked every time, both orders of the Overseer batch end the same game.
 func TestNecromancysSacrificeBesideOverseerEndsTheSameEitherWay(t *testing.T) {
+	parallelUnlessRace(t)
 	var ends []string
 	for _, reversed := range []bool{false, true} {
 		g, _, _ := t10216NecromancyMode(t, game.TriggerOrderAlways, t10216Overseer, true, false)

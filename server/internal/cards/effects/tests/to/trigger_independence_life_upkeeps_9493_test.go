@@ -14,6 +14,7 @@ import (
 // matter they open no prompt, and where it can they still ask.
 
 func TestLifeCumulativeUpkeepAsksOnlyWhereTheOrderCanShow(t *testing.T) {
+	parallelUnlessRace(t)
 	morinfen := u9494Row(effectstest.OracleByName("Morinfen"))
 	sanctum := u9494Row(effectstest.OracleByName("Inner Sanctum"))
 	u9494Check(t, map[string]u9494Board{

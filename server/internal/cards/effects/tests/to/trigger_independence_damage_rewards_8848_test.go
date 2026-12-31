@@ -60,6 +60,7 @@ var (
 // Each row beside a counter on the partner and beside a token: no prompt, the
 // row does its part, and both orders give that state.
 func TestDamageRewardRowsBesideWhatTheyCantTouchDoNotAsk8848(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, r := range []struct {
 		name string
 		dead game.Card
@@ -109,6 +110,7 @@ func TestDamageRewardRowsBesideWhatTheyCantTouchDoNotAsk8848(t *testing.T) {
 // The rows still ask where another trigger can change what they do or see, or
 // where something in play watches what they do.
 func TestDamageRewardRowsStillAskWhereTheOrderShows8848(t *testing.T) {
+	parallelUnlessRace(t)
 	// A creature a static keeps alive by counting what a row removes.
 	counts := func(name, line string) func(*game.Game, *game.Player, *game.Player) {
 		return func(g *game.Game, _, opp *game.Player) {
@@ -185,6 +187,7 @@ func TestDamageRewardRowsStillAskWhereTheOrderShows8848(t *testing.T) {
 // The Teller gains life only from a card that is neither a creature nor a
 // land, so a life watcher stays quiet beside its other two rewards.
 func TestDamageRewardRowsReadWhatTheyKnow8848(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		row  string
@@ -208,6 +211,7 @@ func TestDamageRewardRowsReadWhatTheyKnow8848(t *testing.T) {
 // draw is read as one more item of the batch (#10321): it commutes with
 // Slith Strider's counter, so neither asks.
 func TestTheCrashersTokenIsSizedByTheDamage8848(t *testing.T) {
+	parallelUnlessRace(t)
 	for damage, asks := range map[int]bool{3: false, 4: false} {
 		t.Run(fmt.Sprint(damage), func(t *testing.T) {
 			g, me := t8742Table{attackers: []string{t8848Crasher, "Slith Strider"}, damage: damage, mine: []string{"Garruk's Uprising"}}.start(t, game.TriggerOrderWhenItMatters)
@@ -233,6 +237,7 @@ func TestTheCrashersTokenIsSizedByTheDamage8848(t *testing.T) {
 // Throat Slitter destroys the damaged player's creature, and asks beside a
 // watcher of creatures dying.
 func TestThroatSlitterAsksOnlyBesideADeathWatcher8848(t *testing.T) {
+	parallelUnlessRace(t)
 	victim := func(g *game.Game, _, opp *game.Player) {
 		effectstest.PushCatalogPermanent(g, opp.ID, "Enemy Bear", "Creature — Bear", "", false)
 	}

@@ -182,6 +182,7 @@ func TestTwoJunkWindersAtTheSameTargetDoNotAsk(t *testing.T) {
 // and a permanent that watches it being tapped (Solitary Sanctuary). A described item that
 // touches the tapped permanent is in game's trigger_same_tap_8578_test.go.
 func TestJunkWinderTwiceAtTheSameTargetStillAsksBeside(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct{ name, typeLine, token, why string }{
 		{"Ivy Lane Denizen", "Creature — Elf Warrior", "1/1 green Saproling", "both change Grizzly Bears"},
 		{"Solitary Sanctuary", "Enchantment", "1/1 colorless Soldier artifact", "Solitary Sanctuary"},

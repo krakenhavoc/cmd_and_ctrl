@@ -30,6 +30,7 @@ var drawStepRows = []struct {
 }
 
 func TestDrawStepRowsDeclareTheirStep(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range drawStepRows {
 		found := false
 		for _, r := range game.CatalogTriggers(effectstest.OracleByName(c.name)) {
@@ -71,6 +72,7 @@ func pushDrawStepCard(t *testing.T, g *game.Game, owner *game.Player, name strin
 // Two draw-step rows on one player's draw step, an opponent's or their
 // controller's own: no prompt, and the player draws both.
 func TestTwoDrawStepRowsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, pair := range [][2]string{
 		{"Howling Mine", "Rites of Flourishing"},
 		{"Kami of the Crescent Moon", "Dictate of Kruphix"},

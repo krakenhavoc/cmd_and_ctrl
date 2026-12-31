@@ -71,6 +71,7 @@ func tokens8833a(g *game.Game, controller uuid.UUID) (out []game.Card) {
 }
 
 func TestCastAmountAndCasterRowsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	noAsk8833(t, "Sorcery", types8833a,
 		"Aetherflux Car", "Aetherflux Reservoir", "Eidolon of the Great Revel",
 		"Erratic Cyclops", "Gandalf, Goblins' Bane", "Geometric Nexus",
@@ -95,6 +96,7 @@ func TestCastAmountAndCasterRowsDoNotAsk(t *testing.T) {
 }
 
 func TestCastAmountRowsStillAskWhereTheOrderMatters(t *testing.T) {
+	parallelUnlessRace(t)
 	// Proliferate before or after the counters.
 	for _, name := range []string{"Ramos, Dragon Engine", "Geometric Nexus"} {
 		g, me := board8833(t, types8833a, name, "Inexorable Tide")
@@ -120,6 +122,7 @@ func TestCastAmountRowsStillAskWhereTheOrderMatters(t *testing.T) {
 
 // Every number is the spell's own or the turn's.
 func TestCastAmountOutcomes(t *testing.T) {
+	parallelUnlessRace(t)
 	t.Run("counters, pumps and life", func(t *testing.T) {
 		g, me := board8833(t, nil)
 		ramos := push8833a(g, me, "Ramos, Dragon Engine")
@@ -241,6 +244,7 @@ func TestCastAmountOutcomes(t *testing.T) {
 
 // "That player" is the caster, never the permanent's controller.
 func TestCasterRowsHitTheCaster(t *testing.T) {
+	parallelUnlessRace(t)
 	for name, want := range map[string]int{
 		"Pyrostatic Pillar": 2, "Eidolon of the Great Revel": 2, "Ruric Thar, the Unbowed": 6, "Spellshock": 2,
 		"Soot Imp": 1, "Mai, Scornful Striker": 2, "Liesa, Shroud of Dusk": 2,
@@ -293,6 +297,7 @@ func TestDamageThenLifeRows(t *testing.T) {
 
 // "You may pay" does nothing unpaid and its one thing when paid.
 func TestCastMayPayRows(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Goblinslide", "Skywise Teachings", "Crystal Rod", "Eyes of the Watcher"} {
 		for _, pay := range []bool{false, true} {
 			g, me := board8833(t, nil)

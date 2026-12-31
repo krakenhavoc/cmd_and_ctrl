@@ -38,6 +38,7 @@ func landfallBatchBeside(t *testing.T, name, typeLine string) (*game.Game, *game
 }
 
 func TestDryadDeclaresSubtypesOnly(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Dryad of the Ilysian Grove", "Prismatic Omen", "Urborg, Tomb of Yawgmoth", "Yavimaya, Cradle of Growth", "Stormtide Leviathan"} {
 		spec := effectstest.SpecByName(t, name)
 		found := false

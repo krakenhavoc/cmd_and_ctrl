@@ -220,6 +220,7 @@ func t8742State(g *game.Game, shuffled bool) string {
 // counter on the partner, a token, and each other where they work on
 // different cards. No prompt, and the state both orders give.
 func TestLibraryRowsBesideWhatTheyCantTouchDoNotAsk8742(t *testing.T) {
+	parallelUnlessRace(t)
 	type pair struct {
 		name     string
 		tb       t8742Table
@@ -275,6 +276,7 @@ func TestLibraryRowsBesideWhatTheyCantTouchDoNotAsk8742(t *testing.T) {
 // Whatever touches the same cards, shows a hidden one before a choice, or
 // watches what the row does keeps the prompt.
 func TestLibraryRowsStillAskWhereTheOrderShows8742(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		tb   t8742Table
@@ -357,6 +359,7 @@ func TestTheOjutaiPromptNamesThePick8742(t *testing.T) {
 // any number of milled lands onto the battlefield together, which the
 // one-land step can't describe.
 func TestRowsLeftAskingOnPurpose8742(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, n := range []string{"Bismuth Mindrender", "Silent-Blade Oni", "Rampant Frogantua"} {
 		t.Run(n, func(t *testing.T) {
 			for _, r := range game.CatalogTriggers(effectstest.OracleByName(n)) {

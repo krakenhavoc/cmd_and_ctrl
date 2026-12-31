@@ -51,6 +51,7 @@ func TestTitaniaDoesNotWatchATreasureAndAScionEntering(t *testing.T) {
 // the upkeep: without Titania the batch settles by itself; with her the
 // Forest is one she watches, and the batch still asks.
 func TestTitaniaStillWatchesAForestEntering(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, titania := range []bool{false, true} {
 		g := effectstest.NewCatalogGame(t)
 		p := g.Seats[1]

@@ -98,6 +98,7 @@ func t8673Fractals(g *game.Game, me uuid.UUID) []int {
 // others reads. With Veyran (the audit's seed 9600103 batch) each magecraft
 // triggers twice, and Veyran's own pump reads only Veyran.
 func TestDeekahBesideADrawAPingAndProwessDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	g, me := t8673Table(t, t8673Deekah, t8673Archmage, t8673Guttersnip, t8673Swiftspear)
 	t8673Cast(t, g, me, "{2}{U}", 3)
 	if c := t8673FirstPrompt(t, g); c != nil {

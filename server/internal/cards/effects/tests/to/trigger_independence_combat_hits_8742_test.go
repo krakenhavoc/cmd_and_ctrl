@@ -167,6 +167,7 @@ func t8742And(bs ...t8742Board) t8742Board {
 }
 
 func TestCombatHitRowsDeclareFootprints(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		row  int
@@ -200,6 +201,7 @@ func TestCombatHitRowsDeclareFootprints(t *testing.T) {
 // Batches whose order shows nothing: no prompt, and with every order asked
 // for, both orders end the same game.
 func TestCombatHitRowsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name  string
 		board t8742Board
@@ -256,6 +258,7 @@ func TestCombatHitRowsDoNotAsk(t *testing.T) {
 // Batches that must still ask. differs marks the ones whose two orders end
 // two games here; the others are kept asking on purpose.
 func TestCombatHitRowsStillAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	life := func(n int, seats ...int) t8742Board {
 		return func(g *game.Game) {
 			for _, s := range seats {

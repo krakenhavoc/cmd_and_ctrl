@@ -15,6 +15,7 @@ import (
 // row in the command zone.
 
 func TestNontokenCreatureEntryRowsDeclareTheirFilter(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{
 		"Lonis, Cryptozoologist", "Pizza Parlor", "Soul of the Harvest", "Warden of the Grove",
 		"Samwise Gamgee", "Surrak and Goreclaw", "The Great Henge",
@@ -33,6 +34,7 @@ func TestNontokenCreatureEntryRowsDeclareTheirFilter(t *testing.T) {
 }
 
 func TestNontokenEntryWatchersBesideCreatureEntryPayoffsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		watcher, watcherType, partner, partnerType, token string
 	}{

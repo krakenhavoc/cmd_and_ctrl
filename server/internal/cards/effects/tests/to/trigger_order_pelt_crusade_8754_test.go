@@ -32,6 +32,7 @@ func TestPeltCollectorBesideCrusadeDoesNotAsk(t *testing.T) {
 // is no longer read as the same on both. Neither prompt is the tie the
 // issue saw on Pelt for an undescribed "if".
 func TestPeltCollectorStillAsksWhereTheComparisonCanChange(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		name  string
 		cards []string

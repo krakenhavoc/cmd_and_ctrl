@@ -196,6 +196,7 @@ func TestManaTaxesOfOnePlayerDoNotAskForAnOrder(t *testing.T) {
 // lands, the caster can pay exactly the same sets of taxes whichever one
 // resolves first. "Always ask" puts the taxes in each order by hand.
 func TestThePayerCanPayTheSameTaxesInEitherOrder(t *testing.T) {
+	parallelUnlessRace(t)
 	taxes := []taxPermanent{taxStudy, taxRemora, taxSentinel}
 	orders := [][]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}}
 	sentinel := taxes[2]
@@ -349,6 +350,7 @@ func TestATaxBatchStillAsksWhenTheOrderCanShow(t *testing.T) {
 // names, for exactly the declared generic mana, and does nothing beyond
 // the draw or the counter it declares.
 func TestDeclaredManaTaxesDoOnlyWhatTheyDeclare(t *testing.T) {
+	parallelUnlessRace(t)
 	if len(effectstest.ProductionDefKeys) == 0 {
 		t.Fatal("TestMain did not capture the production catalog keys")
 	}
