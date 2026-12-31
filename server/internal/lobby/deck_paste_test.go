@@ -45,6 +45,7 @@ func (s *deckStack) check(t *testing.T, text string) deckcoverage.Report {
 // The report cache keyed a pasted list without its sideboard, so a second
 // check answered with the first one's (#9209).
 func TestCheckAfterChangingOnlyTheSideboardIsANewReport(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	list := "Commander:\n1 " + s.tc.Commander + "\n\nDeck:\n99 Forest\n\nSideboard:\n1 "
 	first, second := s.check(t, list+s.tc.Vanilla), s.check(t, list+s.tc.Automated)
@@ -63,6 +64,7 @@ func TestCheckAfterChangingOnlyTheSideboardIsANewReport(t *testing.T) {
 
 // #9210: the check reads a name with brackets as a table does (#8798).
 func TestCheckFindsACardWithBracketsInItsName(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, withCards(cards.Card{Name: "Erase", TypeLine: "Instant"},
 		cards.Card{Name: "Erase (Not the Urza's Legacy One)", TypeLine: "Instant"}))
 	r := s.check(t, "1 Erase (Not the Urza's Legacy One)")
@@ -72,6 +74,7 @@ func TestCheckFindsACardWithBracketsInItsName(t *testing.T) {
 }
 
 func TestAPasteWithNoCardIsRefused(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	for _, text := range []string{"# nothing", "-----"} {
@@ -86,6 +89,7 @@ func TestAPasteWithNoCardIsRefused(t *testing.T) {
 
 // #9207: a link pasted as a list, with or without https://.
 func TestAPastedLinkIsReadAsALink(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	if r := s.check(t, "my deck: archidekt.com/decks/424242"); r.DeckName != "Clean Deck" || r.SourceURL != cleanDeckURL {
@@ -102,6 +106,7 @@ func TestAPastedLinkIsReadAsALink(t *testing.T) {
 
 // #9208: every rewrite of a deck's stored list keeps what its rows said.
 func TestASavedDecksListKeepsItsCompanionChoiceArtAndNames(t *testing.T) {
+	t.Parallel()
 	const erase = "Erase (Not the Urza's Legacy One)"
 	s := newDeckStack(t, true, withCards(cards.Card{Name: erase, TypeLine: "Instant"}, cards.Card{Name: "Erase", TypeLine: "Instant"}))
 	tok, _ := s.person(t, "111", "Alice")
