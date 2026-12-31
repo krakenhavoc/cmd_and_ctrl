@@ -94,15 +94,22 @@ func (st *state) incomingDamage(c *protocol.CardView, d int, amps []*protocol.Da
 // active player's own-turn life bonuses multiply every point the bot
 // loses (lifeLossTimes), the points it can lose before it is dead. On 30
 // under Bloodletter it is as near to dead as on 15.
+//
+// With Config.BlockReadsDamageDoublers (#10372, block_doublers.go) a
+// damage doubler that chose the bot multiplies the same points.
 func (p *Policy) blockLife(st *state, life int) int {
-	if !p.cfg.BlockIncomingAmps || life <= 0 || st.view == nil {
+	if life <= 0 || st.view == nil || (!p.cfg.BlockIncomingAmps && !p.cfg.BlockReadsDamageDoublers) {
 		return life
 	}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if st.atUs(c.AttackingTarget) {
-			// One combat's attackers share a controller.
-			n := lifeLossTimes(st, st.me, []*protocol.CardView{c}, nil)
+			n := 1
+			if p.cfg.BlockIncomingAmps {
+				// One combat's attackers share a controller.
+				n = lifeLossTimes(st, st.me, []*protocol.CardView{c}, nil)
+			}
+			n *= p.blockDoublerFactor(st)
 			return (life + n - 1) / n
 		}
 	}
