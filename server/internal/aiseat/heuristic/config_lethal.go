@@ -88,6 +88,14 @@ type LethalConfig struct {
 	// AttackPunishers. Off (the zero value) the push sends the attacker
 	// whenever its kill still needs it.
 	PunisherSureCrack bool
+	// PunisherPushCut decides at the start of an all-in push whether
+	// AttackPunishers' gate would stop it at an opponent's attack-count
+	// trigger (#10353, attack_punisher_push.go): a kill that needs
+	// Aurelia, the Law Above's fifth attacker, whose firing the gate
+	// refuses, is no push, and its attackers are priced as ordinary
+	// attacks. Off (the zero value) the push declares four attackers at
+	// all-in prices and the gate keeps the fifth home.
+	PunisherPushCut bool
 	// PushReadsPunisherGain has the all-in kill count the life the
 	// defender's own attack-count trigger gains it (#3615 bot315,
 	// push_punisher_gain.go): five attackers at Aurelia's controller on 6
@@ -813,6 +821,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.SweepFinishesDamage = true
 	c.PunisherKill = true
 	c.PunisherSureCrack = true
+	c.PunisherPushCut = true
 	c.PushReadsPunisherGain = true
 	// #6594: Overrun and Craterhoof are priced by the kill they make.
 	c.PriceFinishers = true
@@ -1028,6 +1037,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.NextKillFirst = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
+	c.PunisherPushCut = false
 	c.PushReadsPunisherGain = false
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
