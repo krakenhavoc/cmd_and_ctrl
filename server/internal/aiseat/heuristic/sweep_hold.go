@@ -87,7 +87,9 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 			}
 			swept[c.InstanceID] = true
 			if c.Controller != st.me {
-				if p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, c.InstanceID) {
+				// #10417 (sweep_hold_equip.go): an Equip whose grant the
+				// sweep ignores is no reason either.
+				if p.cfg.HoldRemovalThroughStack && st.sweepStackReleases(p.cfg, card, c.InstanceID) {
 					return false
 				}
 				if ownCombat && st.step == "declare_attackers" && st.couldBlockMyAttack(c) {
