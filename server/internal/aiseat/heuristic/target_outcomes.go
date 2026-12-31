@@ -102,6 +102,11 @@ func (p *Policy) targetOutcomeValue(st *state, ch *protocol.PendingChoiceView, t
 	if m := plainDamageLabel.FindStringSubmatch(label); m != nil && triggerRowTargets(src, ch.SharedTargetKey) == nil {
 		n, err := strconv.Atoi(m[1])
 		if err == nil && n > 0 {
+			// #10379 (drain_each_pending.go): a seat the bot's own drains
+			// already on their way kill takes nothing more from it.
+			if st.pickedSeatAlreadyDrained(p.cfg, targets) {
+				return 0, "pick target: the drains on their way already kill the seat", true
+			}
 			entry := &protocol.TargetPurposeView{Damage: n}
 			v, _ := p.pricedTargetsValue(st, targets, func(targetRef) *protocol.TargetPurposeView { return entry }, nil, src)
 			return v, "pick target: what the damage does", true
