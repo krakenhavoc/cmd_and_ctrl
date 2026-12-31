@@ -32,6 +32,18 @@ import (
 // 288204), or the suite's Dawn's Truce at a Patron trigger that would make
 // four Vampires lethal (judged-e13449ff-1808-s0). Nor is a lethal save
 // charged, nor a shield cast from anywhere but hand or command zone.
+//
+// With Config.ShieldKeepsFromOneRemoval (#10431) the stack is exempt only
+// when it holds the moment the shield is for. Look52's audit of 64 games
+// found Teferi's Protection cast for a Naturalize at Rabbit Battery (a
+// save of about 3.8, seed 520001103) and Heroic Intervention for a
+// Lightning Bolt at Nissa, Resurgent Animist (about 3.5, seed 520004106),
+// each with full opposing hands. So the keep now applies to a stack whose
+// only threat to the bot's side is one item at one or more creatures that
+// are not the bot's commander. A sweep, two or more items, the bot's
+// commander, a lethal save, or a stack that threatens none of the bot's
+// creatures (a save priced from elsewhere) stays exempt, as do saves of
+// shieldMinorSave or more.
 
 // shieldSweepShare is the chance one unseen card in an opponent's hand is
 // a sweep the shield answers: a Commander deck plays three to six wipes
@@ -54,7 +66,10 @@ const shieldMinorSave = 4.0
 // stack, or with nothing in the opponents' hands.
 func (p *Policy) shieldOption(st *state, card *protocol.CardView, saved float64) float64 {
 	if !p.cfg.ShieldOptionValue || saved >= shieldLethalSave || saved >= shieldMinorSave || card.Purpose == nil ||
-		!card.Purpose.Declares("survive") && !card.Purpose.Declares("protect") || len(st.view.StackItems) > 0 {
+		!card.Purpose.Declares("survive") && !card.Purpose.Declares("protect") {
+		return 0
+	}
+	if len(st.view.StackItems) > 0 && (!p.cfg.ShieldKeepsFromOneRemoval || st.shieldStackExempt(p.cfg.RemovalConfidence)) {
 		return 0
 	}
 	hand := 0
@@ -75,4 +90,29 @@ func (p *Policy) shieldOption(st *state, card *protocol.CardView, saved float64)
 	}
 	q := 1 - math.Pow(1-shieldSweepShare, float64(hand))
 	return q * stake
+}
+
+// shieldStackExempt reports whether the stack is the moment a team shield
+// is for (Config.ShieldKeepsFromOneRemoval): a sweep or two or more items
+// threaten the bot's creatures, one of them is the bot's commander, or
+// nothing on it threatens them at all.
+func (st *state) shieldStackExempt(conf float64) bool {
+	items := map[int]bool{}
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || !isCreature(c) {
+			continue
+		}
+		t, ok := st.threatsTo(c, conf)
+		if !ok {
+			continue
+		}
+		if t.sweep || c.IsCommander && c.Owner == st.me {
+			return true
+		}
+		for _, i := range t.items {
+			items[i] = true
+		}
+	}
+	return len(items) != 1
 }

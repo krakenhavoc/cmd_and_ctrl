@@ -79,6 +79,11 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 	swept := map[string]bool{}
 	takes, fought := false, false
 	cards := st.view.Battlefield.Cards
+	// #10401 (sweep_own_attackers.go): the attackers it takes too.
+	var gone map[string]bool
+	if ownCombat && p.cfg.SweepSparesOwnAttackers {
+		gone = st.sweptOwnAttackers(sweeps, cp.XValue)
+	}
 	for i := range cards {
 		c := &cards[i]
 		for k := range sweeps {
@@ -92,7 +97,7 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 				if p.cfg.HoldRemovalThroughStack && st.sweepStackReleases(p.cfg, card, c.InstanceID) {
 					return false
 				}
-				if ownCombat && st.step == "declare_attackers" && st.couldBlockMyAttack(c) {
+				if ownCombat && st.step == "declare_attackers" && st.couldBlockMyAttack(c, gone) {
 					// #10320: a blocker it clears before blocks.
 					return false
 				}
@@ -126,15 +131,16 @@ func (p *Policy) holdsInstantSweep(st *state, m legal.Move, fights func(id strin
 // couldBlockMyAttack reports whether c is an untapped creature that could
 // block one of the bot's declared attackers: one attacking c's controller,
 // or a permanent c's controller controls or protects
-// (Config.SweepOwnCombatNeedsBlocker, #10320).
-func (st *state) couldBlockMyAttack(c *protocol.CardView) bool {
+// (Config.SweepOwnCombatNeedsBlocker, #10320). An attacker in gone, which
+// the sweep takes too, needs no blocker cleared (#10401).
+func (st *state) couldBlockMyAttack(c *protocol.CardView, gone map[string]bool) bool {
 	if c.Tapped || !isCreature(c) {
 		return false
 	}
 	cards := st.view.Battlefield.Cards
 	for i := range cards {
 		a := &cards[i]
-		if a.Controller != st.me || a.AttackingTarget == "" || st.leavesCombat(a.InstanceID) {
+		if a.Controller != st.me || a.AttackingTarget == "" || st.leavesCombat(a.InstanceID) || gone[a.InstanceID] {
 			continue
 		}
 		def := a.AttackingTarget

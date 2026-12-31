@@ -15,6 +15,13 @@ type SaveConfig struct {
 	// card. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ShieldOptionValue`.
 	ShieldOptionValue bool
+	// ShieldKeepsFromOneRemoval drops ShieldOptionValue's stack exemption
+	// for a single removal at a non-commander creature: a team shield is
+	// kept from it as from a minor combat save, and spent on a sweep, two
+	// or more removal items, a commander or a lethal save as before
+	// (shield_option.go, #10431: Teferi's Protection for a Naturalize at
+	// Rabbit Battery). On in DefaultConfig; off in BaselineConfig.
+	ShieldKeepsFromOneRemoval bool
 	// ShieldReadsStackDamage prices a shield that declares `prevent` and
 	// SurvivePhasesOut (Teferi's Protection) at shieldLethalSave before
 	// blockers when the damage to the bot on the stack, with the
@@ -503,6 +510,8 @@ func saveDefaults(c *SaveConfig) {
 	// mana open for an instant worth more on the opponents' turns.
 	c.PriceShieldSaves = true
 	c.ShieldOptionValue = true // #9908
+	// #10431: and not spent on one removal spell at a minor creature.
+	c.ShieldKeepsFromOneRemoval = true
 	// #9987: and before blockers, by the stack's damage and the attack.
 	c.ShieldReadsStackDamage = true
 	// #10231: and a shield of damage to the bot, by the life it saves.
@@ -595,6 +604,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldsStand = false
 	c.PriceShieldSaves = false
 	c.ShieldOptionValue = false
+	c.ShieldKeepsFromOneRemoval = false
 	c.ShieldReadsStackDamage = false
 	c.ShieldPricesStackLife = false
 	c.ShieldSavesCombatDeaths = false

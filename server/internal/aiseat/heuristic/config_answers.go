@@ -119,6 +119,15 @@ type AnswerConfig struct {
 	// declared let it go: an overloaded Rift at a seat with no untapped
 	// creature (seed 44440302).
 	SweepOwnCombatNeedsBlocker bool
+	// SweepSparesOwnAttackers keeps an instant sweep that takes the bot's
+	// own declared attackers for the opponents' combat
+	// (sweep_own_attackers.go, #10401: Evacuation cast in the bot's own
+	// declare-attackers step after it attacked). A blocker counts for
+	// SweepOwnCombatNeedsBlocker's release only if it could block an
+	// attacker the sweep leaves in combat, and such a sweep gets no
+	// SweepStopsNextKill bonus while nothing on the stack forces it. On
+	// in DefaultConfig; off in BaselineConfig.
+	SweepSparesOwnAttackers bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -997,6 +1006,12 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nowastedtargets`.
 	PriceWastedTargets bool
+	// WasteAtSelfSacrifice extends PriceWastedTargets to a plain removal
+	// pick at an opponent's creature that can sacrifice itself in
+	// response for value (removal_self_sacrifice.go, #10416: Path to
+	// Exile at an attacking Sakura-Tribe Elder). On in DefaultConfig; off
+	// in BaselineConfig.
+	WasteAtSelfSacrifice bool
 	// EmptyEdictBullets prices a modal cast's edict bullet ("Target
 	// player sacrifices an enchantment of their choice.", read off the
 	// bullet's label) at nothing when the player it targets controls no
@@ -1253,6 +1268,12 @@ type AnswerConfig struct {
 	// keeps the flat OwnPermanentTarget, so the row is spent on the
 	// bot's own Arcane Signet as a mana sink.
 	RemovalRowsHarmOwn bool
+	// OwnAttachLossAtCard prices the loss of the bot's own Aura or
+	// Equipment on another player's permanent at no less than the card
+	// unattached (own_attach_loss.go, #10391: Seal of Cleansing at the
+	// bot's Martial Impetus on an opponent's Goldvein Hydra, a loss of
+	// 0.10). On in DefaultConfig; off in BaselineConfig.
+	OwnAttachLossAtCard bool
 	// OwnPickCounterRow prices a destroy or exile row whose cost removes a
 	// -1/-1 counter from its source (Wickerbough Elder), at a pick of the
 	// team's own destructible permanent, at that permanent's loss alone:
@@ -1744,6 +1765,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.CommanderWaitsOutStandingSweep = true
 	// #3615: no removal at what it cannot remove.
 	c.PriceWastedTargets = true
+	// #10416: Path at a Sakura-Tribe Elder, sacrificed in response.
+	c.WasteAtSelfSacrifice = true
 	// data35: no edict at a player with nothing to sacrifice.
 	c.EmptyEdictBullets = true
 	// #7088: exile answers an indestructible permanent.
@@ -1815,6 +1838,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepEmperorBoardOnce = true
 	c.DestroyAnotherOnly = true
 	c.RemovalRowsHarmOwn = true
+	// #10391: the bot's Aura on an opponent's creature is a card lost.
+	c.OwnAttachLossAtCard = true
 	// #10065: nor for a -1/-1 counter its cost removes.
 	c.OwnPickCounterRow = true
 	// #7611: a vigilant bounce-off goes at the planeswalker.
@@ -1891,6 +1916,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepReleasesWhileCountersTapped = true
 	// #10320: in its own combat, only for a blocker it clears.
 	c.SweepOwnCombatNeedsBlocker = true
+	// #10401: Evacuation waits for the opponents' combat.
+	c.SweepSparesOwnAttackers = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
@@ -2140,6 +2167,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalStopsReadySweep = false
 	c.CommanderWaitsOutStandingSweep = false
 	c.PriceWastedTargets = false
+	c.WasteAtSelfSacrifice = false
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
@@ -2177,6 +2205,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SweepEmperorBoardOnce = false
 	c.DestroyAnotherOnly = false
 	c.RemovalRowsHarmOwn = false
+	c.OwnAttachLossAtCard = false
 	c.OwnPickCounterRow = false
 	c.WalkerBounceOff = false
 	c.FightRowsHarmOwn = false
@@ -2222,6 +2251,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SweepAttackLifeShare = sweepAttackLifeShare
 	c.SweepReleasesWhileCountersTapped = false
 	c.SweepOwnCombatNeedsBlocker = false
+	c.SweepSparesOwnAttackers = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false
