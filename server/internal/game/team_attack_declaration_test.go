@@ -462,7 +462,11 @@ func TestTeamMayStillAttackAfterDecliningAndAResolution(t *testing.T) {
 // announced at once.
 func TestEmperorBulkAttackIsAnnouncedAtOnce(t *testing.T) {
 	g := newEmperorGame(t)
-	seat := g.Turn.ActiveSeat
+	// The starting player is an emperor, who sits between their generals
+	// and can attack no one (TestEmperorAttacksOnlyNextDoor). The next
+	// seat is one of their generals, beside an opposing general it can
+	// attack. (The test used the starting seat and skipped on every run.)
+	seat := (g.Turn.ActiveSeat + 1) % len(g.Seats)
 	var id uuid.UUID
 	g.WithWriteLock(func() {
 		id = pushReadyAttackerForTest(g, g.Seats[seat].ID, "Bear", 2)
@@ -480,7 +484,7 @@ func TestEmperorBulkAttackIsAnnouncedAtOnce(t *testing.T) {
 		}
 	})
 	if target == uuid.Nil {
-		t.Skip("the starting emperor has nobody in range to attack")
+		t.Fatalf("seat %d has nobody in range to attack", seat)
 	}
 	if _, err := g.DeclareAttackers(declsAt(target, id)); err != nil {
 		t.Fatal(err)

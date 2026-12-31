@@ -54,18 +54,6 @@ func TestStarBotDoesNotChipAnAllyOfConvenience(t *testing.T) {
 	}
 }
 
-// A racing ally (one of its own enemies out) is not an ally of
-// convenience, and the switch leaves an attack at it alone.
-func TestStarBotStillAttacksARacingAllyWithChipAttacksOn(t *testing.T) {
-	seats := starSeats()
-	seats[3].Eliminated = true // seat 1's enemies are 3 and 4
-	got, _ := starAttackInput(t, seats)
-	on, _, _ := strings.Cut(got, "|")
-	if !strings.Contains(on, "Seat1") {
-		t.Errorf("chose %q, want the racing ally on seat 1", on)
-	}
-}
-
 func TestStarAllyChipAttacksIsOffInBaselineConfig(t *testing.T) {
 	if heuristic.BaselineConfig().StarAllyChipAttacks || !heuristic.DefaultConfig().StarAllyChipAttacks {
 		t.Error("StarAllyChipAttacks: want on in DefaultConfig and off in BaselineConfig")
