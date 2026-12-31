@@ -102,10 +102,81 @@ func (p *Policy) heldSweepBodyCost(st *state, m legal.Move, card *protocol.CardV
 			best, name = c, h.Name
 		}
 	}
+	if c, n := p.readySweepBodyCost(st, &body); c > best {
+		return c, fmt.Sprintf(" (less %.2f: its own %s would take it)", c, n)
+	}
 	if best <= 0 {
 		return 0, ""
 	}
 	return best, fmt.Sprintf(" (less %.2f: the %s it holds would take it)", best, name)
+}
+
+// readySweepWorth is the price at which an activated sweep the bot's own
+// permanent offers now charges the bodies it would take (#10427). It is
+// lower than heldSweepWorth: a wipe from hand that waits is still in
+// hand, but the bot fires a ready Disk at the leftover bar, so a Disk
+// priced above this is one it uses this turn. judged164's Disk was at
+// +3.86 before the cast and +2.89 after, and the bot used it at +2.89.
+const readySweepWorth = 2.5
+
+// readySweepBodyCost is #10427's extension of #8078 to an activated sweep
+// on the bot's own battlefield (Nevinyrral's Disk). PlanKeepsSweeps orders
+// only cast sweeps, and the held sweep above is read from hand, so a body
+// was priced alone beside a ready Disk and cast first. In judged164's seed
+// 16410003, round 6, otc-quick-draw cast Dragon Tempest with its Disk at
+// +3.86, then used the Disk five windows later and destroyed the Tempest.
+// A player uses the Disk first and casts the body onto the empty board.
+//
+// body is charged the share of it the costliest such sweep removes, times
+// its permanent value, when that sweep's activation is on offer in this
+// window (so payable now) and priced at readySweepWorth or more. The
+// sweep's own source is never charged, and neither is a sweep that only
+// takes the opponents' permanents (sweepRemoves reads OpponentsOnly).
+func (p *Policy) readySweepBodyCost(st *state, body *protocol.CardView) (float64, string) {
+	best, name := 0.0, ""
+	for _, m := range st.landChoices {
+		if m.Kind != legal.KindActivate {
+			continue
+		}
+		ap := decode[activateParams](m.Params)
+		src := st.bf[ap.SourceCardID]
+		if src == nil || src.Controller != st.me || src.InstanceID == body.InstanceID {
+			continue
+		}
+		pv := rowPurpose(src, ap.AbilityIndex)
+		if pv == nil || pv.Sweep == nil {
+			continue
+		}
+		share := st.sweepRemoves(body, pv.Sweep, st.me, 0)
+		if share <= 0 {
+			continue
+		}
+		if v := p.readySweepActivation(st, m, ap); v < readySweepWorth {
+			continue
+		}
+		if c := share * st.permanentValue(body); c > best {
+			best, name = c, src.Name
+		}
+	}
+	return best, name
+}
+
+// readySweepActivation is valueOf's price of activation m, worked out once a
+// decision. It shares heldSweepCasts with heldSweepCast under a key no
+// instance id takes, and is set before it is priced, so pricing the sweep
+// can't come back here for it.
+func (p *Policy) readySweepActivation(st *state, m legal.Move, ap activateParams) float64 {
+	key := fmt.Sprintf("ready-sweep:%s:%d", ap.SourceCardID, ap.AbilityIndex)
+	if o, ok := st.heldSweepCasts[key]; ok {
+		return o.value
+	}
+	if st.heldSweepCasts == nil {
+		st.heldSweepCasts = map[string]heldSweepCastOffer{}
+	}
+	st.heldSweepCasts[key] = heldSweepCastOffer{}
+	v, _ := p.valueOf(st, m)
+	st.heldSweepCasts[key] = heldSweepCastOffer{value: v, ok: true}
+	return v
 }
 
 // heldSweepCastOffer is a held sweep's best cast on offer: its price and
