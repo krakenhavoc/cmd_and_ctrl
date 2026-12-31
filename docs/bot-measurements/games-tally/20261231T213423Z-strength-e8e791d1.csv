@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-31T21:34:23Z,strength,feat/bot-r12-eng27-1@b5973566564c,curated,4,96,0,heuristic vs heuristic-without:AttackQuietTable

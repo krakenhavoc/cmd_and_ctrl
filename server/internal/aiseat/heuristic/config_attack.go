@@ -1444,6 +1444,15 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:AttackReadsCastPumps`.
 	AttackReadsCastPumps bool
+	// AttackQuietTable eases keepValue's crack-back charge on a table of
+	// three or more living seats once every living opponent has gone
+	// AttackQuietRounds rounds without declaring an attacker: halved for
+	// each round past that, above Weights.DangerLife only
+	// (attack_quiet_table.go, #10432). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:AttackQuietTable`.
+	AttackQuietTable bool
+	// AttackQuietRounds is the quiet rounds AttackQuietTable waits for.
+	AttackQuietRounds int
 }
 
 // attackDefaults sets the shipped values.
@@ -1802,10 +1811,14 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackReadsDefenderGrants = true
 	// #10067: a Veyran that magecraft pumps blocks as one.
 	c.AttackReadsCastPumps = true
+	// #10432: a three-seat wall of big boards breaks.
+	c.AttackQuietTable = true
+	c.AttackQuietRounds = 3
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
 func attackBaseline(c *AttackConfig) {
+	c.AttackQuietTable = false
 	c.CapEquipDryRuns = false
 	c.CombatRemovalAimsAtMe = false
 	c.CombatRemovalSparesTheirBlocker = false
