@@ -119,6 +119,15 @@ type AnswerConfig struct {
 	// declared let it go: an overloaded Rift at a seat with no untapped
 	// creature (seed 44440302).
 	SweepOwnCombatNeedsBlocker bool
+	// SweepSparesOwnAttackers keeps an instant sweep that takes the bot's
+	// own declared attackers for the opponents' combat
+	// (sweep_own_attackers.go, #10401: Evacuation cast in the bot's own
+	// declare-attackers step after it attacked). A blocker counts for
+	// SweepOwnCombatNeedsBlocker's release only if it could block an
+	// attacker the sweep leaves in combat, and such a sweep gets no
+	// SweepStopsNextKill bonus while nothing on the stack forces it. On
+	// in DefaultConfig; off in BaselineConfig.
+	SweepSparesOwnAttackers bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -1891,6 +1900,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepReleasesWhileCountersTapped = true
 	// #10320: in its own combat, only for a blocker it clears.
 	c.SweepOwnCombatNeedsBlocker = true
+	// #10401: Evacuation waits for the opponents' combat.
+	c.SweepSparesOwnAttackers = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
@@ -2222,6 +2233,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SweepAttackLifeShare = sweepAttackLifeShare
 	c.SweepReleasesWhileCountersTapped = false
 	c.SweepOwnCombatNeedsBlocker = false
+	c.SweepSparesOwnAttackers = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false
