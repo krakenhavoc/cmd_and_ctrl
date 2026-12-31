@@ -32,9 +32,15 @@ func (st *state) opponentTargetsOnStack(id string) bool {
 
 // stackReleasesRemoval is opponentTargetsOnStack for held removal `card`
 // at its pick: an Equip that gives it no reason to go now is left out
-// (equipIsNoReason, #6719).
+// (equipIsNoReason, #6719), and for a card with a sweep so is an item one
+// opponent aims at another opponent's permanent (rivalItemIsNoReason,
+// #10393).
 func (st *state) stackReleasesRemoval(cfg Config, card *protocol.CardView, id string) bool {
-	return st.opponentItemTargets(id, func(it *protocol.StackItemView) bool { return st.equipIsNoReason(cfg, card, it) })
+	return st.opponentItemTargets(id, func(it *protocol.StackItemView) bool {
+		// #10393 (stack_hold_rival.go): nor, for a card with a sweep, is
+		// a rival's item at another opponent's permanent.
+		return st.equipIsNoReason(cfg, card, it) || st.rivalItemIsNoReason(cfg, card, it, id)
+	})
 }
 
 // opponentItemTargets reports whether an opponent's stack item that skip
