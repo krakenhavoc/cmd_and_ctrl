@@ -67,6 +67,14 @@ type LifeConfig struct {
 	// (the baseline and `heuristic-without:CastPunishersHitCaster`) only a
 	// mana-value hit (Kaervek) is charged.
 	CastPunishersHitCaster bool
+	// PriceActivationPunishers charges an activation the life a declared
+	// "whenever an opponent activates" punisher takes for it
+	// (ActivatorLosesLife: Harsh Mentor 2, Immolation Shaman 1), and
+	// refuses one that takes the bot's last life (activation_punisher.go,
+	// #10397). Off (the baseline and
+	// `heuristic-without:PriceActivationPunishers`), seed 16230000 activated
+	// Cayth on 2 life under Harsh Mentor and died.
+	PriceActivationPunishers bool
 	// CastPainReadsStack refuses a cast whose mana costs the bot life (City
 	// of Brass, Mana Confluence, a painland), when that life with the
 	// damage to the bot already on the stack would leave it at 0 or less
@@ -523,6 +531,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.PriceCastPunishers = true
 	// #10362: and Gleeful Arsonist's hit on the caster.
 	c.CastPunishersHitCaster = true
+	// #10397: and Harsh Mentor's hit on an activation.
+	c.PriceActivationPunishers = true
 	// #9987: and one whose pain, with the stack's damage, kills the bot.
 	c.CastPainReadsStack = true
 	// #9987: and an activation's.
@@ -581,6 +591,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
+	c.PriceActivationPunishers = false
 	c.CastPunishersHitCaster = false
 	c.CastPainReadsStack = false
 	c.ActivationPainReadsStack = false

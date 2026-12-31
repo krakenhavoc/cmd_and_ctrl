@@ -23,7 +23,7 @@ func init() {
 		Name:         "Immolation Shaman",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverAnOpponentActivates(
+			effects.TriggerWithPurpose(effects.WheneverAnOpponentActivates(
 				"Immolation Shaman — 1 damage to that player",
 				effects.SourceOfType("Artifact", "Creature", "Land"),
 				false,
@@ -32,6 +32,8 @@ func init() {
 						return effects.DealDamage{Source: item.SourceCardID, Target: activator, Amount: 1}.Apply(effects.NewContext(g, item))
 					}
 				}),
+				// #10397: what one firing costs the activator.
+				game.Purpose{Fires: game.FiresOpponentActivates, ActivatorLosesLife: 1, ActivatorSourceTypes: "artifact,creature,land"}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "{3}{R}{R}: This creature gets +3/+3 and gains menace until end of turn.",
