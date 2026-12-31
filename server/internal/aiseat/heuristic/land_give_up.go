@@ -36,7 +36,7 @@ func (p *Policy) landGiveUpColors(st *state, c *protocol.CardView) float64 {
 	}
 	need, have := st.landNeed(p.cfg), st.landSources(p.cfg, c)
 	var v float64
-	for k := range landMakes(p.cfg, need, c) {
+	for _, k := range byColour(landMakes(p.cfg, need, c)) {
 		if need[k] > 0 {
 			v += 1 / float64(max(have[k], 1))
 		} else {

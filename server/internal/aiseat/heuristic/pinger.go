@@ -169,6 +169,13 @@ func (p *Policy) pingFinish(st *state, moves []legal.Move) (aiseat.Decision, boo
 		n := o.Life
 		if blocked {
 			n -= unblockedAttackDamage(st, o, spent)
+			if n <= 0 {
+				// judged165 (#10437): the attack kills by itself, so the
+				// pings add nothing, as activation_kill.go skips it. Seed
+				// 16530000 spent all of a Ballista's counters at a seat
+				// "on -3", which the swing left on 5.
+				continue
+			}
 		}
 		// data180: the pings already on the stack at o resolve first.
 		// When they take its last life, a ping more is wasted: seed
@@ -238,17 +245,27 @@ func pendingPings(st *state, srcs []pingSource, seat string) int {
 	return n
 }
 
-// unblockedAttackDamage is what the bot's attackers at def that no
-// creature blocks deal it, the pingers spent on pings left out.
+// unblockedAttackDamage is what the bot's attackers at def deal it after
+// blocks, net of what its blockers gain it: the attackers no creature
+// blocks, the pingers spent on pings left out, plus each blocked
+// trampler's overflow past its blockers (trampleAbsorb, CR 702.19b),
+// less the combat damage def's lifelink blockers deal (CR 702.15b, under
+// Config.LifelinkBlocks), since combat damage is dealt at once (CR
+// 510.2). It errs low, the direction a kill check may err. Before
+// judged165 (#10437) a blocked trampler counted its whole power and a
+// lifelink blocker nothing: seed 16530000 read a swing that left Atraxa's
+// seat on 8 as 24 damage at a seat on 21.
 func unblockedAttackDamage(st *state, def *SeatEval, spent map[string]bool) int {
-	blocked := map[string]bool{}
+	blockers := map[string][]*protocol.CardView{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if c.BlockingTarget != "" {
-			blocked[c.BlockingTarget] = true
+			blockers[c.BlockingTarget] = append(blockers[c.BlockingTarget], c)
 		}
 		for _, a := range c.BlockingTargets {
-			blocked[a] = true
+			if a != c.BlockingTarget {
+				blockers[a] = append(blockers[a], c)
+			}
 		}
 	}
 	n := 0
@@ -257,15 +274,46 @@ func unblockedAttackDamage(st *state, def *SeatEval, spent map[string]bool) int 
 		if c.Controller != st.me || !isCreature(c) || c.AttackingTarget != def.ID || spent[c.InstanceID] {
 			continue
 		}
-		if blocked[c.InstanceID] && !hasKeyword(c, "trample") {
-			continue
-		}
 		if hasKeyword(c, "infect") {
 			continue
 		}
-		n += combatDamage(c)
+		bs, blocked := blockers[c.InstanceID]
+		if blocked && !hasKeyword(c, "trample") {
+			continue
+		}
+		dmg := combatDamage(c)
+		for _, b := range bs {
+			dmg -= trampleAbsorb(c, b)
+		}
+		n += max(dmg, 0)
 	}
-	return n
+	return n - blockersLifelink(st, def)
+}
+
+// blockersLifelink is the combat damage def's lifelink creatures blocking
+// the bot's attackers deal, the life they gain it; zero with
+// Config.LifelinkBlocks off.
+func blockersLifelink(st *state, def *SeatEval) int {
+	if !st.lifelinkBlocks {
+		return 0
+	}
+	gain := 0
+	for i := range st.view.Battlefield.Cards {
+		b := &st.view.Battlefield.Cards[i]
+		if b.Controller != def.ID || !hasKeyword(b, "lifelink") || (b.BlockingTarget == "" && len(b.BlockingTargets) == 0) {
+			continue
+		}
+		mine := false
+		for _, a := range append([]string{b.BlockingTarget}, b.BlockingTargets...) {
+			if ac := st.bf[a]; ac != nil && ac.Controller == st.me {
+				mine = true
+			}
+		}
+		if mine {
+			gain += max(combatDamage(b), 0)
+		}
+	}
+	return gain
 }
 
 // outletPing is what one activation of a free sacrifice outlet of c

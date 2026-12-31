@@ -33,6 +33,9 @@ func init() {
 				return effects.DealDamage{Source: item.SourceCardID, Target: activator, Amount: 1}.Apply(effects.NewContext(g, item))
 			}
 		})
+	// #10397: what one firing costs the activator (its mana abilities
+	// too, which the declaration leaves out: a reader is low there).
+	trigger.Purpose = game.Purpose{Fires: game.FiresOpponentActivates, ActivatorLosesLife: 1, ActivatorSourceTypes: "artifact"}
 	base := trigger.AppliesTo
 	trigger.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 		if !base(ev, source, lki, g) {

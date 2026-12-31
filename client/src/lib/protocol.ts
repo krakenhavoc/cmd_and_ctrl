@@ -5758,6 +5758,13 @@ export interface PurposeView {
   // Arsonist). Bot data.
   caster_loses_life?: number;
   caster_hit_at_power?: boolean;
+  // #10397: an "opponent_activates" row takes this much life from the player
+  // who activated a non-mana ability of a permanent of those types (Harsh
+  // Mentor 2, "artifact,creature,land"); with any_player it fires on its
+  // controller's too (Burning-Tree Shaman). Bot data.
+  activator_loses_life?: number;
+  activator_source_types?: string;
+  activator_any_player?: boolean;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;

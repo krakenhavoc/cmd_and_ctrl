@@ -1256,6 +1256,21 @@ type Purpose struct {
 	// Gleeful Arsonist. No printed number would be true, so a reader takes
 	// the source's power. Refused unless Fires is opponent_cast.
 	CasterHitAtPower bool
+	// ActivatorLosesLife: on an opponent_activates row, the player who
+	// activated a non-mana ability is dealt this much damage, or loses this
+	// much life (#10397): Harsh Mentor 2, Immolation Shaman 1. Refused
+	// unless Fires is opponent_activates. Not an amount for its controller,
+	// so a reader's proxy price stands.
+	ActivatorLosesLife int
+	// ActivatorSourceTypes: the card types, lower case and comma-separated,
+	// of the permanent whose ability fires that row ("artifact,creature,land"
+	// for Harsh Mentor). Empty: an ability of anything (Flamescroll
+	// Celebrant). Refused without ActivatorLosesLife.
+	ActivatorSourceTypes string
+	// ActivatorAnyPlayer: that row fires on every player's activation, its
+	// controller's too (#10397): Burning-Tree Shaman. Refused without
+	// ActivatorLosesLife.
+	ActivatorAnyPlayer bool
 	// ReflectsDamageOf: a triggered row that has each creature of this
 	// subtype its controller controls deal the damage it is dealt to any
 	// target, except one of that subtype (#6610): Wrathful Raptors
@@ -2383,6 +2398,12 @@ const (
 	// Merciless's TargetPurpose.DamageIsCastMV), which the caster reads
 	// as damage its cast may take.
 	FiresOpponentCast TriggerFrequency = "opponent_cast"
+	// FiresOpponentActivates: once for each non-mana ability an opponent
+	// of its controller activates (#10397; Harsh Mentor's "whenever an
+	// opponent activates an ability of an artifact, creature, or land").
+	// The row's ActivatorLosesLife is what one firing takes from that
+	// opponent.
+	FiresOpponentActivates TriggerFrequency = "opponent_activates"
 	// FiresBecomesLevel: once, when its Class becomes the level that
 	// gates it (#7080; Wizard Class's "When this Class becomes level 2,
 	// draw two cards"). The row's amounts are what that one firing
@@ -2504,7 +2525,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned, FiresCreatureEmerges, FiresYouSacrifice:
+		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned, FiresCreatureEmerges, FiresYouSacrifice, FiresOpponentActivates:
 		return true
 	}
 	return false
@@ -4499,6 +4520,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
 	out.EntererLosesLife, out.EntererAnyPlayer = p.EntererLosesLife, p.EntererAnyPlayer
 	out.CasterLosesLife, out.CasterHitAtPower = p.CasterLosesLife, p.CasterHitAtPower
+	out.ActivatorLosesLife, out.ActivatorSourceTypes, out.ActivatorAnyPlayer = p.ActivatorLosesLife, p.ActivatorSourceTypes, p.ActivatorAnyPlayer
 	out.GainLifeThatMuch = p.GainLifeThatMuch
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
@@ -4517,6 +4539,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
 		out.EntererLosesLife, out.EntererAnyPlayer = o.EntererLosesLife, o.EntererAnyPlayer
 		out.CasterLosesLife, out.CasterHitAtPower = o.CasterLosesLife, o.CasterHitAtPower
+		out.ActivatorLosesLife, out.ActivatorSourceTypes, out.ActivatorAnyPlayer = o.ActivatorLosesLife, o.ActivatorSourceTypes, o.ActivatorAnyPlayer
 		out.GainLifeThatMuch = o.GainLifeThatMuch
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells

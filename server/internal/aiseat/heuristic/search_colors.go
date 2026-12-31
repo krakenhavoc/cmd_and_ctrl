@@ -32,7 +32,7 @@ func (st *state) searchColorFit(cfg Config, c *protocol.CardView) float64 {
 	}
 	need, have := st.landNeed(cfg), st.landSources(cfg, c)
 	var fit float64
-	for k := range landMakes(cfg, need, c) {
+	for _, k := range byColour(landMakes(cfg, need, c)) {
 		if need[k] > 0 {
 			fit += 1 / float64(1+have[k])
 		} else {

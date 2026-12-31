@@ -673,6 +673,16 @@ type PurposeView struct {
 	// CasterHitAtPower: that row's source deals the caster damage equal to
 	// its power (#10362). Not an amount.
 	CasterHitAtPower bool `json:"caster_hit_at_power,omitempty"`
+	// ActivatorLosesLife: an opponent_activates row makes the opponent who
+	// activated a non-mana ability lose this much life, damage included
+	// (#10397). Priced ignores it.
+	ActivatorLosesLife int `json:"activator_loses_life,omitempty"`
+	// ActivatorSourceTypes: the card types, comma-separated, of the
+	// permanent whose ability fires that row; empty is any (#10397).
+	ActivatorSourceTypes string `json:"activator_source_types,omitempty"`
+	// ActivatorAnyPlayer: that row fires on every player's activation, its
+	// controller's too (#10397). Not an amount.
+	ActivatorAnyPlayer bool `json:"activator_any_player,omitempty"`
 	// ReflectsDamageOf: each creature of this subtype the row's controller
 	// controls deals the damage it is dealt to any target that isn't one
 	// (#6610): Wrathful Raptors "dinosaur". Priced ignores it.
@@ -1234,6 +1244,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor the life an opponent's cast costs it, which that opponent's own
 	// cast reads (#10362, cast_punisher.go).
 	q.CasterLosesLife, q.CasterHitAtPower = 0, false
+	// Nor the life an opponent's activation costs it, which that
+	// opponent's own activation reads (#10397, activation_punisher.go).
+	q.ActivatorLosesLife, q.ActivatorSourceTypes, q.ActivatorAnyPlayer = 0, "", false
 	// Nor who an upkeep edict takes from, nor what a permanent needs to
 	// stay, which a creature's cast reads (#7617).
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
@@ -2525,6 +2538,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntererAnyPlayer:            p.EntererAnyPlayer,
 		CasterLosesLife:             p.CasterLosesLife,
 		CasterHitAtPower:            p.CasterHitAtPower,
+		ActivatorLosesLife:          p.ActivatorLosesLife,
+		ActivatorSourceTypes:        p.ActivatorSourceTypes,
+		ActivatorAnyPlayer:          p.ActivatorAnyPlayer,
 		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		GainLifeThatMuch:            p.GainLifeThatMuch,

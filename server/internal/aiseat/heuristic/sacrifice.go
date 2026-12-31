@@ -148,6 +148,12 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 		return d
 	}
 	d := 0.0
+	// data200 (shielded_ability.go): not one the bot's own shield on the
+	// stack saves, at every site that reads this, not only the price.
+	if p.ownShieldSaves(st, c) {
+		st.cacheDying(c, d)
+		return d
+	}
 	if st.targetedByAnOpponent(c.InstanceID) {
 		d = p.cfg.RemovalConfidence
 		// #8054 (declared_removal_dooms.go).
@@ -173,10 +179,7 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 		d = 1
 	}
 	d = min(max(d, 0), 1)
-	if st.dying == nil {
-		st.dying = map[string]float64{}
-	}
-	st.dying[c.InstanceID] = d
+	st.cacheDying(c, d)
 	return d
 }
 

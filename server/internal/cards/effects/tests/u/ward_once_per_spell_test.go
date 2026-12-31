@@ -11,7 +11,9 @@ import (
 
 // ward_once_per_spell_test.go is #9959: a permanent becomes the target of
 // one spell once, however many of its instances of the word "target" name
-// it, so its ward triggers once for that spell (CR 603.2c). Seed 12110300
+// it (CR 601.2c), so its ward, "whenever this permanent becomes the
+// target of a spell or ability" (CR 702.21a), triggers once for that
+// spell (CR 603.2c). Seed 12110300
 // round 8 had an Eldrazi Confluence copy with three +3/-3 modes at Ulamog's
 // Dreadsire queue three ward sacrifices.
 

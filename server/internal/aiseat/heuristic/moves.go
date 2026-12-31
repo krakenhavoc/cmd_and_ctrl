@@ -66,6 +66,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #9987 (activation_pain.go): and an activation whose painful mana,
 	// under the damage already on the stack, is the bot's last life.
 	v, reason = p.chargeActivationPainOnStack(st, m, v, reason)
+	// #10397 (activation_punisher.go): and the life an opponent's Harsh
+	// Mentor takes for it.
+	v, reason = p.chargeActivationPunishers(st, m, v, reason)
 	// #9776 (shuffle_known_top.go): and the known top card its shuffle
 	// gives up (valueOfChoice charges a choice's).
 	if m.Kind != legal.KindChoice {
@@ -1817,6 +1820,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if castSacrificesAll(card) {
 		return sacrificeAllDeclined, "cast declined: its cost sacrifices everything (#2097)"
 	}
+	// #10390 (cast_trigger_kill.go): its own cast triggers kill its
+	// targets first, and it does nothing.
+	if p.castTriggersKillPicks(st, card, cp) {
+		return castTriggerFizzle, "cast declined: its own cast triggers kill its target first (#10390)"
+	}
 	// #9047 (chalice_counters.go): a Chalice of the Void counters it.
 	if p.castCounteredByMV(st, card, cp) {
 		return chaliceCountered, "cast declined: a permanent counters each spell of its mana value (#9047)"
@@ -2404,6 +2412,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		// #7632 (searched_land_drop.go): the land it finds is this turn's drop.
 		v += p.searchedLandDropValue(st, card, ps)
+		// #10390 (cast_trigger_kill.go): the seats its own cast triggers
+		// kill.
+		if kv := p.castTriggerKillValue(st, card, cp); kv > 0 {
+			v += kv
+			finisherWhy += " (its cast triggers kill a seat)"
+		}
 		// #7811 (cast_counter_mana.go): the mana this cast's counters make.
 		if r := p.rampPremiumCast(st, card, cp); r > 0 {
 			v += r
@@ -3030,7 +3044,8 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 			// data119 (team_losses.go): the teammate's loss is the bot's.
 			if c := st.bf[t.ID]; c != nil && (c.Controller == st.me || (cfg.TeamLosses && st.mate(c.Controller))) {
 				// #7749: a tapped land it loses for good untaps next turn.
-				v -= st.permanentValue(untappedLoss(cfg, c))
+				// #10391 (own_attach_loss.go): an Aura on another's permanent.
+				v -= st.ownAttachLoss(cfg, untappedLoss(cfg, c))
 				continue
 			}
 			if c := st.graveyard[t.ID]; c != nil && c.Owner == controller {

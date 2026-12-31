@@ -67,6 +67,14 @@ type LifeConfig struct {
 	// (the baseline and `heuristic-without:CastPunishersHitCaster`) only a
 	// mana-value hit (Kaervek) is charged.
 	CastPunishersHitCaster bool
+	// PriceActivationPunishers charges an activation the life a declared
+	// "whenever an opponent activates" punisher takes for it
+	// (ActivatorLosesLife: Harsh Mentor 2, Immolation Shaman 1), and
+	// refuses one that takes the bot's last life (activation_punisher.go,
+	// #10397). Off (the baseline and
+	// `heuristic-without:PriceActivationPunishers`), seed 16230000 activated
+	// Cayth on 2 life under Harsh Mentor and died.
+	PriceActivationPunishers bool
 	// CastPainReadsStack refuses a cast whose mana costs the bot life (City
 	// of Brass, Mana Confluence, a painland), when that life with the
 	// damage to the bot already on the stack would leave it at 0 or less
@@ -243,6 +251,14 @@ type LifeConfig struct {
 	// 18 that eighteen Konrad pings already killed. On in DefaultConfig;
 	// off in BaselineConfig.
 	DrainTargetCountsEach bool
+	// CastTriggersKillPick declines a cast whose every target is an
+	// opponent that the bot's own "whenever you cast" triggers, with its
+	// trigger doublers, kill before the spell resolves
+	// (cast_trigger_kill.go, #10390). Off, seed 19510901 aimed Lightning
+	// Strike at a seat on 2 that six Guttersnipe and Firebrand Archer
+	// triggers killed, and the Strike did nothing. On in DefaultConfig;
+	// off in BaselineConfig.
+	CastTriggersKillPick bool
 	// PriceLifeBuys prices life the bot pays by what it buys on this
 	// board (life_buys.go, #6713): an untap of its lands by the mana its
 	// hand then spends, a card kept at a life price by the room in its
@@ -452,6 +468,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.DeathDrains = true
 	// #10379: and the each-opponent drains already on their way.
 	c.DrainTargetCountsEach = true
+	// #10390: and the cast's own triggers.
+	c.CastTriggersKillPick = true
 	// #6713: life is priced by what it buys.
 	c.PriceLifeBuys = true
 	// #7056, #7057: and the life a spell's resolution takes.
@@ -523,6 +541,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.PriceCastPunishers = true
 	// #10362: and Gleeful Arsonist's hit on the caster.
 	c.CastPunishersHitCaster = true
+	// #10397: and Harsh Mentor's hit on an activation.
+	c.PriceActivationPunishers = true
 	// #9987: and one whose pain, with the stack's damage, kills the bot.
 	c.CastPainReadsStack = true
 	// #9987: and an activation's.
@@ -561,6 +581,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.ReadLockedLife = false
 	c.DeathDrains = false
 	c.DrainTargetCountsEach = false
+	c.CastTriggersKillPick = false
 	c.PriceLifeBuys = false
 	c.PriceResolutionLife = false
 	c.PriceUpkeepLifeRows = false
@@ -581,6 +602,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
+	c.PriceActivationPunishers = false
 	c.CastPunishersHitCaster = false
 	c.CastPainReadsStack = false
 	c.ActivationPainReadsStack = false
