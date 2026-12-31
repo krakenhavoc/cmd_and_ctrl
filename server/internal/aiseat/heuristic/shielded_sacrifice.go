@@ -43,15 +43,23 @@ func (p *Policy) ownShieldSaves(st *state, c *protocol.CardView) bool {
 	if !ok {
 		return false
 	}
-	if !t.sweep && untargetable(c) {
+	if !t.sweep && (untargetable(c) || st.protectedFromEveryThreat(c, t)) {
 		// The shield has resolved: every threat is an opponent's item
 		// that targets c, and each is countered on resolution for its
-		// illegal target (CR 608.2b).
+		// illegal target (CR 608.2b). data200: protection from every
+		// threat's source counts too (shielded_ability.go).
 		return true
 	}
 	for j := t.top + 1; j < len(st.view.StackItems); j++ {
 		it := &st.view.StackItems[j]
-		if it.Controller != st.me || it.Kind != "spell" {
+		if it.Controller != st.me {
+			continue
+		}
+		// data200 (shielded_ability.go): the bot's activated shield too.
+		if st.ownAbilityShields(it, c, t) {
+			return true
+		}
+		if it.Kind != "spell" {
 			continue
 		}
 		card := st.stack[it.SourceCardID]
