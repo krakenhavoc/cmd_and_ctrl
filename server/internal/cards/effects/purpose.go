@@ -62,6 +62,8 @@ import (
 //   - PreventsCombatDamageOnly without AnswerPrevent (#7251), or
 //     PreventsOnlyDamageToYou without it (#7313);
 //   - BlockersFromCombat without AnswerMakesBlocker (#8052);
+//   - GrowsFromPreventedDamage off the card or without ShieldsController
+//     (#10373);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - TapsCreature anywhere but an activated row, or beside Answers other
@@ -726,6 +728,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.PreventsOnlyDamageToYou && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsOnlyDamageToYou without AnswerPrevent — it narrows the prevent answer it sits beside (#7313)")
+	}
+	if p.GrowsFromPreventedDamage && (slot != PurposeOnCard || !p.ShieldsController) {
+		fail("sets GrowsFromPreventedDamage off the card or without ShieldsController — it sizes the flash shield's body (#10373)")
 	}
 	if p.DamagesUntargetedPlayer && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
 		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {

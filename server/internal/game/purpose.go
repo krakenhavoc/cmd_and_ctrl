@@ -265,6 +265,14 @@ type Purpose struct {
 	// Deliverance (`makes_blocker`), Comeuppance (`remove`), Peel Out (a
 	// token).
 	ShieldsController bool
+	// GrowsFromPreventedDamage is set beside ShieldsController on a
+	// creature that puts a +1/+1 counter on itself for each point of
+	// damage to its controller a prevention stops (#10373): Selfless
+	// Squire's "Whenever damage that would be dealt to you is prevented,
+	// put that many +1/+1 counters on this creature." So its shield,
+	// cast after blocks, makes the body as big as the hit it stops.
+	// Declared on the card alone.
+	GrowsFromPreventedDamage bool
 	// EdictPlayer says whose permanents a triggered edict (AnswerRemove on
 	// a triggered row) takes when it is one player the triggering event
 	// names (#7595): Braids, Cabal Minion's "at the beginning of each
@@ -4323,6 +4331,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DiscoverCounted:            cmp.Or(p.DiscoverCounted, o.DiscoverCounted),
 		MillPlan:                   p.MillPlan || o.MillPlan,
 		ShieldsController:          p.ShieldsController || o.ShieldsController,
+		GrowsFromPreventedDamage:   p.GrowsFromPreventedDamage || o.GrowsFromPreventedDamage,
 		// Declared on the card alone, so at most one half has them.
 		EachPlayerReanimates:      p.EachPlayerReanimates + o.EachPlayerReanimates,
 		EachPlayerReanimatesMaxMV: max(p.EachPlayerReanimatesMaxMV, o.EachPlayerReanimatesMaxMV),
