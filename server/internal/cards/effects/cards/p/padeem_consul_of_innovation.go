@@ -87,7 +87,8 @@ func padeemControlsGreatestArtifact(g *game.Game, controller uuid.UUID) bool {
 }
 
 var padeemDrawIfGreatestArtifact = effects.Do(effects.If{
-	Cond: effects.CondBoard{Name: "the artifact with the greatest mana value", Test: func(ctx *effects.Context) bool {
+	// #10049: a read of the artifacts alone, not the whole board.
+	Cond: effects.CondGreatestArtifact{Name: "the artifact with the greatest mana value", Test: func(ctx *effects.Context) bool {
 		return padeemControlsGreatestArtifact(ctx.Game, ctx.Controller())
 	}},
 	Then: []effects.Applier{effects.DrawCards{N: 1}},
