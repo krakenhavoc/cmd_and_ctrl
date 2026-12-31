@@ -144,6 +144,10 @@ type killPiece struct {
 	sick      *protocol.CardView
 	hastes    int
 	hasteHost string
+	// hasteLeaves is the creature an equip on offer moves the haste
+	// Equipment off, when it is sick without it
+	// (Config.KillEquipMoveUnhastes, lethal_equip_leaves.go, #10434).
+	hasteLeaves string
 	// siblings are every option of the same card, before killPieces keeps
 	// lethalMaxOptions of them (Config.KillPicksBestTarget,
 	// lethal_free_pick.go).
@@ -1115,6 +1119,8 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		// #7736: the creatures the line's hastes let attack (a
 		// Craterhoof's count above leaves them out).
 		bodies = append(bodies, st.hastedBodies(line)...)
+		// #10434: the creature an equip moves the haste off stays home.
+		tapped = lineUnhasted(line, tapped)
 	}
 	wiped := false
 	for _, k := range line {

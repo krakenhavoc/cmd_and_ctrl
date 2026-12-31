@@ -228,6 +228,15 @@ type LethalConfig struct {
 	// judged-bbcc57bb-1742-s3). On in DefaultConfig; off in
 	// BaselineConfig.
 	KillEquipsHaste bool
+	// KillEquipMoveUnhastes keeps out of the kill search's attack the
+	// creature a haste Equipment's equip moves it off, when that creature
+	// entered this turn: without the Equipment it is summoning-sick again
+	// (CR 302.6, CR 702.10b), so the line that moves Lightning Greaves
+	// from one sick creature to another gains one attacker and loses the
+	// other (lethal_equip_leaves.go, #10434: seed 26123605 moved Greaves
+	// back and forth 27 times). On in DefaultConfig; off in
+	// BaselineConfig.
+	KillEquipMoveUnhastes bool
 	// KillCountsFaceDown keeps a blocker in the kill search's count when
 	// its removal hands its controller a face-down 2/2 (Returns.FaceDown:
 	// Reality Shift's manifest, Unwanted Remake's manifest dread), as
@@ -865,6 +874,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.KillPicksBestTarget = true
 	// #7736: Swiftfoot Boots hastes the Kami that makes the kill.
 	c.KillEquipsHaste = true
+	// #10434: Greaves moved off a sick creature leaves it sick.
+	c.KillEquipMoveUnhastes = true
 	// #6724: Reality Shift's manifest blocks in its place.
 	c.KillCountsFaceDown = true
 	// #6724: the swing that kills goes before a sweep.
@@ -1074,6 +1085,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.KillCountsRemovalLife = false
 	c.KillPicksBestTarget = false
 	c.KillEquipsHaste = false
+	c.KillEquipMoveUnhastes = false
 	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
 	c.SwingBeforeSweep = false
