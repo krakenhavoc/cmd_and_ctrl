@@ -5007,6 +5007,12 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.lastKnownStack = restoreLastKnownStack(s.LastKnownStack)
 	g.lastKnownAbilities = restoreLastKnownAbilities(s.LastKnownAbilities)
 	g.resolving = restoreResolving(s.Resolving)
+	if g.resolving != nil {
+		// A trigger whose row builds its clause from the trigger context
+		// gets it back here too, as a stack item and a queued trigger do
+		// above: the slot's item is out of StackMeta (eng20).
+		g.rederiveTriggerClauseLocked(g.resolving.item, &s.Resolving.Item)
+	}
 	// #9635: a spell's clauses are those of the face it was cast as.
 	g.respellRestoredItemsLocked(s)
 
