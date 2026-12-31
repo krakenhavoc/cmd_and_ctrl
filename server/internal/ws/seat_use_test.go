@@ -3,6 +3,7 @@ package ws
 import (
 	"encoding/json"
 	"fmt"
+	"sync"
 	"testing"
 	"time"
 
@@ -97,6 +98,84 @@ func describeFrame(t *testing.T, f protocol.Frame) string {
 func wantFrames(t *testing.T, conn *websocket.Conn, who string, want ...string) {
 	t.Helper()
 	if got := pingPong(t, conn); fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("%s was sent %v, want %v", who, got, want)
+	}
+}
+
+// listener reads a connection on its own goroutine for the rest of the
+// test, so it answers the hub's pings however the test is paced.
+type listener struct {
+	conn  *websocket.Conn
+	pongs chan string
+	mu    sync.Mutex
+	got   []string // the kinds of the frames other than pongs; guarded by mu
+}
+
+// listen hands conn's reads to a listener. Read conn only through it from
+// then on.
+func listen(t *testing.T, conn *websocket.Conn) *listener {
+	t.Helper()
+	l := &listener{conn: conn, pongs: make(chan string, 16)}
+	_ = conn.SetReadDeadline(time.Time{})
+	go func() {
+		for {
+			_, raw, err := conn.ReadMessage()
+			if err != nil {
+				return // closed at the end of the test
+			}
+			var f protocol.Frame
+			if json.Unmarshal(raw, &f) != nil {
+				l.note("undecodable")
+				continue
+			}
+			switch f.Kind {
+			case protocol.KindPong:
+				l.pongs <- f.ID
+			case protocol.KindSeatUse:
+				var p protocol.SeatUsePayload
+				switch {
+				case json.Unmarshal(f.Payload, &p) != nil:
+					l.note("undecodable seat_use")
+				case p.Here:
+					l.note("here")
+				default:
+					l.note("elsewhere")
+				}
+			default:
+				l.note(string(f.Kind))
+			}
+		}
+	}()
+	return l
+}
+
+func (l *listener) note(kind string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.got = append(l.got, kind)
+}
+
+// want is wantFrames for a listened-to connection: it checks what the
+// connection has been sent, up to the answer to a ping, since it was last
+// asked.
+func (l *listener) want(t *testing.T, who string, want ...string) {
+	t.Helper()
+	id := uuid.NewString()
+	sendFrame(t, l.conn, protocol.Frame{V: protocol.Version, Kind: protocol.KindPing, ID: id})
+	deadline := time.After(frameWait)
+	for done := false; !done; {
+		select {
+		case got := <-l.pongs:
+			done = got == id
+		case <-deadline:
+			t.Fatalf("%s never answered a ping", who)
+		}
+	}
+	l.mu.Lock()
+	got := l.got
+	l.got = nil
+	l.mu.Unlock()
+	if fmt.Sprint(got) != fmt.Sprint(want) {
 		t.Fatalf("%s was sent %v, want %v", who, got, want)
 	}
 }
@@ -267,19 +346,20 @@ func TestAHiddenDeviceYieldsToAVisibleOne(t *testing.T) {
 
 func TestWithEveryDeviceHiddenTheOneUsedLastStays(t *testing.T) {
 	wsURL, _, _, hub, seat := seatUseServer(t, soon)
-	// Silence is not what this test is about.
 	a := openTab(t, wsURL, seat, "a", 0)
 	b := openTab(t, wsURL, seat, "b", -1)
 	saySeatUse(t, a, "a", false, 10)
 	saySeatUse(t, b, "b", false, -1)
 	pingPong(t, a)
 	pingPong(t, b)
-	until := time.Now().Add(3 * soon)
-	for time.Now().Before(until) {
-		wantFrames(t, a, "the tab used last")
-		wantFrames(t, b, "the other tab")
-		time.Sleep(10 * time.Millisecond)
-	}
+	// Silence is not what this test is about, so both tabs are read all
+	// the time and answer every ping. Read one after the other, a slow
+	// runner left the tab used last unread for a takeover while the other
+	// answered, and the hub rightly took over from it (#10444).
+	la, lb := listen(t, a), listen(t, b)
+	time.Sleep(3 * soon)
+	la.want(t, "the tab used last")
+	lb.want(t, "the other tab")
 	hub.mu.RLock()
 	defer hub.mu.RUnlock()
 	if len(hub.seatUses) != 1 {
