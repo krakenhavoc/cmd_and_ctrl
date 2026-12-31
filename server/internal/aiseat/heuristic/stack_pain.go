@@ -142,7 +142,13 @@ func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved fl
 		return 0, ""
 	}
 	loss := st.stackLossAtMe()
-	if loss <= 0 {
+	// #10408 (drain_loop_shield.go): with its life locked, the rest of a
+	// drain loop firing now too.
+	ahead := 0
+	if pv.SurvivePhasesOut {
+		ahead = p.drainLoopAhead(st)
+	}
+	if loss+ahead <= 0 {
 		return 0, ""
 	}
 	dmg := 0
@@ -155,13 +161,19 @@ func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved fl
 			}
 		}
 	}
-	if loss+dmg < st.myEval.Life {
+	if loss+ahead+dmg < st.myEval.Life {
+		if loss <= 0 {
+			return 0, ""
+		}
 		if !pv.PreventsOnlyDamageToYou || !p.shieldPricesStackLife() {
 			// Teferi's Protection keeps its lethal reading: spent on a
 			// few life, it is not there for the wipe.
 			return 0, ""
 		}
 		return st.w.lifeLossCost(st.myEval.Life, float64(loss)), ", shield: prevents the damage on the stack"
+	}
+	if ahead > 0 && loss+dmg < st.myEval.Life {
+		return shieldLethalSave - saved, ", shield: the drain loop firing now kills me"
 	}
 	return shieldLethalSave - saved, ", shield: the damage on the stack and the attack kill me"
 }
