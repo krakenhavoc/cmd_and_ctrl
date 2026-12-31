@@ -66,6 +66,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #9987 (activation_pain.go): and an activation whose painful mana,
 	// under the damage already on the stack, is the bot's last life.
 	v, reason = p.chargeActivationPainOnStack(st, m, v, reason)
+	// #10397 (activation_punisher.go): and the life an opponent's Harsh
+	// Mentor takes for it.
+	v, reason = p.chargeActivationPunishers(st, m, v, reason)
 	// #9776 (shuffle_known_top.go): and the known top card its shuffle
 	// gives up (valueOfChoice charges a choice's).
 	if m.Kind != legal.KindChoice {
