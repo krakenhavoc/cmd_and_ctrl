@@ -125,6 +125,15 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noattackersave`.
 	CreditAttackerRemoval bool
+	// AttackerRemovalBigHit credits removal at an attacker in an
+	// opponent's declare attackers step while one of the bot's untapped
+	// creatures could still block (attacker_big_hit.go, #10348): after
+	// the bot's best blocks, the combat damage the kill stops is counted
+	// when that damage is lethal or at least BlockHalverChumpShare of the
+	// bot's life. Off, that step is not read while a blocker could block
+	// (#7089's rule). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:AttackerRemovalBigHit`.
+	AttackerRemovalBigHit bool
 	// AmpLethalRelease casts held removal at an opposing damage amplifier
 	// (Purpose.DamageBonus: a third seat's Gisela) once the blocks are
 	// known, when the combat damage coming at the bot kills it with the
@@ -1591,6 +1600,9 @@ func attackDefaults(c *AttackConfig) {
 	c.EquipTakesCheaperRow = true
 	// #7089: removal at an attacker is credited with the kill it stops.
 	c.CreditAttackerRemoval = true
+	// #10348 (owner decision): and with a blocker untapped, the big hit
+	// it stops.
+	c.AttackerRemovalBigHit = true
 	// #10135: and removal at the amplifier that makes the combat lethal
 	// is not held.
 	c.AmpLethalRelease = true
@@ -1931,6 +1943,7 @@ func attackBaseline(c *AttackConfig) {
 	c.EquipStaysOnAttacker = false
 	c.EquipTakesCheaperRow = false
 	c.CreditAttackerRemoval = false
+	c.AttackerRemovalBigHit = false
 	c.AmpLethalRelease = false
 	c.EvasiveAttackSave = false
 	c.WaitPastGoadEnds = false

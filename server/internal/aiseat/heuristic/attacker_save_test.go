@@ -187,8 +187,14 @@ func TestRevelationHeldWhenTheBurnDoesNotDecide(t *testing.T) {
 	}
 }
 
+// noEvasiveSave also turns off AttackerRemovalBigHit (#10348), which
+// reads the same step for a lethal hit whether or not a blocker could
+// block.
 func noEvasiveSave() *heuristic.Policy {
-	return withConfig(func(c *heuristic.Config) { c.EvasiveAttackSave = false })
+	return withConfig(func(c *heuristic.Config) {
+		c.EvasiveAttackSave = false
+		c.AttackerRemovalBigHit = false
+	})
 }
 
 // demonAttackTable is 55705 B's attack one step earlier, in the
@@ -241,12 +247,14 @@ func TestRemovalBeforeBlocksWhenNothingBlocksTheFliers(t *testing.T) {
 	}
 }
 
-// With a ground 2/2 attacking too, the Bears can block it, so the step
-// stays unread (the owner's call on #7089 is still open): the switch
-// changes nothing.
+// With a ground 2/2 attacking too, the Bears can block it, so
+// EvasiveAttackSave leaves the step unread (the owner's call on #7089):
+// the switch changes nothing. AttackerRemovalBigHit (#10348) decides it
+// there, the same with the switch on or off.
 func TestNoEvasiveSaveWhileABlockerCanBlock(t *testing.T) {
 	in := demonAttackTable(t, true)
-	on, off := decide(t, heuristic.New(), in), decide(t, noEvasiveSave(), in)
+	evasiveOff := withConfig(func(c *heuristic.Config) { c.EvasiveAttackSave = false })
+	on, off := decide(t, heuristic.New(), in), decide(t, evasiveOff, in)
 	if chose(t, in, on) != chose(t, in, off) {
 		t.Errorf("chose %q (%q), want the same as without the switch, %q", chose(t, in, on), on.Reason, chose(t, in, off))
 	}
