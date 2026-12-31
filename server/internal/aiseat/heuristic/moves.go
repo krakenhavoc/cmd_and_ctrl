@@ -980,6 +980,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn, p.cfg.ManaValueAnimateTappedOwn)
 			}
 		}
+		// #10364 (elk_row.go): Oko's +1 at the bot's own permanent, by
+		// the vanilla body it becomes.
+		var elkV float64
+		if !across && src != nil {
+			rowTargets, elkV = p.splitElkPicks(st, rowAt(src, cp.AbilityIndex), rowTargets)
+		}
 		// #8442: a row that doubles the counters on its target, by what
 		// the doubling adds there (double_counter_row.go).
 		var dblV float64
@@ -1017,7 +1023,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(p.giftEntry(st, rowEntryFor(src, cp.AbilityIndex, t), cp.XValue), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws, st.flickerTaps = nil, 0, false
-		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
+		targetV += benefitV + tapV + pmV + animV + elkV + fightV + dblV - keptWaste
 		// #9449: what removing an exile's source keeps (undone_exiles.go).
 		if !across {
 			targetV += p.rowUndoneExiles(st, src, cp)

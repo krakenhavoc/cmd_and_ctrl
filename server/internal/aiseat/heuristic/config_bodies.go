@@ -1001,6 +1001,14 @@ type BodyConfig struct {
 	// Off (the baseline and `heuristic-without:ManaValueAnimateTeamAsOwn`)
 	// a teammate's pick is priced as an opponent's.
 	ManaValueAnimateTeamAsOwn bool
+	// PriceElkRows prices the pick of the bot's own team's permanent by
+	// an activated row that makes it lose all abilities and become a
+	// creature with set base stats (Oko, Thief of Crowns' +1) by the
+	// vanilla body it becomes less its worth now (elk_row.go, #10364,
+	// data190: Oko's +1 made the bot's own 7/7 flying Wurm an Elk). Off
+	// (the baseline and `heuristic-without:PriceElkRows`) such a pick is
+	// worth the flat OwnPermanentTarget.
+	PriceElkRows bool
 	// EquipKeepsFreshHaste reads a move of a haste Equipment off a
 	// creature that entered this turn, before the bot's attack, onto one
 	// that did not as idle (equip_move.go's hostNeedsHaste, #3615
@@ -1391,6 +1399,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ManaValueAnimateTappedOwn = true
 	// #10039: and a teammate's artifact is the bot's own.
 	c.ManaValueAnimateTeamAsOwn = true
+	// #10364: Oko's +1 at its own permanent, by the Elk it becomes.
+	c.PriceElkRows = true
 	// judged33: a haste Equipment stays on the fresh creature it hastes.
 	c.EquipKeepsFreshHaste = true
 	// #7865: an attachment does not outlast a host that leaves.
@@ -1588,6 +1598,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.ManaValueAnimateSparesOwn = false
 	c.ManaValueAnimateTappedOwn = false
 	c.ManaValueAnimateTeamAsOwn = false
+	c.PriceElkRows = false
 	c.EquipKeepsFreshHaste = false
 	c.PriceLeavingHosts = false
 	c.PriceCasualtyCopy = false
