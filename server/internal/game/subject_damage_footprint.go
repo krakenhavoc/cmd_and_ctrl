@@ -1,5 +1,7 @@
 package game
 
+import "github.com/google/uuid"
+
 // subject_damage_footprint.go — "that creature deals damage equal to its
 // power to any target" (#8508), for the creature whose entering triggered
 // the item.
@@ -56,7 +58,7 @@ func (g *Game) addSubjectDamagesTargetLocked(a *triggerAccess, t *StackItem) boo
 		a.playerReads[target.ID] = true
 		a.life[target.ID] |= lifeDown
 		a.lifeLoss[target.ID] += n
-		a.emit(EventDealDamage, EventChangeLife)
+		a.emitDamageTo(nil, EventChangeLife)
 		return true
 	}
 	if target.Kind != TargetCard {
@@ -72,7 +74,7 @@ func (g *Game) addSubjectDamagesTargetLocked(a *triggerAccess, t *StackItem) boo
 	}
 	a.reads[target.ID] = true
 	a.writes[target.ID] = true
-	a.emit(EventDealDamage)
+	a.emitDamageTo([]uuid.UUID{target.ID})
 	if g.footprintDamageMayKillLocked(target.ID, n, deathtouch) {
 		if !hit.IsToken() {
 			a.cards[hit.Owner] = true

@@ -9,6 +9,7 @@
 **Amended:** 2026-09-19 · Branch `feat/1027-1026-discard-continuation-and-springbloom` — §5x's run is shared with the prompted DISCARD, and §5g's "no continuation form" note is closed, see [§5y](#5y-amendment-2026-09-19-a-prompted-discard-is-the-same-run-and-both-verbs-share-one-body)
 **Amended:** 2026-12-24 · #7931 — a permanent's own plain entry effect no longer makes an order prompt, see its amendment near the end
 **Amended:** 2026-12-24 · #7932 — one shield that prevents all of the damage is applied first when the other effects only change the amount, see the last amendment
+**Amended:** 2026-12-31 · #10376 — a shield with no additional effect is applied first beside partial preventions that have none either (Take the Bait beside Gisela), see the amendment at the end
 **Amended:** 2026-12-23 · #7556 — the prompt suggests an order for the player asked, see the last amendment
 **Amended:** 2026-12-23 · #7549 — §5a gains a third exception, different cards that declare the same modification, see the amendment at the end
 **Amended:** 2026-12-24 · #7929 — different multipliers, or different flat adders, commute and apply without a prompt, see the #7549 amendment
@@ -5805,7 +5806,7 @@ Leaving it unset is always safe and costs a prompt. Setting it on an effect that
 
 Anything else gets no suggestion: another counter, an effect that isn't declared (a gain turned into a loss), more than six effects, or redirections that would deal the damage to different recipients. No rule here guesses.
 
-**New declarations.** `ModifyHalve()`, `ModifyPrevent(n)` and `ModifyRedirect()` join the #7549 values, so Gisela, Ghosts of the Innocent, "prevent 1 of that damage" and Palisade Giant can be played out. A partial prevention or a redirection still never counts toward skipping the prompt (a shield that prevents all of the damage does since #7932). The catalog test covers the first two; a redirection finds its recipient on the board, so Palisade Giant's is played in `replacement_order_suggest_test.go`.
+**New declarations.** `ModifyHalve()`, `ModifyPrevent(n)` and `ModifyRedirect()` join the #7549 values, so Gisela, Ghosts of the Innocent, "prevent 1 of that damage" and Palisade Giant can be played out. A partial prevention or a redirection still never counts toward skipping the prompt (a shield that prevents all of the damage does since #7932, and a partial prevention beside a shield with no additional effect since #10376). The catalog test covers the first two; a redirection finds its recipient on the board, so Palisade Giant's is played in `replacement_order_suggest_test.go`.
 
 **The bot.** `Config.OrderDamageReplacements` (#7460) reads the option labels and takes the least damage summed over amounts 1 to 10. It isn't changed. The suggestion has the same direction on the event's real amount.
 
@@ -5844,7 +5845,7 @@ If the chooser leaves the game, their prompt goes with them and `concedeLocked` 
 
 What still asks:
 
-- **A second prevention effect**, whole or partial. Gisela's "prevent half, rounded up" takes all of 1 damage, and then Nine Lives gets no counter. Two whole shields differ in whose additional effect runs.
+- **A second prevention effect**, whole or partial. Gisela's "prevent half, rounded up" takes all of 1 damage, and then Nine Lives gets no counter. Two whole shields differ in whose additional effect runs. (#10376 narrows the partial case: see its amendment.)
 - **A charged, budgeted, optional or next-time shield**, and a shield counter: using one up is a choice.
 - **A redirection** (Palisade Giant), or any effect that isn't declared.
 - **An additional effect that reads the amount.** Immortal Coil exiles a card for each 1 damage prevented.
@@ -5898,3 +5899,15 @@ A token adder never counts toward skipping the prompt (`interchangeable`).
 **What stays.** Each card still goes through the CR 614 route: Rest in Peace exiles it, a leg that waits on a prompt holds the rest, and a commander is offered the command zone (CR 903.9a, ADR 0115). The move emits `EventZoneMove` from library to graveyard, so "put into a graveyard from a library" still triggers, once for the run when it says "one or more".
 
 **Snapshot impact.** None. The keys `until/four-land-cards`, `until/n-land-cards`, `each-player/mill-until-land-step` and `then/largepox-mill` stay registered. A table saved in the middle of an old run finishes that run as the mill it started.
+
+## Amendment 2026-12-31 (S75, #10376): a plain shield beside partial preventions
+
+**The problem.** Take the Bait beside Gisela, Blade of Goldnight's "prevent half that damage, rounded up" asked for an order on every attacker's damage: 23 prompts in one turn on seed 22516000, each with one answer. The #7932 amendment kept every second prevention asking, for Nine Lives beside Gisela. That reason needs a rider on the shield, and Take the Bait has none.
+
+**Decision (the owner's, 2026-12-31).** When the window's one shield (`PreventsAll`) has no additional effect at all, `preventAllShieldLocked` also counts a partial prevention that is nothing more than its declared reduction (`preventsPartlyPlainly`: `ModifyHalve` or `ModifyPrevent`, mandatory, no additional effect, no budget or charge, no redirection). The shield is applied first and nothing is asked. Every order prevents all of the damage (CR 616.1e, 616.1f): the shield first leaves the partial nothing, and the partial first leaves the shield the rest, or leaves nothing if it took it all. Only which effect gets the credit differs, and nothing on the table reads that.
+
+What still asks: a partial prevention beside a shield with an additional effect (Nine Lives); a partial prevention with an additional effect, a budget or a charge ("prevent the next N", CR 615.7); a redirection; and anything while a CR 615.13 watcher is on the battlefield (Selfless Squire), as before.
+
+**What holds it true.** `TestOnePreventAllShieldIsAppliedFirst` (`game/replacement_order_skips_test.go`) has the asking and the skipping cases, `TestTakeTheBaitBesideGisela` (`effects/tests/r/replacement_prevent_all_test.go`) plays the real cards, and `TestSeed22516000TakeTheBaitBesideGiselaAsksNoOrder` (`botarena`, gated on the dump) replays the issue's deal: 23 prompts before, none after, and Gisela's doubling beside Torbran is still asked 5 times.
+
+**Snapshot impact.** None. The rule is worked out from the effects as they are gathered.

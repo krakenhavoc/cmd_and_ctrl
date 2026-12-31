@@ -13,6 +13,7 @@ import (
 // damage, …" shape: one trigger per damaged batch (CR 120.3, CR 510.2), with
 // the total the creature was dealt as the event's Amount, for the amount
 // readers ("that much", "that many"). Damage of 0 never triggers (CR 120.8).
+// The row declares DamageWatch.DealtToSelfOnly (#10403).
 func Cmdr2B08EnrageTrigger(key string, effect Effect) game.TriggeredAbility {
 	return game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventDealDamage},
@@ -23,6 +24,9 @@ func Cmdr2B08EnrageTrigger(key string, effect Effect) game.TriggeredAbility {
 		AtBatchEnd:    ThatMuchDamage(),
 		Effect:        effect,
 		DamagedPayoff: true,
+		// Only damage dealt to this object (#10403): the trigger-order
+		// check sets the row aside for a batch that damages other things.
+		DamageWatch: game.DamageWatch{DealtToSelfOnly: true},
 	}
 }
 

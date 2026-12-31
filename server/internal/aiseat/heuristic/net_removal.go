@@ -89,6 +89,12 @@ func (p *Policy) removalReturnsValue(st *state, targets []targetRef, entryOf fun
 		}
 		c := st.bf[t.ID]
 		if c != nil && st.passesAway(c) {
+			if st.ownItemDooms(c) && st.ownSpellAt(c.InstanceID) {
+				// data199 (salvage_pending.go): the bot's own removal on the
+				// stack already takes it, and resolving first only trades
+				// that spell's return for this one.
+				continue
+			}
 			// #6924: the return is the bot's own (passing_control.go).
 			v -= st.returnValue(c, e.Returns) + p.faceDownReturnValue(st, c, e.Returns)
 			continue
