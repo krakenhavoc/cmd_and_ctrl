@@ -90,15 +90,16 @@ export function pinZoom(card: CardView): void {
     e.stopImmediatePropagation();
     unpinZoom();
   };
-  // Armed after the gesture that pinned it, so that gesture's own
-  // events (the long-press's pointerdown is already past; a keydown is
-  // still bubbling) cannot dismiss it at once.
-  const arm = setTimeout(() => {
-    window.addEventListener("pointerdown", onDown, true);
-    window.addEventListener("keydown", onKey, true);
-  }, 0);
+  // Armed at once. The gesture that pinned it cannot dismiss it: a
+  // long-press pins from a timer, after its pointerdown, and the Z that
+  // pins is handled on the card, past the window's capture phase, so
+  // these capture listeners never see either. They used to be armed on
+  // a setTimeout(0), and an Escape that reached the page before that
+  // timer ran (a busy or backgrounded page runs timers late, input
+  // first) left the zoom open (#9962, keyboard-combat.spec.ts).
+  window.addEventListener("pointerdown", onDown, true);
+  window.addEventListener("keydown", onKey, true);
   teardown = () => {
-    clearTimeout(arm);
     window.removeEventListener("pointerdown", onDown, true);
     window.removeEventListener("keydown", onKey, true);
   };

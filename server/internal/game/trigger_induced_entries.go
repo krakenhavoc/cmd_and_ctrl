@@ -77,8 +77,9 @@ func (g *Game) tokenCreationScaleLocked() (scale int, ok bool) {
 //     item must not read what entered (ownReads, or the entering object
 //     among its reads and writes: Trostani's toughness, Ogre
 //     Battledriver's pump), and must not put a permanent onto the
-//     battlefield, draw or move a card: those would trigger it, or
-//     another watcher, again.
+//     battlefield or move a card: those would trigger it, or another
+//     watcher, again. It may draw (#10321): the draw watchers are read
+//     after it, over every item's draws.
 //   - Nothing in the batch may take the watcher off the battlefield or
 //     change it: no item writes it, makes anything leave the
 //     battlefield or moves a card. An item that only puts +1/+1
@@ -120,6 +121,14 @@ func (g *Game) inducedEntryItemsLocked(accs []triggerAccess) ([]*StackItem, []tr
 		return nil, nil, nil
 	}
 	etb := map[EventKind]bool{EventETB: true}
+	var powerChanges *bool
+	entryPowerChanges := func() bool {
+		if powerChanges == nil {
+			v := g.boardChangesEntryPowerLocked()
+			powerChanges = &v
+		}
+		return *powerChanges
+	}
 	var typesChange *boardTypeChange
 	var items []*StackItem
 	var out []triggerAccess
@@ -146,6 +155,14 @@ func (g *Game) inducedEntryItemsLocked(accs []triggerAccess) ([]*StackItem, []tr
 			for _, e := range entries {
 				if g.entryWatchSetAsideLocked(t, c, etb, batchEntries{entries: []footprintEntry{e}}, &typesChange) {
 					continue
+				}
+				// A power filter beside an entry whose power the footprint
+				// doesn't know (a Tarmogoyf token's CDA, #8617), or on a
+				// board where something could change an entering token's
+				// power (an anthem, #8494), may or may not see it: then
+				// whether the row triggers can depend on the order.
+				if t.EntryWatch.MinPower > 0 && (!e.powerKnown || entryPowerChanges()) {
+					ok = false
 				}
 				switch {
 				case e.count < 0:
@@ -184,8 +201,14 @@ func (g *Game) inducedEntryItemsLocked(accs []triggerAccess) ([]*StackItem, []tr
 			}
 			item.GrantedBy = triggerGrantor(t, c)
 			a, described := g.triggerAccessLocked(item)
+			// A draw (Garruk's Uprising, #10321) moves a card between two
+			// hidden zones and triggers no entry watcher. It is read
+			// below with the batch's own draws: a described draw
+			// watcher's items join the batch (inducedDrawItemsLocked
+			// counts every item's draws), and any other still asks as
+			// a reactor.
 			if !described || a.optional || a.ownReads || a.reads[subject] || a.writes[subject] ||
-				a.emits[EventETB] || a.emits[EventDrawCard] || len(a.draws) > 0 || a.emits[EventZoneMove] || a.emits[EventLTB] ||
+				a.emits[EventETB] || a.emits[EventZoneMove] || a.emits[EventLTB] ||
 				len(a.entries) > 0 || a.rules {
 				return nil, nil, nil
 			}

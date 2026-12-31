@@ -12284,3 +12284,56 @@ prompt before can start asking.
   `TestHazelBesideSoulWardenDoesNotAsk9791` now holds that it asks nothing and ends two life up.
 
 **Back-out.** Having `inducedEntryItemsLocked` return no items brings the prompts back.
+
+## Amendment 2026-12-30 (hundred and seventy-first) — a static that needs a counter never reaches an entering token, and an entry watcher's draw is read as an item of the batch (#10321) · Accepted · S75
+
+trig199's audit (64 four-seat games on trigger-heavy tables, develop `815694129`) found prompts asked where the order
+can't matter. Two of its rows have one cause each.
+
+**A static that applies only to an object with a counter (`StaticAbility.OnlyWithCounter`).** Omo, Queen of Vesuva's
+and Bagel Valley's everything-counter statics ("each land with an everything counter on it is every land type",
+"each nonland creature with an everything counter on it is every creature type") are layer-4 type changes, so
+`boardTypeChangesLocked` read them as able to make any entering token a land. Beside Omo, Tireless Tracker's landfall
+batch asked "Tireless Tracker watches permanents entering the battlefield" for its own Clue (seed 199101, turn 9).
+A permanent that enters is a new object (CR 400.7) and carries only the counters it enters with (CR 614.1c). The two
+statics now declare `OnlyWithCounter: "everything"`, and `boardTypeChangesLocked` skips such a static unless a
+replacement on the battlefield could make an entry enter with that kind of counter
+(`boardMayAddEntryCounterLocked`: an undeclared one, or one whose enters-with-counters modification names the kind;
+an entry-only replacement changes only its own object). `TestOnlyWithCounterStaticsNeedTheCounter` holds every
+declaration to it: on each sample land and creature, `AppliesTo` is false with no counter of the kind, and true for
+at least one with one.
+
+**An entry watcher's draw.** The hundred and seventieth amendment's rule 2 refused an induced entry item that draws.
+Garruk's Uprising ("whenever a creature you control with power 4 or greater enters, draw a card") beside a batch that
+makes a 4/2 or a 5/5 asked "Garruk's Uprising watches permanents entering the battlefield" (seeds 199101 turn 13,
+199107 turns 6 and 7). A draw moves a card between two hidden zones and triggers no entry watcher. The draw watchers
+are read after the entry watchers, over every item's draws (`inducedDrawItemsLocked` counts them all), so a described
+"whenever you draw" row adds its own items and any other still asks as a reactor. Rule 2 now reads: the item doesn't
+read what entered, and doesn't put a permanent onto the battlefield, move a card or change the rules.
+A row with a power filter (`EntryWatch.MinPower`) is no longer read as items at all beside an entry whose power the
+footprint doesn't know (Disa the Restless' Tarmogoyf token, whose CDA counts the graveyards), or on a board where
+something could change an entering token's power (`boardChangesEntryPowerLocked`: Glorious Anthem). Whether it triggers
+can then depend on what the other items do first, so it keeps the reactor prompt
+(`TestDisaBesideAnEntryPowerWatcherStillAsks`, `TestAPowerFilterIsNotReadBesideAnAnthem`).
+`TestTheCrashersTokenIsSizedByTheDamage8848` now holds that the Crasher's 4/4 beside Garruk's Uprising and Slith
+Strider's counter asks nothing: Garruk triggers in every order, and its draw commutes with the counter. The test had
+pinned the reactor prompt, not an order that shows.
+
+### What still asks
+
+- Sword of the Animist beside Omo's attack trigger: Omo's everything counter on a land is still read as a change to
+  the rules (#8838 left it out on purpose). Only the static's part of that prompt is gone.
+- Garruk's Uprising beside a draw watcher the check can't read as items (Niv-Mizzet, Parun's targeted ping).
+- Every other layer-4 static, and an everything-counter static beside a replacement that may add counters it doesn't
+  declare.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_subtypes_only_8530_test.go`: `TestTrackerAndTatyovaLandfallBesideOmoDoesNotAsk`
+  asks nothing and ends with one Clue. It fails on develop `66850eb96` with the audit's sentence.
+- `effects/tests/to/trigger_independence_garruk_draw_10321_test.go`: Garruk's Uprising beside Omnath, Locus of Rage's
+  5/5 and Tireless Tracker's Clue asks nothing and draws one card; beside Niv-Mizzet, Parun it still asks.
+- `effects/tests/o/only_with_counter_static_test.go`: the declaration guard above.
+
+**Back-out.** Removing the `OnlyWithCounter` check from `boardTypeChangesLocked`, and putting the draw back in
+`inducedEntryItemsLocked`'s refusal, brings the prompts back.

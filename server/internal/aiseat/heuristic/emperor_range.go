@@ -1,6 +1,10 @@
 package heuristic
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // emperor_range.go — a wipe reaches only the caster's range of influence
 // (#8523, Config.EmperorSweepRange).
@@ -44,4 +48,15 @@ func (st *state) outOfMyRange(id string) bool {
 		}
 	}
 	return false
+}
+
+// sweepOutOfRange reports a creature the bot's own sweep can't reach at a
+// table with limited ranges (Config.SweepDeathsInRange, #10329): CR
+// 801.10 spares it, so it is no death of the sweep's. Data188 saw a
+// general's Deadly Tempest priced "its deaths drain 27 for lethal" with
+// Syr Konrad out (seed 18830001, round 7) while 16 of the 28 creatures
+// were the opposing emperor's and the far teammate's, out of range: 11
+// died, and the general it called dead lived at 6.
+func (st *state) sweepOutOfRange(c *protocol.CardView) bool {
+	return st.sweepDeathsInRange && st.outOfMyRange(c.Controller)
 }

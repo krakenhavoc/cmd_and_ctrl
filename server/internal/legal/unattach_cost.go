@@ -1,6 +1,7 @@
 package legal
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -24,8 +25,12 @@ import (
 // an Equipment replaced by one row per Equipment attached to `sourceID`
 // (game.UnattachCostOptionsForEffect, the walk the engine validates
 // against). effects.Register admits only a count of 1, so one Equipment
-// is one payment.
+// is one payment. When no row's cost unattaches it returns `rows`
+// itself, uncopied, as expandBlightPicks does (#10331).
 func (e *enumerator) expandUnattachPicks(sourceID uuid.UUID, rows []costBranchRow) []costBranchRow {
+	if !slices.ContainsFunc(rows, func(r costBranchRow) bool { return r.ab.Cost.UnattachEquipment > 0 }) {
+		return rows
+	}
 	out := rows[:0:0]
 	var options []uuid.UUID
 	looked := false

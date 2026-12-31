@@ -84,9 +84,13 @@ func TestSearchesLibraryMatchesThePrintedCard(t *testing.T) {
 // "Merfolk spell"). Magecraft's "Whenever you cast or copy" is the same
 // trigger on a copy too (#10226: Archmage Emeritus).
 var (
-	castKindWords  = `^(?:Magecraft — )?Whenever you cast (?:or copy )?an? (?:(artifact|enchantment|colorless creature|creature|noncreature|legendary|historic|instant or sorcery|[A-Z][a-z]+) )?spell, (?:you may )?`
-	castDrawWords  = regexp.MustCompile(castKindWords + `draw (a|two) cards?\.$`)
-	castTokenWords = regexp.MustCompile(castKindWords + `create an? (\d+)/(\d+) [^."]*creature token(?: with ([^."]*))?\.$`)
+	castKindWords = `^(?:Magecraft — )?Whenever you cast (?:or copy )?an? (?:(artifact|enchantment|colorless creature|creature|noncreature|legendary|historic|instant or sorcery|[A-Z][a-z]+) )?spell, (?:you may )?`
+	castDrawWords = regexp.MustCompile(castKindWords + `draw (a|two) cards?\.$`)
+	// castAnyDrawWords is a player's cast that draws its controller a
+	// card (#10339: Niv-Mizzet, Parun). The row declares the share the
+	// controller's own casts set off, a you_cast row like the above.
+	castAnyDrawWords = regexp.MustCompile(`^Whenever a player casts an (instant or sorcery) spell, you draw (a|two) cards?\.$`)
+	castTokenWords   = regexp.MustCompile(castKindWords + `create an? (\d+)/(\d+) [^."]*creature token(?: with ([^."]*))?\.$`)
 	// castManifestWords is Ugin's Mastery's (#7331).
 	castManifestWords = regexp.MustCompile(castKindWords + `manifest the top card of your library\.$`)
 	searchPayWords    = regexp.MustCompile(`^Whenever an opponent searches their library, `)
@@ -148,6 +152,12 @@ func TestCastEngineRowsMatchThePrintedCard(t *testing.T) {
 					n = 2
 				}
 				want = append(want, row{kind: castKinds[m[1]], sub: castSubtype(m[1]), draws: n})
+			} else if m := castAnyDrawWords.FindStringSubmatch(line); m != nil {
+				n := 1
+				if m[2] == "two" {
+					n = 2
+				}
+				want = append(want, row{kind: castKinds[m[1]], draws: n})
 			} else if m := castTokenWords.FindStringSubmatch(line); m != nil {
 				p, _ := strconv.Atoi(m[2])
 				q, _ := strconv.Atoi(m[3])

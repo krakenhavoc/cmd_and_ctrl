@@ -166,8 +166,9 @@ const EverythingCounterKind = "everything"
 func EverythingCounterStatics() []game.StaticAbility {
 	return []game.StaticAbility{
 		{
-			Label: "Each land with an everything counter on it is every land type in addition to its other types.",
-			Layer: game.Layer4Type,
+			Label:           "Each land with an everything counter on it is every land type in addition to its other types.",
+			Layer:           game.Layer4Type,
+			OnlyWithCounter: EverythingCounterKind,
 			AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
 				return target.IsLand() && target.Counters[EverythingCounterKind] > 0
 			},
@@ -180,8 +181,9 @@ func EverythingCounterStatics() []game.StaticAbility {
 			},
 		},
 		{
-			Label: "Each nonland creature with an everything counter on it is every creature type.",
-			Layer: game.Layer4Type,
+			Label:           "Each nonland creature with an everything counter on it is every creature type.",
+			Layer:           game.Layer4Type,
+			OnlyWithCounter: EverythingCounterKind,
 			AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
 				return target.IsCreature() && !target.IsLand() && target.Counters[EverythingCounterKind] > 0
 			},

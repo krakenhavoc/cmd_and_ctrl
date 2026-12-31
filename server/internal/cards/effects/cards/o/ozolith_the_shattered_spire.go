@@ -43,6 +43,9 @@ func init() {
 				return nil
 			},
 			Modification: game.ModifyAdd(1),
+			// It reads only the placement it replaces (#10332), as
+			// Hardened Scales does.
+			ScalesOnly: game.ScaledCounterPlacement,
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},

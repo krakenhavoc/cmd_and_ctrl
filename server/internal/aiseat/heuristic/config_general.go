@@ -140,6 +140,14 @@ type GeneralConfig struct {
 	// table. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:EmperorSweepRange`.
 	EmperorSweepRange bool
+	// SweepDeathsInRange carries EmperorSweepRange to a sweep's deaths
+	// (emperor_range.go, #10329): the bot's own sweep kills no creature
+	// out of its range of influence (CR 801.10), so no death payoff,
+	// drain or aftermath counts it, and the bot's death drains reach no
+	// opponent out of range. Inert at every table without limited
+	// ranges. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:SweepDeathsInRange`.
+	SweepDeathsInRange bool
 	// StarKingmakerSeat, with StarAware, keeps alive this turn a player
 	// whose departure from a Star table wins the game for somebody else
 	// and not the bot (star_kingmaker.go, bot263): no all-in, margin or
@@ -818,6 +826,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.StarAllyChipAttacks = true
 	// #8523: and a wipe is priced by what its range reaches.
 	c.EmperorSweepRange = true
+	// #10329: and so are its deaths and the drains they make.
+	c.SweepDeathsInRange = true
 	c.StarKingmakerSeat = true
 	c.StarSparesAllies = true
 	c.EmperorDeployByNeed = true
@@ -966,6 +976,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.StarAllyRemoval = false
 	c.StarAllyChipAttacks = false
 	c.EmperorSweepRange = false
+	c.SweepDeathsInRange = false
 	c.StarKingmakerSeat = false
 	c.StarSparesAllies = false
 	c.EmperorDeployByNeed = false

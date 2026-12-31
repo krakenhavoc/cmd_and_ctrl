@@ -83,6 +83,7 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 		return nil
 	}
 	k.noSpill = p.cfg.KeepReserveNoSpill
+	k.keepsHeld = p.cfg.ReserveKeepsHeldCard
 	// #8513 (keep_mana_worth.go): of two held of one cost, the worthier first.
 	p.orderHeldByWorth(st, k)
 	k.creatureFirst = p.cfg.ReserveTakesCreature
@@ -159,6 +160,10 @@ type manaKeep struct {
 	// noSpill is Config.KeepReserveNoSpill: payWith gives back a generic
 	// pick the reserve does not need (#9907).
 	noSpill bool
+	// keepsHeld is Config.ReserveKeepsHeldCard, and casting the spell
+	// being paid (keep_mana_held_spare.go, #9978).
+	keepsHeld bool
+	casting   string
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand
@@ -260,6 +265,7 @@ func (k *manaKeep) price(spell, mana, src string) float64 {
 func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
 	out := map[string]float64{}
 	taken := map[int]bool{}
+	k.casting = spell
 	step := 0.0
 	var castColours manaUnit
 	for _, sym := range cast.colored {
@@ -293,13 +299,15 @@ func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
 	return out
 }
 
-// sparePick is the sources a reserve for `cost` takes from those not yet
-// taken, when the ones left after it still pay `cast`. Its picks prefer
+// sparePickFirst is the sources a reserve for `cost` takes from those not
+// yet taken, when the ones left after it still pay `cast`. sparePick
+// (keep_mana_held_spare.go) may then trade it for one that leaves a held
+// card payable. Its picks prefer
 // a creature or a utility source between two as flexible; when that
 // starves the cast, once more preferring the plain one (Strip Mine
 // before Sol Ring for Beast Within's {2} left Three Visits a single
 // land).
-func (k *manaKeep) sparePick(cost, cast manaCost, castColours manaUnit, taken map[int]bool) ([]keepPick, bool) {
+func (k *manaKeep) sparePickFirst(cost, cast manaCost, castColours manaUnit, taken map[int]bool) ([]keepPick, bool) {
 	// #9602: first a pick that takes the mana creatures (keep_mana_creature.go).
 	if pick, ok := k.creaturePick(cost, cast, castColours, taken); ok {
 		return pick, true

@@ -79,3 +79,22 @@ func TestTrackerAndTatyovaLandfallBesideLifeAndLimbStillAsks(t *testing.T) {
 		t.Fatal("no prompt beside Life and Limb, want one: its type change can make an entering token a land")
 	}
 }
+
+// #10321 (trig199, seed 199101 turn 9): beside Omo, Queen of Vesuva,
+// Tireless Tracker's landfall batch asked "Tireless Tracker watches
+// permanents entering the battlefield." Omo's everything-counter statics
+// are layer-4 type changes, but each reaches only a permanent with an
+// everything counter on it (StaticAbility.OnlyWithCounter). The Clue
+// enters with none, so it is still a nonland artifact.
+func TestTrackerAndTatyovaLandfallBesideOmoDoesNotAsk(t *testing.T) {
+	g, me, ch := landfallBatchBeside(t, "Omo, Queen of Vesuva", "Legendary Creature — Shapeshifter Noble")
+	if ch != nil {
+		t.Fatalf("asked beside Omo: %q", ch.TriggerOrderWhy)
+	}
+	if orders, _ := settleSayingYes(t, g); orders != 0 {
+		t.Errorf("%d order prompts while the batch resolved, want 0", orders)
+	}
+	if n := countTokensNamed(g, me.ID, "Clue"); n != 1 {
+		t.Errorf("%d Clues, want 1", n)
+	}
+}

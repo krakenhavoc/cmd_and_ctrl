@@ -1,6 +1,7 @@
 package legal
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -25,7 +26,13 @@ import (
 
 // expandBlightPicks returns `rows` with every row whose cost blights
 // replaced by one row per creature the seat could put the counters on.
+// When no row's cost blights it returns `rows` itself: a row is a full
+// ActivatedAbilityShape, and copying every row of every source on every
+// enumeration was 7% of a big-board game's allocation (#10331).
 func (e *enumerator) expandBlightPicks(rows []costBranchRow) []costBranchRow {
+	if !slices.ContainsFunc(rows, func(r costBranchRow) bool { return r.ab.Cost.BlightX || r.ab.Cost.Blight > 0 }) {
+		return rows
+	}
 	out := rows[:0:0]
 	for _, r := range rows {
 		n := r.ab.Cost.Blight
