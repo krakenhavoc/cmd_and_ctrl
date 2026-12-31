@@ -418,6 +418,12 @@ type StackConfig struct {
 	// permanent's whole price, and Force of Negation kept Baleful Strix
 	// from Pongify (+1.03).
 	CounterNetsRemovalGift bool
+	// PunisherNeedsCasts narrows CastPunisherReleasesHold to a punisher
+	// whose controller has a card in hand or in the command zone
+	// (cast_punisher_hold.go, #10369). Off (the baseline and
+	// `heuristic-without:PunisherNeedsCasts`) a seat with nothing left to
+	// cast let a Cyclonic Rift go at its Firebrand Archer (seed 484801204).
+	PunisherNeedsCasts bool
 }
 
 // stackDefaults sets the shipped values.
@@ -522,6 +528,8 @@ func stackDefaults(c *StackConfig) {
 	c.PayUnlessModeReadsOpenMana = true
 	// #9102: less the token the removal would give the bot.
 	c.CounterNetsRemovalGift = true
+	// #10369: and only while its controller has something to cast.
+	c.PunisherNeedsCasts = true
 }
 
 // stackBaseline turns off what BaselineConfig leaves out.
@@ -579,4 +587,5 @@ func stackBaseline(c *StackConfig) {
 	c.PayUnlessReadsOpenMana = false
 	c.PayUnlessModeReadsOpenMana = false
 	c.CounterNetsRemovalGift = false
+	c.PunisherNeedsCasts = false
 }

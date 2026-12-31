@@ -36,15 +36,24 @@ func punisherRow(damages bool) func(*protocol.GameView) {
 
 // punisherFiring puts seat 1's sorcery on the stack with the Ogre's
 // trigger above it; doubledBy, when set, marks the trigger as the extra
-// one that card made.
+// one that card made. Seat 1 holds four more cards to cast, as izzet did
+// in seed 11311002 (#10369: with none, nothing more fires).
 func punisherFiring(doubledBy string) func(*protocol.GameView) {
 	return func(v *protocol.GameView) {
+		punisherHand(4)(v)
 		c := spell(cardID(30), 1, "Faithless Looting", "{R}")
 		withStack(c)(v)
 		withStackItems(
 			protocol.StackItemView{ID: "item-30", Kind: "spell", Controller: seatID(1).String(), SourceCardID: c.InstanceID},
 			protocol.StackItemView{ID: "item-31", Kind: "triggered", Controller: seatID(1).String(), SourceCardID: cardID(1), DoubledBy: doubledBy},
 		)(v)
+	}
+}
+
+// punisherHand sets the cards in seat 1's hand.
+func punisherHand(n int) func(*protocol.GameView) {
+	return func(v *protocol.GameView) {
+		v.Seats[1].Hand = protocol.ZoneView{Kind: "hand", Owner: v.Seats[1].ID, Count: n}
 	}
 }
 
@@ -65,6 +74,8 @@ func TestHeldRemovalGoesAtAFiringCastPunisher(t *testing.T) {
 		{"its controller's turn, nothing on the stack", 1, []func(*protocol.GameView){punisherRow(true)}, true},
 		{"another opponent's turn", 2, []func(*protocol.GameView){punisherRow(true), punisherFiring("")}, true},
 		{"a payoff that only pays its controller", 1, []func(*protocol.GameView){punisherRow(false), punisherFiring("")}, true},
+		// #10369 (Config.PunisherNeedsCasts): seed 484801204, round 8.
+		{"its controller has nothing left to cast", 1, []func(*protocol.GameView){punisherRow(true), punisherFiring(""), punisherHand(0)}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in, label := holdTable(t, tc.active, "precombat_main", tc.opts...)
@@ -118,5 +129,28 @@ func TestBaselineHoldsRemovalFromAFiringPunisher(t *testing.T) {
 	}
 	if !heuristic.DefaultConfig().CastPunisherReleasesHold {
 		t.Error("DefaultConfig holds removal from a firing cast punisher")
+	}
+}
+
+// #10369: the narrowing's switch, and the baseline's.
+func TestAPunisherWithNothingLeftToCastLetsNoHoldGo(t *testing.T) {
+	in, label := holdTable(t, 1, "precombat_main", punisherRow(true), punisherFiring(""), punisherHand(0))
+	off := heuristic.DefaultConfig()
+	off.PunisherNeedsCasts = false
+	if d := decide(t, heuristic.NewWithConfig(off), in); chose(t, in, d) != label {
+		t.Fatalf("with PunisherNeedsCasts off chose %q (%q), want %q: the test shows nothing", chose(t, in, d), d.Reason, label)
+	}
+	if d := decide(t, heuristic.New(), in); chose(t, in, d) != "Pass priority" {
+		t.Errorf("chose %q (%q), want the hold: seat 1 has no card to cast", chose(t, in, d), d.Reason)
+	}
+	// A commander in the command zone is a cast left.
+	v := in.View
+	v.Seats[1].Command = protocol.ZoneView{Kind: "command", Owner: v.Seats[1].ID, Count: 1}
+	in2 := input(0, v, in.Moves...)
+	if d := decide(t, heuristic.New(), in2); chose(t, in2, d) != label {
+		t.Errorf("with a commander to cast chose %q (%q), want %q", chose(t, in2, d), d.Reason, label)
+	}
+	if heuristic.BaselineConfig().PunisherNeedsCasts || !heuristic.DefaultConfig().PunisherNeedsCasts {
+		t.Error("PunisherNeedsCasts is a default-on switch the baseline leaves off")
 	}
 }
