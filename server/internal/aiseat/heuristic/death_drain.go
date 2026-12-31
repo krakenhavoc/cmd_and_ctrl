@@ -668,6 +668,11 @@ func (st *state) pendingDrainsAt(cfg Config, seat string) int {
 		}
 		n += amt
 	}
+	// #10379 (drain_each_pending.go): and its each-opponent drains, at
+	// an opponent.
+	if seat != st.me && !st.mate(seat) {
+		n += st.pendingEachDrains(cfg)
+	}
 	return n
 }
 

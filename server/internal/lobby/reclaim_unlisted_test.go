@@ -12,6 +12,7 @@ import (
 // asks for a signed-in person's seat there by the table's id alone. The
 // answer is their own seat or a refusal, never anybody else's.
 func TestUnlistedTablesGiveBackOnlyTheCallersSeat(t *testing.T) {
+	t.Parallel()
 	refused := func(t *testing.T, l *Lobby, table uuid.UUID) {
 		t.Helper()
 		for name, user := range map[string]uuid.UUID{"a stranger": uuid.New(), "a guest": uuid.Nil} {

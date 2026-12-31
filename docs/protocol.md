@@ -5021,6 +5021,7 @@ Every field is omitted when zero.
 | `untap_grows_artifact_creature` | beside `untaps_targets`, the row also puts a +1/+1 counter on a pick that is an artifact creature, so such a pick gains even when untapped (#7627) | Tezzeret, Cruel Captain's 0 |
 | `self_mills` | an activated row whose effect mills its controller's own library that many cards; a mill paid as a cost is the move's `mill` (#7175) | Skola Grovedancer 1 |
 | `shields_controller` | a flash permanent that keeps combat damage from killing its controller the turn it enters (#7116) | Selfless Squire |
+| `grows_from_prevented_damage` | beside `shields_controller`: the creature puts a +1/+1 counter on itself for each point of damage to its controller a prevention stops (#10373) | Selfless Squire |
 | `strips_protection` | an activated row that takes hexproof, indestructible or shroud from the opponents' permanents until end of turn (#7112) | Shadowspear |
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
 | `damages_controller` | the damage it deals its controller, or the life its controller loses, on resolution (#7056) | Ashes to Ashes 5 |

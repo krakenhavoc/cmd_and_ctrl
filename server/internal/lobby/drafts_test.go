@@ -76,9 +76,9 @@ type draftStack struct {
 func newDraftStack(t *testing.T) *draftStack {
 	t.Helper()
 	// The flows make more calls than the public buckets allow; the
-	// limiters have their own test below.
-	t.Setenv("CMDCTRL_DEV_RELAX_RATE_LIMITS", "1")
-	return newDraftStackLimited(t)
+	// limiters have their own test below. Config, not t.Setenv, so the
+	// tests on this stack can run in parallel (#10342).
+	return newDraftStackWith(t, func(c *Config) { c.RelaxRateLimits = true })
 }
 
 func newDraftStackLimited(t *testing.T) *draftStack {
@@ -325,6 +325,7 @@ func (c *draftConn) expectError(id string) protocol.ErrorPayload {
 // own. This is "one person and seven bots is a normal draft" end to
 // end.
 func TestAVisitorDraftsAgainstSevenBots(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	resp, out := s.call(t, http.MethodPost, "/draft", "", `{"set":"syn"}`)
 	if resp.StatusCode != http.StatusCreated {
@@ -385,6 +386,7 @@ func TestAVisitorDraftsAgainstSevenBots(t *testing.T) {
 // A draft is not a table: making one adds no game, no room and no row,
 // and a Commander table made beside it is what it always was.
 func TestADraftIsNotATable(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	meta, err := s.lobby.Create("Commander night")
 	if err != nil {
@@ -413,6 +415,7 @@ func TestADraftIsNotATable(t *testing.T) {
 // --- which sets ----------------------------------------------------------------
 
 func TestOnlyADraftableSetCanBeDrafted(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	for _, body := range []string{`{"set":"wip"}`, `{"set":"nope"}`} {
 		resp, out := s.call(t, http.MethodPost, "/draft", "", body)
@@ -439,6 +442,7 @@ func TestOnlyADraftableSetCanBeDrafted(t *testing.T) {
 }
 
 func TestADraftNameGoesThroughTheNameFilter(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	resp, out := s.call(t, http.MethodPost, "/draft", "", `{"set":"syn","name":"kys everyone"}`)
 	if resp.StatusCode != http.StatusBadRequest || out.Code != CodeNameNotAllowed {
@@ -453,6 +457,7 @@ func TestADraftNameGoesThroughTheNameFilter(t *testing.T) {
 // --- a signed-in host, an invite and a guest ------------------------------------
 
 func TestInviteJoinStartAndThePickTwoDraft(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	hostTok, hostUser := s.signIn(t, "Ian")
 	host := s.create(t, hostTok, `{"set":"syn","mode":"pick_two","seats":4,"name":"Four of us"}`)
@@ -596,6 +601,7 @@ func TestInviteJoinStartAndThePickTwoDraft(t *testing.T) {
 }
 
 func TestADraftFillsUp(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	hostTok, _ := s.signIn(t, "Ian")
 	host := s.create(t, hostTok, `{"set":"syn","seats":2}`)
@@ -612,6 +618,7 @@ func TestADraftFillsUp(t *testing.T) {
 
 // A visitor's draft has no invite: nobody else can get in.
 func TestAVisitorsDraftCannotBeJoined(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	out := s.create(t, "", `{"set":"syn"}`)
 	base := "/draft/" + out.Draft.ID.String()
@@ -629,6 +636,7 @@ func TestAVisitorsDraftCannotBeJoined(t *testing.T) {
 // A signed-in person holds one unfinished draft: a new one closes the
 // old.
 func TestANewDraftReplacesTheCreatorsOld(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	tok, _ := s.signIn(t, "Ian")
 	first := s.create(t, tok, `{"set":"syn"}`)
@@ -667,6 +675,7 @@ func (c *draftConn) closeOf() *websocket.CloseError {
 // until it names that draft, so no page can end it unasked. The refusal
 // ends nothing.
 func TestANewDraftAsksBeforeEndingOneWithPeopleInIt(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	tok, _ := s.signIn(t, "Ian")
 	first := s.create(t, tok, `{"set":"syn","name":"Friday draft","seats":4}`)
@@ -725,6 +734,7 @@ func TestANewDraftAsksBeforeEndingOneWithPeopleInIt(t *testing.T) {
 // #9237: a create the load cap refuses leaves the draft it would have
 // replaced alone, and the old draft's own cost does not refuse it.
 func TestARefusedCreateEndsNothing(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	lim := capacity.Limits{MaxLoad: 5, TableWeight: 2, HumanSeatWeight: 1, BotSeatWeight: 1}
 	s.lobby.SetCapacity(lim, nil)
@@ -747,6 +757,7 @@ func TestARefusedCreateEndsNothing(t *testing.T) {
 // #9237: a seat left from another tab, and a sign-in revoked, each close
 // the socket with their own reason, and the draft goes on.
 func TestADraftSocketIsToldWhyItEnded(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	tok, user := s.signIn(t, "Una")
 	host, _ := s.signIn(t, "Ian")
@@ -779,6 +790,7 @@ func TestADraftSocketIsToldWhyItEnded(t *testing.T) {
 // #9238: a seat whose draft went in a restart is told so; any other
 // missing draft is the plain 404.
 func TestADraftLostInARestartIsNamed(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	out := s.create(t, "", `{"set":"syn"}`)
 	path := "/draft/" + out.Draft.ID.String()
@@ -806,6 +818,7 @@ func TestADraftLostInARestartIsNamed(t *testing.T) {
 // A draft seat's token opens that draft and nothing else, and no other
 // session opens a draft.
 func TestADraftSeatTokenIsGoodForItsDraftOnly(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	a, b := s.create(t, "", `{"set":"syn"}`), s.create(t, "", `{"set":"syn"}`)
 	// The lobby's "any session" routes refuse it.
@@ -852,6 +865,7 @@ func TestADraftSeatTokenIsGoodForItsDraftOnly(t *testing.T) {
 // A person who drops their socket mid-draft comes back with the same
 // token to their seat, their picks and the pack they hold.
 func TestReconnectingToADraft(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	out := s.create(t, "", `{"set":"syn","seats":2,"pick_seconds":300}`)
 	id := out.Draft.ID
@@ -883,6 +897,7 @@ func TestReconnectingToADraft(t *testing.T) {
 }
 
 func TestLeavingADraft(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	hostTok, _ := s.signIn(t, "Ian")
 	host := s.create(t, hostTok, `{"set":"syn","seats":4}`)
@@ -932,6 +947,7 @@ func TestLeavingADraft(t *testing.T) {
 // against it). Every later card must come from a pack that was passed
 // to that seat, which the test tracks from the server's side.
 func TestNoDraftFrameCarriesAnotherSeatsCards(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	hostTok, _ := s.signIn(t, "Ian")
 	host := s.create(t, hostTok, `{"set":"syn","seats":4,"pick_seconds":300}`)
@@ -1079,6 +1095,7 @@ func mustJSON(t *testing.T, v any) []byte {
 // picking, a person at a time, its bots as nothing, and as nothing once
 // it is done (ADR 0222 §9, ADR 0148).
 func TestADraftCountsAsOneTableAgainstTheCap(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	lim := capacity.Limits{MaxLoad: 100, TableWeight: 2, HumanSeatWeight: 1, BotSeatWeight: 2}
 	s.lobby.SetCapacity(lim, nil)
@@ -1122,6 +1139,7 @@ func TestADraftCountsAsOneTableAgainstTheCap(t *testing.T) {
 }
 
 func TestAFullServerRefusesADraft(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	// Room for one draft with one person, and no more.
 	lim := capacity.Limits{MaxLoad: 3, TableWeight: 2, HumanSeatWeight: 1, BotSeatWeight: 2}
@@ -1170,6 +1188,7 @@ func TestAVisitorsDraftsAreRateLimitedPerAddress(t *testing.T) {
 
 // Idle drafts close the way idle tables do (ADR 0211).
 func TestIdleDraftsClose(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	lim := capacity.Defaults()
 	s.lobby.SetCapacity(lim, nil)
@@ -1232,6 +1251,7 @@ func TestIdleDraftsClose(t *testing.T) {
 // SoloDraftAbandonedAfter. A signed-in host's lobby, which friends may
 // be on their way to, keeps the table's day.
 func TestAnAbandonedVisitorsDraftClosesSoon(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	s.lobby.SetCapacity(capacity.Defaults(), nil)
 	now := time.Now()
@@ -1259,6 +1279,7 @@ func TestAnAbandonedVisitorsDraftClosesSoon(t *testing.T) {
 // A draft socket counts against the connection cap like any other, and
 // is not listed as a table socket.
 func TestADraftSocketCountsAsAConnection(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	out := s.create(t, "", `{"set":"syn"}`)
 	if s.hub.Count() != 0 {
@@ -1293,6 +1314,7 @@ func TestADraftSocketCountsAsAConnection(t *testing.T) {
 // watcher, so no draft goroutine outlives the test that made it (a
 // later test that swaps the table clock raced with one).
 func TestCloseDraftsEndsEveryDraftAndItsWatcher(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	for range 2 {
 		if resp, out := s.call(t, http.MethodPost, "/draft", "", `{"set":"syn"}`); resp.StatusCode != http.StatusCreated {

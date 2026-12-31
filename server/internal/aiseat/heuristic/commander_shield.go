@@ -63,10 +63,53 @@ func (p *Policy) flashShieldSaves(st *state, m legal.Move) bool {
 	return p.flashShield(st.castCard(cp)) && st.combatKills(nil, 0)
 }
 
-// flashShieldValue is flashShieldSaves' credit on a cast's price.
+// flashShieldValue is flashShieldSaves' credit on a cast's price, or
+// flashShieldPrevents' when the hit doesn't kill.
 func (p *Policy) flashShieldValue(st *state, m legal.Move) float64 {
 	if p.flashShieldSaves(st, m) {
 		return shieldLethalSave
 	}
-	return 0
+	return p.flashShieldPrevents(st, m)
+}
+
+// flashShieldPrevents is #10373: a flash shield cast after blocks
+// against combat damage that doesn't kill the bot.
+//
+// The credit above was the game or nothing. On 21 life, taking 10 from
+// Zinnia and two first-strike Phyrexian Golems with Selfless Squire and
+// four lands open, mkc-deep-clue-sea held the Squire at +1.68 ("hold for
+// an opponent's turn"), took all 10, flashed it in at the next end step
+// as a 1/1, and died the round after to 5 and 5 (seed 16010001, F1
+// table, round 8, seq 1480). Cast after blocks, the Squire keeps the 10
+// life and, by its second ability, becomes an 11/11.
+//
+// So under the same switch, once blocks are known and the combat damage
+// coming at the bot (combatDamageComing) is at least the shield's mana
+// value, the cast is credited with the life it keeps, at the life curve
+// (Weights.LifeCostValue), and, for a creature that declares
+// GrowsFromPreventedDamage, with the body it grows into: a +1/+1 counter
+// a point. A smaller hit keeps the hold, so the Squire still waits for a
+// bigger attack later in the round or the end step before the bot's
+// turn. Zero when the hit kills (flashShieldSaves prices that) or the bot
+// can't lose life.
+func (p *Policy) flashShieldPrevents(st *state, m legal.Move) float64 {
+	if !p.cfg.HoldCommanderShields || m.Kind != legal.KindCast || !st.blocksKnown(false) || st.myEval.CantLoseLife {
+		return 0
+	}
+	card := st.castCard(decode[castParams](m.Params))
+	if !p.flashShield(card) {
+		return 0
+	}
+	dmg, lethal := st.combatDamageComing()
+	if lethal || dmg <= 0 || dmg < manaValue(card.ManaCost, 0) {
+		return 0
+	}
+	v := st.w.LifeCostValue(st.myEval.Life, dmg)
+	if card.Purpose.GrowsFromPreventedDamage && isCreature(card) {
+		body := *card
+		body.Power += dmg
+		body.Toughness += dmg
+		v += st.w.CreatureValue(&body) - st.w.CreatureValue(card)
+	}
+	return v
 }

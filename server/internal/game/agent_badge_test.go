@@ -185,6 +185,7 @@ var agentBadgeWriters = map[string]int{
 // (host hand-over, Discord linking, reclaim, restore), is
 // TestAgentBadgeCannotBeCleared in internal/lobby.
 func TestAgentBadgeHasNoClearingWriter(t *testing.T) {
+	t.Parallel()
 	root := filepath.Join("..", "..")
 	fset := token.NewFileSet()
 	got := map[string]int{}

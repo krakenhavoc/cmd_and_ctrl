@@ -60,6 +60,7 @@ var omitzeroTagAllowlist = map[string]string{
 }
 
 func TestNoOmitzeroStructTagBelowGo124(t *testing.T) {
+	t.Parallel()
 	findings, scanned := scanTreeForOmitzeroTags(t, "../..")
 	if scanned == 0 {
 		t.Fatal("scanned no files — the walk is wrong, and a lint that reads nothing passes everything")

@@ -97,8 +97,9 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #6696 (flash_before_search.go): it sees the search on the stack.
 		return false
 	}
-	if p.flashShieldSaves(st, m) {
+	if p.flashShieldSaves(st, m) || p.flashShieldPrevents(st, m) > 0 {
 		// #7116 (commander_shield.go): it is what the hold was for.
+		// #10373: so is a hit that doesn't kill but costs its mana value.
 		return false
 	}
 	if p.firesOnSecondDraws(st, m) {

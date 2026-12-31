@@ -1608,6 +1608,27 @@ func TestDevRelaxRateLimitsKnob(t *testing.T) {
 	}
 }
 
+// Config.RelaxRateLimits relaxes the same limiters as the env knob,
+// without it, so the stacks that use it can run in parallel (#10342);
+// with the field false and the knob unset, the login bucket throttles.
+func TestRelaxRateLimitsConfigField(t *testing.T) {
+	t.Setenv("CMDCTRL_DEV_RELAX_RATE_LIMITS", "")
+	for _, relax := range []bool{true, false} {
+		s := newDeckStack(t, relax, nil)
+		throttled := false
+		for i := 0; i < 25; i++ {
+			resp := postJSON(t, s.srv, "/admin/login", "", adminLoginRequest{Token: "wrong-token-aaaa"})
+			if resp.StatusCode == http.StatusTooManyRequests {
+				throttled = true
+			}
+			resp.Body.Close()
+		}
+		if throttled == relax {
+			t.Errorf("RelaxRateLimits %v: throttled %v", relax, throttled)
+		}
+	}
+}
+
 // TestRateLimitDefaultStillThrottles is the inverse guard: without
 // the dev knob, the login bucket still throttles past its burst.
 func TestRateLimitDefaultStillThrottles(t *testing.T) {
