@@ -351,6 +351,11 @@ func (p *Policy) atBestPick(st *state, moves []legal.Move, d aiseat.Decision, pl
 		return d, plan
 	}
 	j, ok := p.bestPickOf(st, moves[d.Index], st.generalVals[d.Index])
+	if !ok {
+		// #10382 (held_attacker_pick.go): onto a held attacker that stops
+		// as much of the combat's damage.
+		j, ok = p.heldAttackerPick(st, moves, d.Index)
+	}
 	if ok && p.untapHexproofLosesWindow(st, moves[d.Index]) && !p.heldPickKillsAlone(st, moves[j]) {
 		// #10007 (hold_untap_hexproof.go): the pick can be targeted only
 		// now; the held picks can be answered on the turn they wait for.
