@@ -45,6 +45,7 @@ func t10123BoardWith(typeLine string, power, toughness, damage int, statics ...[
 // Each static here opened the board on develop: a CDA that sizes its own
 // source only.
 func TestAFinalityCounterBesideASelfOnlyCDADoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	forest := []t8572Land{{"Forest", "Basic Land — Forest"}}
 	for _, s := range [][2]string{
 		{"Smoldering Stagecoach", "Artifact — Vehicle"},
@@ -107,6 +108,7 @@ func TestAStaticThatAppliesToItsSourceByEffectsSelfOnlyIsDeclaredSelfOnly(t *tes
 // alive without it, so the batch doesn't ask. With 1 damage marked it would
 // die if the anthem stopped applying, so it still asks.
 func TestAFinalityCounterUnderAnAnthemAsksOnlyWhenTheAnthemKeepsItAlive(t *testing.T) {
+	parallelUnlessRace(t)
 	forest := []t8572Land{{"Forest", "Basic Land — Forest"}}
 	lord := [2]string{"Merrow Reejerey", "Creature — Merfolk Soldier"}
 	sturdy := t10123BoardWith("Creature — Merfolk", 1, 1, 0, lord)

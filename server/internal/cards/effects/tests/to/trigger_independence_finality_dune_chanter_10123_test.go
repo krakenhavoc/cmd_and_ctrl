@@ -20,6 +20,7 @@ import (
 var duneChanter10123 = [2]string{"Dune Chanter", "Creature — Plant Druid"}
 
 func TestAFinalityCounterBesideDuneChanterDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	forest := []t8572Land{{"Forest", "Basic Land — Forest"}}
 	board := t10123Board(duneChanter10123)
 	a, b := uroOrdersAgree(t, "Forest", forest, nil, board)

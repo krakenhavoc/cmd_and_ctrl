@@ -198,6 +198,7 @@ func t8297Run(t *testing.T, mode game.TriggerOrderMode, order t8297Order, b t829
 }
 
 func TestADiesReturnWithItsOwnEntryTriggerDoesNotAsk8297(t *testing.T) {
+	parallelUnlessRace(t)
 	const undying, persist = game.KeywordUndying, game.KeywordPersist
 	for _, tc := range []struct {
 		name  string
@@ -250,6 +251,7 @@ func TestADiesReturnWithItsOwnEntryTriggerDoesNotAsk8297(t *testing.T) {
 }
 
 func TestADiesReturnWhoseEntryTriggerCanShowStillAsks8297(t *testing.T) {
+	parallelUnlessRace(t)
 	const undying, persist = game.KeywordUndying, game.KeywordPersist
 	finksAndArtist := func(more ...t8297Card) t8297Board {
 		return t8297On(append([]t8297Card{t8297Finks, t8297Artist}, more...)...)

@@ -20,6 +20,7 @@ import (
 // Orchard Warden, which prints "Treefolk creature", adds Creature.
 
 func TestTribalEntryRowsDeclareTheirSubtype9829(t *testing.T) {
+	parallelUnlessRace(t)
 	for name, sub := range map[string]string{
 		"Elvish Warmaster":           "Elf",
 		"General Kudro of Drannith":  "Human",

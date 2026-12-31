@@ -68,6 +68,7 @@ var w9122Backs = map[string]func(t *testing.T, g *game.Game, me *game.Player, id
 // CR 702.185a exiles "the permanent this spell becomes". One that left and
 // came back is a new object (CR 400.7), and stays.
 func TestAWarpedCreatureThatLeftAndCameBackStays(t *testing.T) {
+	parallelUnlessRace(t)
 	for name, back := range w9122Backs {
 		t.Run(name, func(t *testing.T) {
 			g := effectstest.NewCatalogGame(t)

@@ -55,6 +55,7 @@ func TestYahenniBesideCordialVampireDoesNotAsk(t *testing.T) {
 // a static that can change creature types (Arcane Adaptation), which could
 // change which creatures are Vampires.
 func TestYahenniBesideCordialVampireStillAsksWhenTheCountersShow(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, n := range [][2]string{
 		{"Simic Ascendancy", "Enchantment"},
 		{"Arcane Adaptation", "Enchantment"},

@@ -37,6 +37,7 @@ func t8693LoneAttack(t *testing.T, board []string, mode string) (bool, string, *
 // exalted: no prompt, the same game in both orders, and the lone attacker
 // gets each +1/+1 and double strike.
 func TestLoneAttackerDoubleStrikeBesideExaltedDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		board []string
 		power int

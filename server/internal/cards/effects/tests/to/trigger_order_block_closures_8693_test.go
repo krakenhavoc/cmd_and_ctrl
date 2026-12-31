@@ -16,6 +16,7 @@ import (
 // Beside bushido (Kitsune Blademaster), beside a second Berserker, and
 // beside a pump of each blocked attacker: neither order changes anything.
 func TestDwarvenBerserkerBesideDescribedBlockTriggersDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		pair  [2]string
 		power [2]int

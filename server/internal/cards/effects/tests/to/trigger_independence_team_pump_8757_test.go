@@ -19,6 +19,7 @@ import (
 // declares game.FootprintPumpEachCreature.
 
 func TestTeamPumpRowsDeclareAPumpOfEachCreature(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Canyon Jerboa", "Wildfire Elemental", "Zhao, Ruthless Admiral", "Strongarm Monk", "Master of Barbs"} {
 		o := effectstest.OracleByName(name)
 		if o == "" {
@@ -90,6 +91,7 @@ func TestCanyonJerboaBesideSteppeLynxDoesNotAsk(t *testing.T) {
 // Avenger of Zendikar's counters go on a Plant Jerboa also pumps, and
 // Khalni Garden's Plant is pumped only if it enters first.
 func TestCanyonJerboaStillAsksWhereTheOrderShows(t *testing.T) {
+	parallelUnlessRace(t)
 	t.Run("Avenger of Zendikar with a Plant", func(t *testing.T) {
 		g, me, _ := jerboaLandDrop8757(t, [2]string{"Avenger of Zendikar", "Creature — Elemental"})
 		effectstest.B21Push(g, me.ID, "Plant", "Token Creature — Plant", "", 0, 1)

@@ -34,6 +34,7 @@ var literalEntersRows = []struct{ name, typeLine string }{
 }
 
 func TestLiteralWhenThisEntersRowsSetEnters(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range literalEntersRows {
 		rows := game.CatalogTriggers(effectstest.OracleByName(c.name))
 		if len(rows) == 0 {
@@ -56,6 +57,7 @@ func TestLiteralWhenThisEntersRowsSetEnters(t *testing.T) {
 // with each of those permanents in play. No prompt, and every trigger
 // resolves.
 func TestALiteralEntersRowInPlayIsNotAReactor(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range literalEntersRows {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]

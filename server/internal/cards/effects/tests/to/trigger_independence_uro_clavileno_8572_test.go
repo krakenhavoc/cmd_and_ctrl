@@ -28,6 +28,7 @@ import (
 type t8572Land struct{ name, typeLine string }
 
 func TestUroAndClavilenoDeclareFootprints(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		row  int
@@ -174,6 +175,7 @@ func uroOrdersAgree(t *testing.T, put string, hand, library []t8572Land, board f
 // put in with both orders played, which must give the same game, and
 // with "when it matters", which must not ask.
 func TestUrosOwnPairDoesNotAskWhateverItsPlainLand(t *testing.T) {
+	parallelUnlessRace(t)
 	// Seven names with the Field itself: its trigger makes a Zombie.
 	sevenNames := func(g *game.Game, me *game.Player) {
 		for _, n := range []string{"Karoo A", "Karoo B", "Karoo C"} {
@@ -220,6 +222,7 @@ func TestUrosOwnPairDoesNotAskWhateverItsPlainLand(t *testing.T) {
 // pool the check reads: one it can't describe would bring the prompt back
 // for the whole deck.
 func TestEveryLandOfTheSimicRampDeckIsDescribed(t *testing.T) {
+	parallelUnlessRace(t)
 	lands := 0
 	d, ok := decks.Lookup("simic-ramp")
 	if !ok {
@@ -253,6 +256,7 @@ var t8572LandNames = map[string]bool{
 // while Uro is there. Both must ask, from the hand and from the library
 // alike: which of the two it is would tell the table what the hand holds.
 func TestUrosPairStillAsksForALandTheOrderChanges(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, l := range []t8572Land{{"Mortuary Mire", "Land"}, {"Rivendell", "Legendary Land"}} {
 		t.Run(l.name, func(t *testing.T) {
 			if a, b := uroOrdersAgree(t, l.name, []t8572Land{l}, nil, nil); a == b {

@@ -78,6 +78,7 @@ func t8440Alarm(t *testing.T, g *game.Game) {
 // version, one that isn't a creature, one with another trigger. No prompt,
 // and the state both orders give.
 func TestACantGainLifeThatHoldsThroughoutDoesNotAsk8440(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		rest []t8440Perm
 		mine int // my life afterwards
@@ -122,6 +123,7 @@ func TestACantGainLifeThatHoldsThroughoutDoesNotAsk8440(t *testing.T) {
 // The rule's source could go, or be reached by something that ends it, with
 // no item naming it; or the board has a rule that isn't one of the two.
 func TestARuleThatCouldChangeMidBatchStillAsks8440(t *testing.T) {
+	parallelUnlessRace(t)
 	low := func(seat, life int) func(*game.Game, []uuid.UUID) {
 		return func(g *game.Game, _ []uuid.UUID) { g.Seats[seat].Life = life }
 	}
@@ -168,6 +170,7 @@ func TestARuleThatCouldChangeMidBatchStillAsks8440(t *testing.T) {
 // A creature whose "When this enters" is aimed at the source, beside Soul
 // Warden's gain: destroy, bounce, exile, steal.
 func TestAnItemThatTakesTheSourceStillAsks8440(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []t8440Perm{
 		{0, "Ravenous Chupacabra", "Creature — Beast Horror", 2, 2, 0},
 		{0, "Man-o'-War", "Creature — Jellyfish", 2, 2, 0},
@@ -192,6 +195,7 @@ func TestAnItemThatTakesTheSourceStillAsks8440(t *testing.T) {
 // and Zulaport Cutthroat on one death, with the hexproof off a permanent and
 // off a scheme. The hexproof player losing the game with it still asks.
 func TestAHexproofPlayerDoesNotMakeADrainAsk8440(t *testing.T) {
+	parallelUnlessRace(t)
 	start := func(t *testing.T, mode game.TriggerOrderMode, scheme bool, life int) *game.Game {
 		t.Helper()
 		g := effectstest.NewCatalogGame(t)

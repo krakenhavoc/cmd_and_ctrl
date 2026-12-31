@@ -98,6 +98,7 @@ func TestArenaBesideBitterblossomDoesNotAsk(t *testing.T) {
 // game for its controller before Fountain of Renewal's life (CR 704.5a).
 // At 20 they do.
 func TestBitterblossomBesideAnUpkeepGainAsksOnlyAtLowLife(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		life int
 		ask  bool

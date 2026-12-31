@@ -43,6 +43,7 @@ func trig121Prompt(t *testing.T, tokens int) (*game.Game, *game.PendingChoice) {
 // the bot's, a legal_moves_request, the expanded prompt — still offers
 // every order.
 func TestTokenFloodPromptViewBuildsOnlyTheOrderItShips(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tokens := range []int{12, 80} {
 		t.Run(fmt.Sprintf("tokens=%d", tokens), func(t *testing.T) {
 			g, c := trig121Prompt(t, tokens)
