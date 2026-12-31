@@ -1817,6 +1817,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if castSacrificesAll(card) {
 		return sacrificeAllDeclined, "cast declined: its cost sacrifices everything (#2097)"
 	}
+	// #10390 (cast_trigger_kill.go): its own cast triggers kill its
+	// targets first, and it does nothing.
+	if p.castTriggersKillPicks(st, card, cp) {
+		return castTriggerFizzle, "cast declined: its own cast triggers kill its target first (#10390)"
+	}
 	// #9047 (chalice_counters.go): a Chalice of the Void counters it.
 	if p.castCounteredByMV(st, card, cp) {
 		return chaliceCountered, "cast declined: a permanent counters each spell of its mana value (#9047)"
@@ -2404,6 +2409,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		// #7632 (searched_land_drop.go): the land it finds is this turn's drop.
 		v += p.searchedLandDropValue(st, card, ps)
+		// #10390 (cast_trigger_kill.go): the seats its own cast triggers
+		// kill.
+		if kv := p.castTriggerKillValue(st, card, cp); kv > 0 {
+			v += kv
+			finisherWhy += " (its cast triggers kill a seat)"
+		}
 		// #7811 (cast_counter_mana.go): the mana this cast's counters make.
 		if r := p.rampPremiumCast(st, card, cp); r > 0 {
 			v += r

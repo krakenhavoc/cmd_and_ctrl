@@ -243,6 +243,14 @@ type LifeConfig struct {
 	// 18 that eighteen Konrad pings already killed. On in DefaultConfig;
 	// off in BaselineConfig.
 	DrainTargetCountsEach bool
+	// CastTriggersKillPick declines a cast whose every target is an
+	// opponent that the bot's own "whenever you cast" triggers, with its
+	// trigger doublers, kill before the spell resolves
+	// (cast_trigger_kill.go, #10390). Off, seed 19510901 aimed Lightning
+	// Strike at a seat on 2 that six Guttersnipe and Firebrand Archer
+	// triggers killed, and the Strike did nothing. On in DefaultConfig;
+	// off in BaselineConfig.
+	CastTriggersKillPick bool
 	// PriceLifeBuys prices life the bot pays by what it buys on this
 	// board (life_buys.go, #6713): an untap of its lands by the mana its
 	// hand then spends, a card kept at a life price by the room in its
@@ -452,6 +460,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.DeathDrains = true
 	// #10379: and the each-opponent drains already on their way.
 	c.DrainTargetCountsEach = true
+	// #10390: and the cast's own triggers.
+	c.CastTriggersKillPick = true
 	// #6713: life is priced by what it buys.
 	c.PriceLifeBuys = true
 	// #7056, #7057: and the life a spell's resolution takes.
@@ -561,6 +571,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.ReadLockedLife = false
 	c.DeathDrains = false
 	c.DrainTargetCountsEach = false
+	c.CastTriggersKillPick = false
 	c.PriceLifeBuys = false
 	c.PriceResolutionLife = false
 	c.PriceUpkeepLifeRows = false
