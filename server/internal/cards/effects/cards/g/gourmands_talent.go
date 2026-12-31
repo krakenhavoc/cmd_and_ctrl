@@ -40,6 +40,9 @@ func init() {
 				Label:     "During your turn, artifacts you control are Foods in addition to their other types and have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\"",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.Cmdr2S18ArtifactsYouControlOnYourTurn,
+				// #10321: Food is an artifact type, so no entering token
+				// becomes a land or a creature by it.
+				AddsSubtypes: []string{"Food"},
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					if !effects.EotHasType(c.Subtypes, "Food") {
 						c.Subtypes = append(append([]string(nil), c.Subtypes...), "Food")

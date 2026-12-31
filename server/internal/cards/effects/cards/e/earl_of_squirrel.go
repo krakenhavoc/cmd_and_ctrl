@@ -36,6 +36,8 @@ func init() {
 			{
 				Label: "Creature tokens you control are Squirrels in addition to their other creature types.",
 				Layer: game.Layer4Type,
+				// #10321: only a creature type is added.
+				AddsSubtypes: []string{"Squirrel"},
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 					return target != nil && source != nil && target.Controller == source.Controller && target.IsToken() && target.IsCreature()
 				},

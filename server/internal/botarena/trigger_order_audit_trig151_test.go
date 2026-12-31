@@ -50,6 +50,10 @@ type trigAuditRecord struct {
 	// Found is how many of an auto batch's Amount triggers the stack
 	// showed as new items of that seat.
 	Found int `json:",omitempty"`
+	// Board is an asked prompt's battlefield, each permanent as
+	// "seat:name" (with "*" for a token), so a row can be rebuilt as a
+	// position (trig204).
+	Board []string `json:",omitempty"`
 }
 
 func TestTriggerOrderAuditTrig151(t *testing.T) {
@@ -158,7 +162,7 @@ func (s *trigAuditState) observe(ev aiseat.DecisionEvent) []trigAuditRecord {
 		}
 		s.asked[c.ID] = true
 		trigs, _ := auditBatch(v, c)
-		out = append(out, trigAuditRecord{Kind: "asked", Turn: v.Turn.Number, Step: v.Turn.Step, Seat: seatOf[c.Chooser], Why: c.TriggerOrderSuggestedWhy, Ask: c.TriggerOrderWhy, Amount: len(trigs), Triggers: trigs})
+		out = append(out, trigAuditRecord{Kind: "asked", Turn: v.Turn.Number, Step: v.Turn.Step, Seat: seatOf[c.Chooser], Why: c.TriggerOrderSuggestedWhy, Ask: c.TriggerOrderWhy, Amount: len(trigs), Triggers: trigs, Board: trigAuditBoard(v, seatOf)})
 	}
 	// New triggers_ordered lines start a wait for their items.
 	for _, e := range v.Log {
@@ -200,6 +204,20 @@ func (s *trigAuditState) observe(ev aiseat.DecisionEvent) []trigAuditRecord {
 	}
 	s.waiting = keep
 	return out
+}
+
+// trigAuditBoard is the view's battlefield as "seat:name" strings, a
+// token marked "*".
+func trigAuditBoard(v *protocol.GameView, seatOf map[string]int) []string {
+	var b []string
+	for _, c := range v.Battlefield.Cards {
+		tok := ""
+		if c.IsToken {
+			tok = "*"
+		}
+		b = append(b, strconv.Itoa(seatOf[c.Controller])+":"+c.Name+tok)
+	}
+	return b
 }
 
 // trig199AuditTables are trig199's trigger-heavy tables (tokens,
