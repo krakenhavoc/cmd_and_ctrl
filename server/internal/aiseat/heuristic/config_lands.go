@@ -519,6 +519,12 @@ type LandConfig struct {
 	// Ballista for X=1 was cast over Mind Stone. On in DefaultConfig;
 	// off in BaselineConfig.
 	RampFirstRoundOne bool
+	// RampFirstLandCreature counts a small creature whose own row
+	// sacrifices it for lands (Sakura-Tribe Elder) as a ramp cast for
+	// RampFirstEarly (ramp_first_creature.go, #10347: Walking Ballista
+	// for X=1 cast over the Elder on turn 2). On in DefaultConfig; off in
+	// BaselineConfig.
+	RampFirstLandCreature bool
 	// RampFirstBeforeDraws widens RampFirstEarly to a card-draw instant or
 	// sorcery that makes no body (ramp_first_draws.go, #9040: Harmonize
 	// cast over Harrow and Simic Signet on turn 3). On in DefaultConfig;
@@ -954,6 +960,8 @@ func landDefaults(c *LandConfig) {
 	c.RampFirstMinor = true
 	// #8049: and on turn 1, beside a turn-1 Sol Ring.
 	c.RampFirstRoundOne = true
+	// #10347: and a creature that sacrifices itself for a land.
+	c.RampFirstLandCreature = true
 	// #9040: and before a draw spell that makes no body.
 	c.RampFirstBeforeDraws = true
 	// #6765: a landfall payoff before the land drop.
@@ -1115,6 +1123,7 @@ func landBaseline(c *LandConfig) {
 	c.RampFirstEarly = false
 	c.RampFirstMinor = false
 	c.RampFirstRoundOne = false
+	c.RampFirstLandCreature = false
 	c.RampFirstBeforeDraws = false
 	c.LandfallPayoffFirst = false
 	c.LandfallCombatPayoffFirst = false
