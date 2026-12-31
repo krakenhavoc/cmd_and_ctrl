@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-31T04:01:57Z,strength,feat/bot-r11-look48-1@c96eb9f1ed57,"mono-red-aggro,simic-ramp,esper-control,mono-black-aristocrats;mono-blue-artifacts,izzet-spellslinger,orzhov-aristocrats,gruul-counters;atraxa-superfriends,group-hug,izzet-spellslinger,mono-red-aggro;esper-control,atraxa-superfriends,gruul-counters,golgari-reanimator",4,64,0,heuristic vs heuristic-without:HeldSweepKeepsCard+PunisherNeedsCasts
