@@ -966,6 +966,20 @@ func ReturnThisCardFromYourGraveyard(g *game.Game, item *game.StackItem) error {
 	}.Apply(NewContext(g, item))
 }
 
+// ReturnThisCardToTheBattlefield is ReturnThisCardFromYourGraveyard as a
+// declared step (Bloodghast's landfall, #10346): its footprint is a
+// game.FootprintReturnSourceFromGraveyard with no counter, so the
+// trigger-order check can read the return.
+type ReturnThisCardToTheBattlefield struct{}
+
+func (ReturnThisCardToTheBattlefield) Apply(ctx *Context) error {
+	return ReturnThisCardFromYourGraveyard(ctx.Game, ctx.Item)
+}
+
+func (ReturnThisCardToTheBattlefield) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReturnSourceFromGraveyard}, true
+}
+
 // damageToFirstTarget is "~ deals N damage to any target" — the whole
 // body of Lightning Bolt and of Rift Bolt, which print the same
 // sentence at different prices and with a keyword between them.

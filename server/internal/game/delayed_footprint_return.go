@@ -120,8 +120,32 @@ func (g *Game) returningCardRestInertLocked(c Card) (counters, ok bool) {
 		rest.Replacements = nil
 		d = &rest
 	}
+	if len(d.Static) > 0 && allSelfOnlyAbilityStatics(d.Static) {
+		// A keyword or a restriction on the returning permanent itself
+		// (Bloodghast's "can't block" and its haste, #10346) changes no
+		// other object, and nothing in the batch reads it: its entry is
+		// already described.
+		rest := *d
+		rest.Static = nil
+		d = &rest
+	}
 	global, own := defBearsRules(d)
 	return counters, !global && !own
+}
+
+// allSelfOnlyAbilityStatics reports statics that are each declared SelfOnly
+// and add only keywords or restrictions to their own permanent (layer 6):
+// none removes abilities, grants a bundle or borrows one, and none works
+// from another zone.
+func allSelfOnlyAbilityStatics(sts []StaticAbility) bool {
+	for i := range sts {
+		st := &sts[i]
+		if !st.SelfOnly || st.Layer != Layer6Ability || st.RemovesAbilities || len(st.GrantAbilities) > 0 || st.Borrows != nil ||
+			st.GrantsFixedBundle || len(st.Zones) > 0 || len(st.AffectsZones) > 0 || st.AffectsSpells {
+			return false
+		}
+	}
+	return true
 }
 
 // addReturnFromGraveyardStepLocked adds a FootprintReturnFromGraveyard

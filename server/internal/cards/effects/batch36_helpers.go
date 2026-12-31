@@ -311,16 +311,26 @@ func B36TapChosenCreature(g *game.Game, item *game.StackItem) error {
 	return TapTarget{Target: id}.Apply(ctx)
 }
 
-// b36DamageEachOpponentForDevotionToRed is Fanatic of Mogis' entry
-// body: damage from the Fanatic to each opponent equal to the
-// controller's devotion to red, counted as the trigger resolves —
-// the Fanatic's own {R} included while he is still there.
-func B36DamageEachOpponentForDevotionToRed(g *game.Game, item *game.StackItem) error {
-	n := DevotionTo(g, item.Controller, NewContext(g, item).TextColor("R"))
+// DamageEachOpponentForDevotion is "this deals damage to each opponent
+// equal to your devotion to <colour>" (Fanatic of Mogis), counted as it
+// resolves (CR 700.5) off the colour word as the source's text says it.
+// The Fanatic's own {R} counts while he is still there. None deals
+// nothing. Its footprint is a FootprintDamageEachOpponent step
+// with AmountFromDevotion (#10346).
+type DamageEachOpponentForDevotion struct {
+	Color string
+}
+
+func (s DamageEachOpponentForDevotion) Apply(ctx *Context) error {
+	n := DevotionTo(ctx.Game, ctx.Controller(), ctx.TextColor(s.Color))
 	if n <= 0 {
 		return nil
 	}
-	return DamageToEachOpponent(g, item, n)
+	return DamageToEachOpponent(ctx.Game, ctx.Item, n)
+}
+
+func (s DamageEachOpponentForDevotion) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDamageEachOpponent, AmountFromDevotion: s.Color}, s.Color != ""
 }
 
 // b36RabbitsPerTokenYouControl is Cadira's body: one 1/1 white

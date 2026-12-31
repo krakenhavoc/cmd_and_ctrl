@@ -12337,3 +12337,54 @@ pinned the reactor prompt, not an order that shows.
 
 **Back-out.** Removing the `OnlyWithCounter` check from `boardTypeChangesLocked`, and putting the draw back in
 `inducedEntryItemsLocked`'s refusal, brings the prompts back.
+
+## Amendment 2026-12-31 (hundred and seventy-third) — Solemn Simulacrum's search, Bloodghast's return and Fanatic of Mogis' devotion damage are declared (#10346) · Accepted · S75
+
+trig201's audit (#10346) listed thirteen rows where the order can't matter but the batch asked. Three of them asked
+because the row was a closure: "The game can't yet compare X's trigger with the others".
+
+**Solemn Simulacrum** (row 4, seeds 201407 turn 13 and 201202 turn 9). The entry's "you may search your library for a
+basic land card, put that card onto the battlefield tapped, then shuffle" is Sword of the Animist's declared
+`MaySearchBasicLandTapped` (`FootprintMaySearchBasicLandTapped`, #9891). `Asked` marks it: its "you may" was already
+asked as the trigger went on the stack, so the search doesn't offer to decline it again. A search for a basic land card
+can still find nothing (CR 701.23b).
+
+**Bloodghast** (row 1, 11 prompts). "Landfall — you may return this card from your graveyard to the battlefield" is a
+`FootprintReturnSourceFromGraveyard` step with no counter (`ReturnThisCardToTheBattlefield`). It reads the graveyard
+object the row triggered from. If that card has left the graveyard, it is a new object (CR 400.7) and the item does
+nothing. Otherwise the card enters under its owner, read as a dies-return's entry is (#8284, #8297). Three readings
+make that entry describable:
+
+- A returning card whose statics are all declared `SelfOnly` and add only keywords or restrictions to that card
+  (layer 6, with no ability removed, granted as a bundle or borrowed) is read as inert
+  (`allSelfOnlyAbilityStatics`). Bloodghast's "can't block" and its haste while an opponent is at 10 life or less now
+  declare `SelfOnly`, and `TestSelfOnlyStaticsApplyToTheirSourceOnly` holds them to it.
+- A row that functions only from a graveyard (CR 113.6k) can't trigger on its card's own entry
+  (`graveyardOnlyRow`).
+- `FootprintReflexiveIfSourceCounters` (Earthbender Ascension's quest counter) shows nothing hidden. The target it
+  picks is `footprintDecides`' concern.
+
+**Fanatic of Mogis** (row 8, seeds 201003 turn 7 and 201007 turn 6). "It deals damage to each opponent equal to your
+devotion to red" is a `FootprintDamageEachOpponent` step with `AmountFromDevotion: "R"`. The amount is counted as the
+item resolves (CR 700.5). The step sets `devotionReads`, the read that `FootprintCondDevotion` already makes (#9494).
+So an item that puts a permanent with a mana cost onto the battlefield under the Fanatic's controller, or takes one off
+it, still asks beside it. The count sizes the life loss that the elimination check adds up. Beside a permanent that
+adds to devotion (Altar of the Pantheon, registered through `game.RegisterDevotionBonus`), the step is refused.
+
+### What still asks
+
+- Solemn beside Simulacrum Synthesizer (201202 turn 9): the Construct's "+1/+1 for each artifact you control" is a
+  static the check doesn't read on an entering token.
+- Bloodghast beside Evolution Sage, Ob Nixilis, the Fallen, and Lotus Cobra. Each asks for its own reason ("watches
+  counters being put on permanents", "watches permanents entering the battlefield", or the mana pick), not for
+  Bloodghast's.
+- Bloodghast beside Earthbender Ascension at three quest counters: the fourth counter's +1/+1 counter can go on
+  Bloodghast if it returned first.
+- Solemn beside a draw from the library it searches (Mentor of the Meek), and the Fanatic beside Altar of the Pantheon.
+
+### Tests
+
+`effects/tests/to/trigger_independence_trig202_test.go`. Each "does not ask" position plays the unasked game against
+both forced orders (`k8089Same`), and each fails on develop `de54fd58e`.
+
+**Back-out.** Putting the three closures back brings the prompts back.

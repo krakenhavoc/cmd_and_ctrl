@@ -35,6 +35,9 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu.
 func (g *Game) addReturnSourceFromGraveyardStepLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
+	if s.Counter == "" {
+		return g.addReturnThisCardFromGraveyardLocked(a, t)
+	}
 	ref := t.SourceObject
 	if ref.ID == uuid.Nil || ref.ID != t.SourceCardID || t.Trigger == nil || t.Trigger.Object == nil || s.Counter == "" {
 		return false
@@ -66,4 +69,32 @@ func (g *Game) addReturnSourceFromGraveyardStepLocked(a *triggerAccess, t *Stack
 		return false
 	}
 	return g.diesReturnStepLocked(a, t, c, s.Counter)
+}
+
+// addReturnThisCardFromGraveyardLocked is a FootprintReturnSourceFromGraveyard
+// step with no counter: a row that watches from its card's graveyard and
+// returns that card to the battlefield (Bloodghast's landfall, "you may
+// return this card from your graveyard to the battlefield", #10346). The
+// card is the item's source object, the graveyard card the row triggered
+// from. If it has since left that graveyard it is a new object (CR 400.7)
+// and the item does nothing; another item that moves it ties with this one
+// through the read. Otherwise it enters under its owner with no counter,
+// read as a dies-return's entry is.
+//
+// Caller must hold g.mu.
+func (g *Game) addReturnThisCardFromGraveyardLocked(a *triggerAccess, t *StackItem) bool {
+	ref := t.SourceObject
+	if ref.ID == uuid.Nil || ref.ID != t.SourceCardID || t.Trigger == nil {
+		return false
+	}
+	a.reads[ref.ID] = true
+	z := g.findCardZoneLocked(ref.ID)
+	if z == nil || z.Kind != ZoneGraveyard || g.cardObjectEpochLocked(ref.ID) != ref.Epoch {
+		return true
+	}
+	c, ok := g.LookupCardForEffect(ref.ID)
+	if !ok || c.IsToken() || !c.IsPermanent() {
+		return false
+	}
+	return g.diesReturnStepLocked(a, t, c, "")
 }

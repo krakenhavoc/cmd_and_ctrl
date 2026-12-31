@@ -76,6 +76,16 @@ func selfOnlyProblems(t *testing.T, oracle, name string, st game.StaticAbility) 
 		}
 	}
 	check("at high devotion")
+	if st.DependsOnLifeTotal {
+		// A static gated on a life total (Bloodghast's haste while an
+		// opponent is at 10 or less, #10346): every player low.
+		g.WithWriteLock(func() {
+			for _, p := range g.Seats {
+				p.Life = 5
+			}
+		})
+		check("with every life total at 5")
+	}
 	if !sawSource {
 		problems = append(problems, "it applies to its own source in neither state, so nothing here shows it is the source's")
 	}

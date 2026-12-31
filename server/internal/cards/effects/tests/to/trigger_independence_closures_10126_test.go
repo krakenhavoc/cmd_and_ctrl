@@ -120,7 +120,10 @@ func t10126Settle(t *testing.T, g *game.Game, reversed bool) (asked bool) {
 			case game.PendingChoiceTriggerPrompt:
 				err = g.ResolveTriggerPrompt(ch.ID, ch.Chooser, true)
 			case game.PendingChoiceSearchLibrary:
-				if err = g.BeginSearchLibrary(ch.ID, ch.Chooser); err == nil {
+				// A search that isn't a "you may" is begun already
+				// (Solemn Simulacrum's, whose "you may" was asked as it
+				// went on the stack): Begin refuses it.
+				if err = g.BeginSearchLibrary(ch.ID, ch.Chooser); err == nil || errors.Is(err, game.ErrInvalidParam) {
 					picks := g.PendingChoices[0].SearchCards
 					if len(picks) > 1 {
 						picks = picks[:1]
