@@ -3,6 +3,9 @@ package heuristic
 import (
 	"strings"
 	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // shield_lethal_take_internal_test.go pins #10383 on look49's window:
@@ -91,4 +94,34 @@ func TestTeferisProtectionAfterBlocks(t *testing.T) {
 	if got := decideLabel(t, DefaultConfig(), in); got != "Cast Teferi's Protection" {
 		t.Errorf("chose %q, want Teferi's Protection", got)
 	}
+}
+
+// TestLabyrinthWaitsForTakeTheBait: #9574's seed 9510070 window. On 10
+// life, 24 comes after the best blocks; without the Patron of the Vein
+// (Soul Snare is exiling it) and the 5/5 Vampire, 11 still does. Take the
+// Bait in hand prevents it, so Labyrinth of Skophos's {4} waits.
+func TestLabyrinthWaitsForTakeTheBait(t *testing.T) {
+	in, _ := activatedRemovalWindow(t, afterSnare, remove(protocol.PurposeView{RemovesByExile: true}))
+	if got := windowPick(t, in, func(c *Config) { c.AttackKeepsShield = false }); !strings.HasSuffix(got, "targeting Vampire") {
+		t.Fatalf("AttackKeepsShield off: chose %q, want the Labyrinth at the Vampire; the test no longer shows the difference", got)
+	}
+	if got := windowPick(t, in, nil); strings.HasPrefix(got, "Labyrinth of Skophos") {
+		t.Errorf("chose %q: the Labyrinth's mana is Take the Bait's", got)
+	}
+}
+
+// dropFromHand takes the named card out of the bot's hand in the window.
+func dropFromHand(t *testing.T, in *aiseat.Input, name string) {
+	t.Helper()
+	for i := range in.View.Seats {
+		s := &in.View.Seats[i]
+		for j, c := range s.Hand.Cards {
+			if c.Name == name {
+				s.Hand.Cards = append(s.Hand.Cards[:j], s.Hand.Cards[j+1:]...)
+				s.Hand.Count--
+				return
+			}
+		}
+	}
+	t.Fatalf("no %s in hand", name)
 }
