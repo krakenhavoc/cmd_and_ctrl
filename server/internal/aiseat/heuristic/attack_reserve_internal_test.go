@@ -45,10 +45,11 @@ func TestTheAttackReserveCountsSummoningSickBlockers(t *testing.T) {
 
 // TestTheAttackReserveYieldsWhileNoCrackBackKills pins #7284's
 // judged-d2b2ab61-871-s1: at 17 life Shredder, Shadow Master, the bot's
-// only creature, faces 9 power on the three boards together, so the bot
-// lives through all of it and half again, and Shredder attacks. With the
-// switch off, or on a life total that swing would take, the reserve
-// keeps him home.
+// only creature, faces 10 power on the three boards together (9 on the
+// boards, and the Human Adeline makes at the bot as her side attacks,
+// #10363), so the bot lives through all of it and half again, and
+// Shredder attacks. With the switch off, or on a life total that swing
+// would take, the reserve keeps him home.
 func TestTheAttackReserveYieldsWhileNoCrackBackKills(t *testing.T) {
 	choseAt := func(cfg Config, life int) string {
 		t.Helper()
@@ -64,14 +65,14 @@ func TestTheAttackReserveYieldsWhileNoCrackBackKills(t *testing.T) {
 		}
 		return in.Moves[d.Index].Label
 	}
-	// 9 power and half again is 13.5.
-	for _, life := range []int{17, 14} {
+	// 10 power and half again is 15.
+	for _, life := range []int{17, 16} {
 		if got := choseAt(DefaultConfig(), life); !strings.HasPrefix(got, "Attack ") {
 			t.Errorf("at %d life: chose %q, want Shredder to attack", life, got)
 		}
 	}
-	if got := choseAt(DefaultConfig(), 13); got != "Pass priority" {
-		t.Errorf("at 13 life: chose %q, want Shredder kept home as the reserve", got)
+	if got := choseAt(DefaultConfig(), 15); got != "Pass priority" {
+		t.Errorf("at 15 life: chose %q, want Shredder kept home as the reserve", got)
 	}
 	off := DefaultConfig()
 	off.ReserveYieldsToCrackBack = false
