@@ -256,6 +256,8 @@ func B28OtherCreaturesYouControlGetAnExtraCounter(label string) game.Replacement
 			return nil
 		},
 		Modification: game.ModifyAdd(1),
+		// It reads only the placement it replaces (#10332).
+		ScalesOnly: game.ScaledCounterPlacement,
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

@@ -12,7 +12,7 @@ func growthState(active int, cards ...protocol.CardView) *state {
 	v := &protocol.GameView{Seats: []protocol.PlayerView{{ID: "me", Life: 20}, {ID: "opp", Life: 20}}}
 	v.Turn.ActiveSeat = active
 	v.Battlefield.Cards = cards
-	st := &state{me: "me", view: v, crackGrowth: true, bf: map[string]*protocol.CardView{}, seat: &v.Seats[0],
+	st := &state{me: "me", view: v, crackGrowth: true, crackOwnTurn: true, bf: map[string]*protocol.CardView{}, seat: &v.Seats[0],
 		myEval: &SeatEval{ID: "me", Life: 20}, opps: []*SeatEval{{ID: "opp", Life: 20}}}
 	for i := range v.Battlefield.Cards {
 		if c := &v.Battlefield.Cards[i]; c.Controller == "" {

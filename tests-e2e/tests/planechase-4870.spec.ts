@@ -71,7 +71,54 @@ async function shoot(page: Page, name: string): Promise<void> {
 // `act` sends as any seat through the client bound to it.
 interface Seats {
   view: AdminClient;
-  act: (playerID: string, type: string) => Promise<unknown>;
+  act: (
+    playerID: string,
+    type: string,
+    params?: Record<string, unknown>,
+  ) => Promise<unknown>;
+  // The client bound to a seat: only the chooser's own view carries the
+  // cards a look-at prompt shows.
+  clientOf: (playerID: string) => AdminClient;
+}
+
+// A plane can ask a question no seat's client answers by itself: The
+// Pyramid of Mars surveils 2 when you planeswalk to it and at each of
+// the planar controller's upkeeps. While it is open the table waits on
+// it and every pass is refused, so the walk answers it the plainest
+// way: every card stays on top, in the order shown. Returns whether it
+// answered one.
+const LOOK_KINDS = new Set(["scry", "surveil", "look_at_top"]);
+async function answerLooks(seats: Seats): Promise<boolean> {
+  const open = (seats.view.snapshot().pending_choices ?? []).find((c) =>
+    LOOK_KINDS.has(c.kind),
+  );
+  if (!open) return false;
+  const mine = (
+    seats.clientOf(open.chooser).snapshot().pending_choices ?? []
+  ).find((c) => c.id === open.id) as
+    { options?: { instance_id: string }[] } | undefined;
+  const top = (mine?.options ?? []).map((o) => o.instance_id);
+  const away =
+    open.kind === "surveil"
+      ? { graveyard: [] }
+      : open.kind === "scry"
+        ? { bottom: [] }
+        : {};
+  await seats
+    .act(open.chooser, "resolve_choice", {
+      choice_id: open.id,
+      top_order: top,
+      ...away,
+    })
+    .catch(() => undefined);
+  await seats.view
+    .waitFor(
+      (v) => !(v.pending_choices ?? []).some((c) => c.id === open.id),
+      "the look-at prompt answered",
+      5_000,
+    )
+    .catch(() => undefined);
+  return true;
 }
 
 async function keepAll(t: Seats): Promise<void> {
@@ -103,6 +150,7 @@ async function keepAll(t: Seats): Promise<void> {
 async function toViewersMain(seats: Seats, viewerID: string): Promise<void> {
   const admin = seats.view;
   for (let i = 0; i < 120; i++) {
+    if (await answerLooks(seats)) continue;
     const v = admin.snapshot();
     const t = v.turn;
     const viewer = v.seats.find((s) => s.id === viewerID)!;
@@ -215,8 +263,9 @@ test.describe("Planechase table (#4870)", () => {
       const a2 = admin2;
       const seats: Seats = {
         view: a1,
-        act: (id, type) =>
-          (first2.has(id) ? a1 : a2).sendActionAsPlayer(id, type, {}),
+        act: (id, type, params = {}) =>
+          (first2.has(id) ? a1 : a2).sendActionAsPlayer(id, type, params),
+        clientOf: (id) => (first2.has(id) ? a1 : a2),
       };
       await keepAll(seats);
       const page = alice.page;
@@ -293,6 +342,9 @@ test.describe("Planechase table (#4870)", () => {
         await shoot(page, "planechase-stack");
         const walked = await (async () => {
           for (let i = 0; i < 20; i++) {
+            // The plane walked to may ask as it arrives (The Pyramid of
+            // Mars's surveil 2).
+            if (await answerLooks(seats)) continue;
             const v = planar(admin!.snapshot());
             const left = v.planechase?.face_up[0]?.name;
             if (

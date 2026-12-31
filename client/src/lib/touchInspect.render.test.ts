@@ -137,4 +137,23 @@ describe("reading a card on a tablet (#3338)", () => {
     expect(isZoomPinned()).toBe(false);
     expect(get(hoveredCard)).toBeNull();
   });
+
+  it("an Escape that comes before any timer has run still closes it (#9962)", () => {
+    const { root } = mount();
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "z", bubbles: true }));
+    flushSync();
+    expect(isZoomPinned("c1")).toBe(true);
+    // No timer advance: a busy page can take the key before its timers.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(isZoomPinned()).toBe(false);
+    expect(get(hoveredCard)).toBeNull();
+  });
+
+  it("the Z that pins the zoom does not close it", () => {
+    const { root } = mount();
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "z", bubbles: true }));
+    flushSync();
+    vi.advanceTimersByTime(1000);
+    expect(isZoomPinned("c1")).toBe(true);
+  });
 });

@@ -42,7 +42,12 @@ func init() {
 				Key:       "Niv-Mizzet, Parun — deal 1 damage to any target",
 				Effect:    effects.SourceDealsDamageToEachLegalTarget(1),
 			},
-			effects.On(game.EventCast, effects.AnyPlayerCastAnInstantOrSorcery, "Niv-Mizzet, Parun — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			// The purpose names the draw the bot's own instants and
+			// sorceries set off (#10339), so its library clock counts
+			// them; an opponent's cast draws it a card too, which no row
+			// declares.
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.AnyPlayerCastAnInstantOrSorcery, "Niv-Mizzet, Parun — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Draws: 1}),
 		},
 	})
 }

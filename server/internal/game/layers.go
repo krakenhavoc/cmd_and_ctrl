@@ -323,6 +323,20 @@ type StaticAbility struct {
 	// declaration to it.
 	SubtypesOnly bool
 
+	// OnlyWithCounter declares that the static applies only to an object
+	// with at least one counter of this kind on it: Omo, Queen of
+	// Vesuva's and Bagel Valley's "each land with an everything counter on
+	// it is every land type" and "each nonland creature with an everything
+	// counter on it is every creature type" (#10321). A permanent that
+	// enters the battlefield is a new object with no counters (CR 400.7)
+	// except those it enters with (CR 614.1c), so the trigger-order check
+	// knows the static can't change an entering token's type line while
+	// no replacement on the board could make it enter with that kind
+	// (boardTypeChangesLocked). Leaving it unset is always safe and costs
+	// a prompt. TestOnlyWithCounterStaticsNeedTheCounter (cards/effects)
+	// holds every declaration to it.
+	OnlyWithCounter string
+
 	// FixedPT declares a layer-7c static that adds the same fixed amount
 	// to the power and toughness of the one object its source is attached
 	// to, and reads nothing else: Skullclamp's "equipped creature gets

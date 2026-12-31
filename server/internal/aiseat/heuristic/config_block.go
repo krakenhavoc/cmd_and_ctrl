@@ -321,6 +321,11 @@ type BlockConfig struct {
 	// Outlaw's Treasure counters, Purphoros's {2}{R}. On in DefaultConfig;
 	// off in BaselineConfig.
 	CrackBackTeamGrowth bool
+	// CrackBackOwnTurn reads what an opponent animates only on its own
+	// turn and the counted damage of an attack trigger into the
+	// crack-back (crack_own_turn.go, #10156). On in DefaultConfig; off in
+	// BaselineConfig.
+	CrackBackOwnTurn bool
 	// CrackBackEquips reads each opponent's attackers in the crack-back
 	// with the Equipment it leaves unattached, or on a creature that is
 	// not attacking, equipped onto its best attacker as its mana pays
@@ -1066,6 +1071,7 @@ func blockDefaults(c *BlockConfig) {
 	c.HomeSkipsLeaving = true
 	// #7546 (crack_back_growth.go).
 	c.CrackBackTeamGrowth = true
+	c.CrackBackOwnTurn = true
 	// #9811 (crack_back_equips.go).
 	c.CrackBackEquips = true
 	// #7692 (crack_back_combat.go).
@@ -1253,6 +1259,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackBackReadsGoad = false
 	c.HomeSkipsLeaving = false
 	c.CrackBackTeamGrowth = false
+	c.CrackBackOwnTurn = false
 	c.CrackBackEquips = false
 	c.CrackBackCombatCounters = false
 	c.BlockTradesByCard = false

@@ -54,6 +54,7 @@ func (p *Policy) planKeepPrices(in aiseat.Input, d aiseat.Decision, plan []aisea
 	}
 	k.creatureFirst = p.cfg.ReserveTakesCreature
 	k.noSpill = p.cfg.KeepReserveNoSpill
+	k.keepsHeld = p.cfg.ReserveKeepsHeldCard
 	if p.cfg.PlanLandRefunds && st.landRefundSpells()[first.InstanceID] {
 		// Its payment is its own: lands, which it untaps (#6767).
 		return nil
@@ -142,7 +143,7 @@ func (k *manaKeep) reservePlanned(cast manaCost, castColours manaUnit, taken map
 	reserved := map[string]bool{}
 	v := keepRampPrice
 	for _, m := range k.planned {
-		pick, ok := k.sparePick(m.cost, cast, castColours, taken)
+		pick, ok := k.sparePick(m.id, m.cost, cast, castColours, taken)
 		if !ok {
 			continue
 		}

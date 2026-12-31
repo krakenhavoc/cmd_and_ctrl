@@ -42,9 +42,13 @@ test.describe("#10109 No interaction", () => {
     request,
   }) => {
     test.slow();
+    // Whoever goes first casts and then presses Pass, so neither seat's
+    // client may pass its own spell for it: with autoPassOwnStack on (the
+    // default) it sometimes did before the click, and the click then
+    // waited on a Pass that never came (#9962, 1 run in 5).
     s = await setupS19Game(browser, request, {
-      casterGameplay: {},
-      opponentGameplay: {},
+      casterGameplay: { autoPassOwnStack: false },
+      opponentGameplay: { autoPassOwnStack: false },
       casterDeck: deck(),
       opponentDeck: deck(),
     });

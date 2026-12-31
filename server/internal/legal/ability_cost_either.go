@@ -16,9 +16,15 @@ import (
 //
 // `blight` is the creature a "Blight N" cost names on this row (#4684,
 // expandBlightPicks), nil for every other ability.
+//
+// `ab` points at the ability as the walk reads it: into the caller's
+// slice for an ability without an either/or cost, at its own folded copy
+// for a branch. Nothing writes through it; the walk copies it before it
+// folds anything else in (#10331: a row by value was a whole
+// ActivatedAbilityShape copied per ability per enumeration).
 type costBranchRow struct {
 	row      int
-	ab       game.ActivatedAbilityShape
+	ab       *game.ActivatedAbilityShape
 	branch   *int
 	unattach []uuid.UUID
 	blight   []uuid.UUID
@@ -31,7 +37,8 @@ type costBranchRow struct {
 // ActivateCatalogAbility charges for the branch it names (#544).
 func expandCostBranches(abilities []game.ActivatedAbilityShape) []costBranchRow {
 	out := make([]costBranchRow, 0, len(abilities))
-	for row, ab := range abilities {
+	for row := range abilities {
+		ab := &abilities[row]
 		if !ab.Cost.Branched() {
 			out = append(out, costBranchRow{row: row, ab: ab})
 			continue
@@ -42,9 +49,9 @@ func expandCostBranches(abilities []game.ActivatedAbilityShape) []costBranchRow 
 			if err != nil {
 				continue
 			}
-			folded := ab
+			folded := *ab
 			folded.Cost = cost
-			out = append(out, costBranchRow{row: row, ab: folded, branch: &branch})
+			out = append(out, costBranchRow{row: row, ab: &folded, branch: &branch})
 		}
 	}
 	return out

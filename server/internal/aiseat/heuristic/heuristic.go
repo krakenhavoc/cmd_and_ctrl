@@ -306,6 +306,9 @@ type state struct {
 	// partialSweepDeaths is Config.CountPartialSweepDeaths, for the readers
 	// of a sweep's deaths (sweep_partial_deaths.go, #9144).
 	partialSweepDeaths bool
+	// sweepDeathsInRange is Config.SweepDeathsInRange, for sweepsKill
+	// and sweepsMayKill (#10329).
+	sweepDeathsInRange bool
 	// countsCreatures is Config.SweepCountsCreatures, for sweepRemoves
 	// and countedSweeps (sweep_count_creatures.go, #9934).
 	countsCreatures bool
@@ -705,6 +708,8 @@ type state struct {
 	sharedNext bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
+	// crackOwnTurn is Config.CrackBackOwnTurn (crack_own_turn.go, #10156).
+	crackOwnTurn bool
 	// selfPumps is Config.ActivatedSelfPumps (self_pumps.go, #9101).
 	selfPumps bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
@@ -832,6 +837,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sweepSparesKeyword: p.cfg.SweepSparesKeyword,
 		sweepSparesCounter: p.cfg.SweepSparesCounter,
 		partialSweepDeaths: p.cfg.CountPartialSweepDeaths,
+		sweepDeathsInRange: p.cfg.SweepDeathsInRange,
 		menaceTwo:          p.cfg.MenaceNeedsTwo,
 		// #7150
 		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
@@ -908,6 +914,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		teamEachLossAtUs:     p.cfg.TeamEachLossAtUs,
 		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
+		crackOwnTurn:         p.cfg.CrackBackOwnTurn,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
 		crackEquips:          p.cfg.CrackBackEquips,
 		// #9101 (self_pumps.go).
