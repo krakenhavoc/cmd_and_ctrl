@@ -12531,3 +12531,48 @@ played-out ones give the same game unasked as in both forced orders (`k8089Same`
 
 **Back-out.** Removing the `AddsSubtypes` declarations, the `untapsTheEnteredOnly` exception and evolve's
 `EntryWatch` brings the prompts back.
+
+## Amendment 2026-12-31 (hundred and seventy-sixth) — enrage rows see only damage to themselves, damage to a named permanent, attack and block taxes, and an opaque board names its source (#10403, #10406) · Accepted · S75
+
+trig204's audits on develop `698163f38` and `a07a771d4` asked in two places where the order can't matter.
+
+**Enrage beside damage to another permanent** (#10403; seeds 199204 turn 10 and 199205 turn 13: Gemcutter Buccaneer's
+Treasure beside Marauding Raptor's 2 damage to the Pirate that entered, "Ranging Raptors watches damage", and with the
+Raptors gone "Hornet Nest watches damage"). `effects.Cmdr2B08EnrageTrigger`, the "whenever this creature is dealt damage"
+shape behind 36 card files, now declares `DamageWatch.DealtToSelfOnly`, and
+`TestDealtToSelfDamageRowsMatchOnlyTheirObject` holds its rows to it. A damage step that names the permanents it damages
+now says so (`triggerAccess.emitDamageTo`): `FootprintDamageSubject`'s creature that entered,
+`FootprintSubjectDamagesTarget`'s target, and the permanents `FootprintDamageTargetPlayer` aims at. A `DealtToSelfOnly`
+row on the battlefield is set aside when every damage step of the batch damages only players and named permanents, and
+none of them is the row's own object (`damageWatchSetAside`). A permanent that enters is a new object (CR 400.7), so it is
+never the watcher. With a replacement that watches damage on the board (`damageReplacedOnBoardLocked`: Pariah's
+"dealt to this creature instead"), a named recipient is not read. `FootprintDamageTargetPlayer`'s permanent targets are now
+recorded. Before, the step counted as one that damages only players.
+
+**Attack and block taxes** (#10406; seed 204000 turns 14 and 15: 28 prompts saying "Something in play could change how
+these triggers resolve"). Summon: Yojimbo's "until your next turn, creatures can't attack you unless their controller
+pays {2} for each of those creatures" is a game record with one `ModAttackTax`. A tax on attacking or blocking is priced
+only as attackers or blockers are declared, as a permanent's own `AttackTaxes` and `BlockTaxes` are (`defFieldInert`).
+`ModAttackTax`, `ModAttackTaxLife` and `ModBlockTaxThisTurn` join `combatDeclarationModKinds` (the amendment of
+2026-12-24, #8000).
+
+**Naming the source.** A player static or a continuing effect that still makes the board opaque now names its source in
+the sentence (`opaqueRecordNameLocked`). That's the card, if the check can find it, as `whyCardName` names it (so a
+face-down permanent stays hidden). Otherwise it's the record's source name, or its label up to the first " — ".
+"Something in play" is left only for a record that names nothing.
+
+### What still asks
+
+- Damage to each creature (`FootprintDamageEachOtherCreature`) beside a `DealtToSelfOnly` row: the step names no recipient.
+- Damage to the row's own object, an entering creature that is the watcher, or a target that is the watcher.
+- Any named-recipient damage while a damage replacement is on the board.
+- Every other scoped record that isn't a fixed change to characteristics or a combat-declaration rule. It now names its
+  source.
+
+### Tests
+
+`effects/tests/to/trigger_independence_enrage_entering_10403_test.go` (fails on develop `0d3a5a3fd`: "Ranging Raptors
+watches damage.", "Hornet Nest watches damage."; the played-out positions give the same game unasked as in both forced
+orders, `k8089Same`), `game/damage_named_recipient_10403_test.go` and `game/board_opaque_names_source_10406_test.go`.
+
+**Back-out.** Removing the enrage declaration, `emitDamageTo` and the three tax kinds brings the prompts back.

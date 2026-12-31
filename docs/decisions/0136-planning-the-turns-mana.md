@@ -1567,6 +1567,20 @@ The hold itself is #9818's `Config.SweepWaitsForMyUntap` (`sweep_hold.go`, a che
 
 **Tests.** `TestAutoTapTapsAGrantedSaprolingBeforeCrackingATreasure` (`cards/effects/tests/a`) fails without the change. `TestAutoTapStillCracksATreasureTheGrantedSaprolingCantReplace` is the guard: without Sol Ring the Crag, the Saproling and the Treasure are all needed.
 
+### Amendment 2026-12-31 (own-scion): the held-card climb may spend one Spawn or Scion ([#10302](https://github.com/krakenhavoc/cmd_and_ctrl/issues/10302))
+
+**Owner decision (Ian, 2026-12-31).** "can we make it smart enough to know do I need the scion for a blocker or not. if not then spend the scion but a player would most likely not sac the scion unless they were trying to cast a big spell so they kept blockers up for saving their life totals."
+
+**Why.** tap127's audit found the auto-tapper keeping an Eldrazi Spawn or Scion and tapping the land a held card's colour needs. Seed 1270002, turn 20: Deep Forest Hermit {3}{G}{G} took both Forests, both Swamps and Temple of Malady beside three Spawn, and Squirrel Sovereign {1}{G} stayed in hand. A sacrifice-self source is planned last, and every held-card retry spends no more sacrifices than the first plan (#7038's bound, tap131's `heldThrift.sacs`), so the Spawn never stood in for the Forest.
+
+**What changes.** `keepHeldCardsLocked` has one more step after the float step (`spawnForHeldLocked`, `autotap_held_spawn.go`). When a held card castable in this step is still unpayable and the board could pay it, the step climbs once more with one sacrifice allowed beyond the first plan's, and takes a plan only when it leaves strictly more of this step's held cards payable. The token must be one `spendableSpawnsLocked` admits (#7562): a bare Eldrazi Spawn or Scion that makes only {C}, not the spell's target. Every other sacrifice source the plan does not already spend is left out of the solve, so a Treasure or a Gold is never cracked for a held card (it makes any colour, so spending it costs the flexibility the held card wants), and the result may add no once-a-turn source, card or life.
+
+**The blocker read.** The token is kept, as #7562's exception keeps it, when fewer than three other untapped creatures would stay and the controller is threatened. Here the threat is wider (`heldSpawnThreatLocked`): #7562's near-lethal read, or one opponent's creatures together having power of at least 40% of the controller's life, the bar #10137 and #10348 set for a big hit. Tapped and summoning-sick creatures count, since they untap before that opponent attacks; a creature with defender does not.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, a caller's locks and exclusions kept, and the plan carried out on a clone first. Manual tapping and the preview's locks are untouched.
+
+**Tests.** `TestAutoTapSpendsASpawnToKeepAHeldCard1270002`, `TestAutoTapSpendsAScionToKeepAHeldCard1272002` and `TestAutoTapSpendsAScionOnAColorlessHybridPip1270501` are the audit's three boards and fail without the step. `TestAutoTapKeepsASpawnForAHeldCardWhenItMayBlock` covers the 40% bar and the blocker count; `TestAutoTapHeldSpawnGuards` keeps a Treasure, refuses a second Spawn and leaves a held card that is already payable alone.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

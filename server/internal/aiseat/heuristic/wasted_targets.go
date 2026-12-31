@@ -103,7 +103,9 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 		}
 		opposing := false
 		if c := st.bf[t.ID]; c != nil {
-			opposing = c.Controller != st.me
+			// data199: a permanent the bot holds that passes on is removed
+			// as an opponent's is (ownItemDooms), so its repeat is waste too.
+			opposing = c.Controller != st.me || st.ownItemDooms(c)
 		} else if c := st.stack[t.ID]; c != nil {
 			opposing = c.Controller != st.me
 		}

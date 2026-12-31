@@ -72,6 +72,14 @@ func (g *Game) blockerThreatLocked(controller uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) spareBlockersLocked(controller uuid.UUID, plan tapPlan) int {
+	return g.spareBlockersUnderLocked(controller, plan, g.blockerThreatLocked)
+}
+
+// spareBlockersUnderLocked is spareBlockersLocked with the threat read
+// passed in.
+//
+// Caller must hold g.mu.
+func (g *Game) spareBlockersUnderLocked(controller uuid.UUID, plan tapPlan, threat func(uuid.UUID) bool) int {
 	untapped := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
@@ -79,7 +87,7 @@ func (g *Game) spareBlockersLocked(controller uuid.UUID, plan tapPlan) int {
 			untapped++
 		}
 	}
-	if !g.blockerThreatLocked(controller) {
+	if !threat(controller) {
 		return untapped
 	}
 	return max(untapped-blockersKept, 0)

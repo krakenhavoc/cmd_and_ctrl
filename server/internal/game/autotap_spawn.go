@@ -144,6 +144,17 @@ func keepableTreasure(s tapSource) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) spendableSpawnsLocked(controller uuid.UUID, sources []tapSource, plan tapPlan, wish *autoTapWish) []uuid.UUID {
+	return g.spendableSpawnsSparingLocked(controller, sources, plan, wish, g.spareBlockersLocked)
+}
+
+// spendableSpawnsSparingLocked is spendableSpawnsLocked with the blocker
+// read passed in: `spare` is how many untapped bodies the controller can
+// give up beside `plan`. The held-card climb (autotap_held_spawn.go,
+// #10302) reads it with a wider threat.
+//
+// Caller must hold g.mu.
+func (g *Game) spendableSpawnsSparingLocked(controller uuid.UUID, sources []tapSource, plan tapPlan, wish *autoTapWish,
+	spareFor func(uuid.UUID, tapPlan) int) []uuid.UUID {
 	rows := map[uuid.UUID]int{}
 	for i := range sources {
 		rows[sources[i].CardID]++
@@ -168,7 +179,7 @@ func (g *Game) spendableSpawnsLocked(controller uuid.UUID, sources []tapSource, 
 		if !c.Tapped {
 			// A tapped body can't block, so it is never one to keep.
 			if spare < 0 {
-				spare = g.spareBlockersLocked(controller, plan)
+				spare = spareFor(controller, plan)
 			}
 			if spare == 0 {
 				continue
