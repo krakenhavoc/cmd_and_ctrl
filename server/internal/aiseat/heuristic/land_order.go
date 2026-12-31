@@ -262,7 +262,7 @@ func (p *Policy) landDropColourFit(st *state, c *protocol.CardView) float64 {
 	}
 	var fit float64
 	colours := p.landDropColours(st, c)
-	for k := range colours {
+	for _, k := range byColour(colours) {
 		fit += worth(k)
 	}
 	if len(colours) == 0 && len(c.ManaAbilities) == 0 && fetchesLand(c) {

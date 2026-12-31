@@ -45,13 +45,15 @@ func init() {
 		Name:         "Flamescroll Celebrant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverAnOpponentActivates("Flamescroll Celebrant — 1 damage to that player", nil, false,
+			effects.TriggerWithPurpose(effects.WheneverAnOpponentActivates("Flamescroll Celebrant — 1 damage to that player", nil, false,
 				func(activator uuid.UUID) effects.Effect {
 					return func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
 						return effects.DealDamage{Source: ctx.Source(), Target: activator, Amount: 1}.Apply(ctx)
 					}
 				}),
+				// #10397: what one firing costs the activator.
+				game.Purpose{Fires: game.FiresOpponentActivates, ActivatorLosesLife: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}: This creature gets +2/+0 until end of turn.",

@@ -61,7 +61,7 @@ func init() {
 		Name:         "Harsh Mentor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverAnOpponentActivates(
+			effects.TriggerWithPurpose(effects.WheneverAnOpponentActivates(
 				"Harsh Mentor — 2 damage to that player",
 				effects.SourceOfType("Artifact", "Creature", "Land"),
 				false,
@@ -74,6 +74,8 @@ func init() {
 						}.Apply(effects.NewContext(g, item))
 					}
 				}),
+				// #10397: what one firing costs the activator.
+				game.Purpose{Fires: game.FiresOpponentActivates, ActivatorLosesLife: 2, ActivatorSourceTypes: "artifact,creature,land"}),
 		},
 	})
 }

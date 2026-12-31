@@ -29,7 +29,7 @@ func init() {
 		Name:         "Burning-Tree Shaman",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventActivateAbility, effects.AnyPlayer, "Burning-Tree Shaman — 1 damage to the player who activated",
+			effects.TriggerWithPurpose(effects.On(game.EventActivateAbility, effects.AnyPlayer, "Burning-Tree Shaman — 1 damage to the player who activated",
 				func(g *game.Game, item *game.StackItem) error {
 					activator := effects.TriggeringActor(item)
 					if activator == uuid.Nil {
@@ -37,6 +37,8 @@ func init() {
 					}
 					return effects.DealDamage{Source: item.SourceCardID, Target: activator, Amount: 1}.Apply(effects.NewContext(g, item))
 				}),
+				// #10397: what one firing costs the activator, whoever it is.
+				game.Purpose{Fires: game.FiresOpponentActivates, ActivatorLosesLife: 1, ActivatorAnyPlayer: true}),
 		},
 	})
 }
