@@ -17,6 +17,14 @@ type StackConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:CastPunisherReleasesHold`.
 	CastPunisherReleasesHold bool
+	// DrainReleasesHold widens CastPunisherReleasesHold to a death-payoff
+	// drain (drain_punisher_hold.go, #10375): in an opponent's turn, with
+	// that opponent's drain trigger reaching the bot on the stack, held
+	// instant removal at that drain payoff or at its controller's
+	// sacrifice outlet is let go. Off (the baseline and
+	// `heuristic-without:DrainReleasesHold`) Cyclonic Rift stayed held
+	// through a Woe Strider loop into Cruel Celebrant, 19 life to 6.
+	DrainReleasesHold bool
 	// StackFightReflectAnswer credits removal at a fighter in an
 	// opponent's fight on the stack with the damage the fight would
 	// reflect at the bot (Brash Taunter), lets the hold go and keeps
@@ -482,6 +490,8 @@ func stackDefaults(c *StackConfig) {
 	c.HoldRemovalThroughStack = true
 	// #8506: not from Guttersnipe pinging the bot in its own turn.
 	c.CastPunisherReleasesHold = true
+	// #10375: and a death-payoff drain looping on the stack.
+	c.DrainReleasesHold = true
 	// #10060: nor from an opponent's Brash Taunter fight aimed back at it.
 	c.StackFightReflectAnswer = true
 	// #9047: a one-drop under a Chalice of the Void on one is countered.
@@ -563,6 +573,7 @@ func stackBaseline(c *StackConfig) {
 	c.DoomReadsOwnPasser = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
+	c.DrainReleasesHold = false
 	c.StackFightReflectAnswer = false
 	c.ReadsManaValueCounters = false
 	c.CounterGuardsKill = false

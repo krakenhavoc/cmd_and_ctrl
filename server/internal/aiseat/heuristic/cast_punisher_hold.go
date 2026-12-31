@@ -85,7 +85,7 @@ func castPunishes(c *protocol.CardView) int {
 // answersFiringPunisher reports whether m is a cast whose removal pick is
 // a permanent castPunisherFiring names, so it is not held.
 func (p *Policy) answersFiringPunisher(st *state, m legal.Move) bool {
-	if !p.cfg.CastPunisherReleasesHold || m.Kind != legal.KindCast || len(st.view.StackItems) == 0 {
+	if !(p.cfg.CastPunisherReleasesHold || p.cfg.DrainReleasesHold) || m.Kind != legal.KindCast || len(st.view.StackItems) == 0 {
 		return false
 	}
 	cp := decode[castParams](m.Params)
@@ -94,7 +94,8 @@ func (p *Policy) answersFiringPunisher(st *state, m legal.Move) bool {
 		return false
 	}
 	for _, t := range spellTargets(card, cp) {
-		if t.Kind == "card" && removalPick(card, cp, t) && st.castPunisherFiring(p.cfg, st.bf[t.ID]) {
+		// #10375 (drain_punisher_hold.go): or a drain looping on the stack.
+		if t.Kind == "card" && removalPick(card, cp, t) && (st.castPunisherFiring(p.cfg, st.bf[t.ID]) || st.drainPunisherFiring(p.cfg, st.bf[t.ID])) {
 			return true
 		}
 	}
