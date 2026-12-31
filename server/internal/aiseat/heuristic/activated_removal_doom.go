@@ -68,6 +68,10 @@ func (st *state) activationRemoves(it *protocol.StackItemView, c *protocol.CardV
 	if !st.stackActivatedRemoval || it.Kind != "activated" || c == nil {
 		return false
 	}
+	if st.elkDooms(it, c) {
+		// elk_doom.go (data201): Oko's +1 at an opponent's permanent.
+		return true
+	}
 	pv := st.stackItemPurpose(it)
 	if !purposeRemoves(pv) || !pv.RemovesByExile && (!pv.DestroysTarget || hasKeyword(c, "indestructible")) {
 		return false
