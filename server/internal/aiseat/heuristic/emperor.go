@@ -109,8 +109,9 @@ func hasAdjacentOpponent(v *protocol.GameView, i int) bool {
 // emperor_flank.go) sends that creature to the general who needs it most;
 // without it the first general the moves list gets it. lasting
 // (Config.EmperorDeployLasting, emperor_deploy_lasting.go) leaves a
-// creature for this turn only at home, and an engine of its controller's
-// own spells (#10395, emperor_deploy_engine.go).
+// creature for this turn only at home, an engine of its controller's
+// own spells (#10395, emperor_deploy_engine.go), and a creature that
+// taps for mana (#10438, emperor_deploy_mana.go).
 func deployMove(in aiseat.Input, byNeed, lasting bool) int {
 	v := &in.View
 	me := in.Seat.String()
@@ -142,6 +143,11 @@ func deployMove(in aiseat.Input, byNeed, lasting bool) int {
 		// #10395 (emperor_deploy_engine.go): nor an engine of its
 		// controller's own spells.
 		if lasting && castEngine(c) {
+			continue
+		}
+		// #10438 (emperor_deploy_mana.go): nor a creature that taps for
+		// the emperor's mana.
+		if lasting && tapsForMana(c) {
 			continue
 		}
 		power[c.InstanceID] = c.Power
