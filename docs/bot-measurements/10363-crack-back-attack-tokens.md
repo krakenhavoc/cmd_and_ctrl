@@ -13,7 +13,8 @@ The race (`raceCrack`, `raceCrackOthers`), attrition's own check and keep-home's
 ## The change
 
 - The race and attrition add the tokens aimed at the bot as 1/1s, and grow each `PowerCountsCreatures` attacker by every token the rows make (one per live opponent of the seat).
-- Keep-home adds the tokens only. With the growth as well, `judged-d2b2ab61-871-s1` became a new miss: Shredder was kept home from a 22-life seat it halves, because the read counted Adeline's 4 in a 13-point table swing at 17 life.
+- Keep-home adds the tokens only, so the attack reserve (`attack_reserve.go`) now counts Adeline's Human too. `TestTheAttackReserveYieldsWhileNoCrackBackKills` pinned the reserve's boundary in the same judged window at 9 power, so Shredder attacked at 14 life. With the Human it is 10 power, and half again is 15: the test now has Shredder attack at 16 and 17 and stay home at 15.
+- Keep-home adds no growth. With the growth as well, `judged-d2b2ab61-871-s1` became a new miss: Shredder was kept home from a 22-life seat it halves, because the read counted Adeline's 4 in a 13-point table swing at 17 life.
 
 In the issue's window the attrition race is no longer taken. Atarka still attacks ("undefended … needed at home −1.71"), and Tiamat stays home. The game's winner doesn't change: mono-green-stompy wins it on both builds.
 
