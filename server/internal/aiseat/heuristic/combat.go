@@ -464,7 +464,9 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 	// could do this turn is worth more.
 	push := map[string]bool{}
 	for _, o := range st.opps {
-		if p.lethalPush(st, o) {
+		// #10353: not a push the attack-count gate would cut short
+		// (attack_punisher_push.go).
+		if p.lethalPush(st, o) && !p.punisherCutsPush(st, moves, o) {
 			push[o.ID] = true
 		}
 	}

@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -135,7 +136,10 @@ func (p *Policy) attackPunisherGate(st *state, moves []legal.Move, d aiseat.Deci
 	if atk == nil || def == nil {
 		return d, false
 	}
-	if who := p.punisherSureCrack(st, gifts, atk, def); who != "" {
+	// #10353 (attack_punisher_push.go): a push read the sure crack with
+	// the whole swing gone before it started.
+	pushRead := p.cfg.PunisherPushCut && strings.HasPrefix(d.Reason, "attack: all-in for the kill")
+	if who := p.punisherSureCrack(st, gifts, atk, def); who != "" && !pushRead {
 		// #10316 (punisher_sure_crack.go): its damage puts the bot in
 		// reach of a swing it can't block.
 		return stop(fmt.Sprintf("whose damage puts me in reach of %s's unblockable swing", who))

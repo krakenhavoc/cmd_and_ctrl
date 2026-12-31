@@ -71,26 +71,7 @@ func (p *Policy) punisherKillPick(st *state, moves []legal.Move, d aiseat.Decisi
 	if def == nil || def.CantLoseLife || def.Life <= 0 || st.bf[ap.Attacker] == nil {
 		return d, false
 	}
-	// The undeclared attackers that may attack the seat, and the move
-	// that sends each.
-	moveOf := map[string]int{}
-	var cands []*protocol.CardView
-	for i := range moves {
-		if !plainAttack(moves[i]) {
-			continue
-		}
-		a := decode[attackParams](moves[i].Params)
-		if a.Target != ap.Target {
-			continue
-		}
-		if _, ok := moveOf[a.Attacker]; ok {
-			continue
-		}
-		if c := st.bf[a.Attacker]; c != nil {
-			moveOf[a.Attacker] = i
-			cands = append(cands, c)
-		}
-	}
+	moveOf, cands := punisherCands(st, moves, ap.Target)
 	n := st.myAttackers()
 	ts, names := p.punisherThresholds(st, n, n+len(cands))
 	if len(ts) == 0 {
@@ -100,33 +81,11 @@ func (p *Policy) punisherKillPick(st *state, moves []legal.Move, d aiseat.Decisi
 		slices.SortStableFunc(cands, func(a, b *protocol.CardView) int { return combatPower(b) - combatPower(a) })
 		cands = cands[:punisherKillCandidates]
 	}
-	committed := committedAttackers(st, def)
-	blockers := defenderBlockers(st, def.ID)
-	kills := func(idx []int) bool {
-		all := committed[:len(committed):len(committed)]
-		for _, j := range idx {
-			all = append(all, cands[j])
-		}
-		return lethalCombat(st, def.ID, all, blockers) >= def.Life
-	}
-	// The fewest attackers that kill, below the last threshold.
-	var first []int
-	k := 1
-	for ; k < ts[len(ts)-1]-n && k <= len(cands); k++ {
-		combos(len(cands), k, func(idx []int) bool {
-			if kills(idx) {
-				first = slices.Clone(idx)
-				return false
-			}
-			return true
-		})
-		if first != nil {
-			break
-		}
-	}
+	first, k := firstPunisherKill(st, def, cands, ts[len(ts)-1]-n)
 	if first == nil {
 		return d, false
 	}
+	kills := punisherKills(st, def, cands)
 	// Any kill that crosses no more thresholds than that one is as good.
 	t := 0
 	for _, x := range ts {
@@ -161,6 +120,65 @@ func (p *Policy) punisherKillPick(st *state, moves []legal.Move, d aiseat.Decisi
 		Index:  moveOf[pick.InstanceID],
 		Reason: fmt.Sprintf("attack: all-in for the kill with %d attacker(s), under %v's %s", n+k, names, ordinal(t)),
 	}, true
+}
+
+// punisherCands is the bot's undeclared attackers that may attack seat
+// target, in move order, and the move that sends each.
+func punisherCands(st *state, moves []legal.Move, target string) (map[string]int, []*protocol.CardView) {
+	moveOf := map[string]int{}
+	var cands []*protocol.CardView
+	for i := range moves {
+		if !plainAttack(moves[i]) {
+			continue
+		}
+		a := decode[attackParams](moves[i].Params)
+		if a.Target != target {
+			continue
+		}
+		if _, ok := moveOf[a.Attacker]; ok {
+			continue
+		}
+		if c := st.bf[a.Attacker]; c != nil {
+			moveOf[a.Attacker] = i
+			cands = append(cands, c)
+		}
+	}
+	return moveOf, cands
+}
+
+// punisherKills reports whether the attackers at index idx of cands,
+// with those already at def, kill it through its best blocks.
+func punisherKills(st *state, def *SeatEval, cands []*protocol.CardView) func(idx []int) bool {
+	committed := committedAttackers(st, def)
+	blockers := defenderBlockers(st, def.ID)
+	return func(idx []int) bool {
+		all := committed[:len(committed):len(committed)]
+		for _, j := range idx {
+			all = append(all, cands[j])
+		}
+		return lethalCombat(st, def.ID, all, blockers) >= def.Life
+	}
+}
+
+// firstPunisherKill is the first of the fewest of cands that kill def
+// (punisherKills), fewer than below of them, and how many that is. Nil
+// when there is none. cands is searched as given: callers cap it.
+func firstPunisherKill(st *state, def *SeatEval, cands []*protocol.CardView, below int) ([]int, int) {
+	kills := punisherKills(st, def, cands)
+	for k := 1; k < below && k <= len(cands); k++ {
+		var first []int
+		combos(len(cands), k, func(idx []int) bool {
+			if kills(idx) {
+				first = slices.Clone(idx)
+				return false
+			}
+			return true
+		})
+		if first != nil {
+			return first, k
+		}
+	}
+	return nil, 0
 }
 
 // combos calls f with each k-subset of 0..n-1 in lexicographic order,
