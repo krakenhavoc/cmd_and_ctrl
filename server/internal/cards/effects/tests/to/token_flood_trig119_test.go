@@ -85,6 +85,7 @@ func trig119Settle(t *testing.T, g *game.Game) *protocol.PendingChoiceView {
 // Twelve tokens beside five independent payoffs: sixty triggers, no
 // prompt, and each resolves once.
 func TestTokenFloodIndependentPayoffsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	g, me := trig119Flood(t, trig119Independent, 12)
 	if ch := trig119Settle(t, g); ch != nil {
 		t.Fatalf("asked: %q", ch.TriggerOrderWhy)
@@ -110,6 +111,7 @@ func TestTokenFloodIndependentPayoffsDoNotAsk(t *testing.T) {
 // Twelve tokens with Marauding Raptor: one prompt, its 48 options of
 // four kinds, one suggested place each.
 func TestTokenFloodWithRaptorAsksOnce(t *testing.T) {
+	parallelUnlessRace(t)
 	g, _ := trig119Flood(t, trig119Raptor, 12)
 	ch := trig119Settle(t, g)
 	if ch == nil {

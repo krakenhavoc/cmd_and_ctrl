@@ -18,6 +18,7 @@ import (
 // built on it declares game.FootprintCounterOnTargets.
 
 func TestCounterOnChosenAnimalRowsDeclareTheirStep(t *testing.T) {
+	parallelUnlessRace(t)
 	if steps, ok := effects.DoStepsOf(effects.B36CounterOnChosenAnimal); !ok || len(steps) != 1 {
 		t.Fatalf("B36CounterOnChosenAnimal is not a Do of one step: %v %v", steps, ok)
 	}

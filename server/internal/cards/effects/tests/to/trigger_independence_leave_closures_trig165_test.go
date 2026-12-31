@@ -12,6 +12,7 @@ import (
 // as a noncreature didn't die and doesn't trigger (CR 700.4), and the rows
 // declare LeaveWatch.Creature.
 func TestSelfOrAnotherDiesClosuresSeeOnlyTheSourceDyingAsACreature(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Totentanz, Swarm Piper", "Headless Rider", "Pashalik Mons", "Voldaren Bloodcaster", "Omnath, Locus of Rage", "Rundvelt Hordemaster", "Avacyn, Angel of Horror"} {
 		for _, c := range []struct {
 			typeLine string
@@ -41,6 +42,7 @@ func TestSelfOrAnotherDiesClosuresSeeOnlyTheSourceDyingAsACreature(t *testing.T)
 // The census rows declared here, beside Demonic Covenant sacrificing
 // itself (a noncreature leaving), don't ask.
 func TestTrig165DiesRowsBesideANoncreatureLeavingDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Sifter of Skulls", "Blight Mound", "Marchesa, the Black Rose", "Totentanz, Swarm Piper", "Headless Rider", "The Ozolith"} {
 		t.Run(name, func(t *testing.T) {
 			if why, _, _ := tTrig156Covenant(t, name); why != "" {

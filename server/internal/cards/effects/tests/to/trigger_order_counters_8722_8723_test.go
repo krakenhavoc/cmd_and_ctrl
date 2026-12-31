@@ -50,6 +50,7 @@ func t8723Bears(t *testing.T, g *game.Game) (uuid.UUID, *game.PendingChoice) {
 }
 
 func TestCounterThresholdCardsFarBelowTheirCountDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		name     string
 		cards    []string
@@ -100,6 +101,7 @@ func TestCounterThresholdCardsFarBelowTheirCountDoNotAsk(t *testing.T) {
 // #8722: Cathars' Crusade beside a +1/+1 counter, a pump, or fixed damage
 // from the creature it also puts a counter on.
 func TestCrusadeBesideCountersPumpsAndFixedDamageDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		other string
 		// counters is the other card's +1/+1 counters after the batch,
@@ -164,6 +166,7 @@ func TestGreatHengeBesideCrusadeDoesNotAsk(t *testing.T) {
 // static that grants keywords to creatures with counters beside a damage
 // source that gets one.
 func TestCrusadeBesideDamageThatCanSeeTheCounterStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	g, _, _ := t8723Board(t, nil, "Cathars' Crusade", "Marauding Raptor")
 	if _, ch := t8723Bears(t, g); ch == nil {
 		t.Error("Marauding Raptor beside Crusade: no prompt")

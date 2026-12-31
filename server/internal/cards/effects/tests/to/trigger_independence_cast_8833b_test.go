@@ -28,6 +28,7 @@ var types8833B = map[string]string{
 }
 
 func TestTargetedCastTriggersDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	noAsk8833(t, "Sorcery", types8833B,
 		"Adaptive Training Post", "Aquatic Alchemist", "Chakram Retriever",
 		"Gadwick, the Wizened", "Iceman and Firestar", "Quake, Agent of S.H.I.E.L.D.",
@@ -46,6 +47,7 @@ func TestTargetedCastTriggersDoNotAsk(t *testing.T) {
 // watch permanents enter or leave, or pay with what the other changes), and
 // not beside a trigger that does neither.
 func TestTargetedCastTriggersDoNotAskBesideAQuietOne(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct{ name, beside, spell string }{
 		{"Hraesvelgr of the First Brood", "Aquatic Alchemist", "Sorcery"},
 		{"Pink Horror", "Aquatic Alchemist", "Sorcery"},
@@ -96,6 +98,7 @@ func TestAragornsRedDamageDoesNotAsk(t *testing.T) {
 
 // Each pair acts on one permanent, and the order changes what is left.
 func TestTargetedCastTriggersStillAskWhereTheOrderMatters(t *testing.T) {
+	parallelUnlessRace(t)
 	// The damage kills a 2/2 that hasn't got its counters yet.
 	asks8833(t, "Sorcery", types8833B, "Thor, God of Thunder", "Gale, Primeval Conduit")
 	asks8833(t, "Sorcery", types8833B, "Pink Horror", "Karok Wrangler")
@@ -167,6 +170,7 @@ func find8833B(t *testing.T, g *game.Game, name string) game.Card {
 }
 
 func TestTargetedCastTriggersDoWhatTheySay(t *testing.T) {
+	parallelUnlessRace(t)
 	// Divination has mana value 3 and the creature spell 2. The first of
 	// my own creatures, Bear One, is the target when it can be.
 	type board struct {
@@ -269,6 +273,7 @@ func TestTargetedCastTriggersDoWhatTheySay(t *testing.T) {
 // "Whenever you tap an untapped creature an opponent controls" still sees
 // the tap a declared step makes.
 func TestADeclaredTapIsMadeByItsController(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Gadwick, the Wizened", "Niblis of Frost"} { // Niblis: TapAndFreeze
 		g, me := board8833(t, nil, name, "Icewrought Sentry")
 		before := find8833B(t, g, "Icewrought Sentry").CurrentPower()

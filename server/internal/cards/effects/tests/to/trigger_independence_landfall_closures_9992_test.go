@@ -79,6 +79,7 @@ func landfallBesideTracker(t *testing.T, mine, theirs [][2]string) *game.Pending
 // beside a Detective token). An opponent's Crab sees only its own
 // controller's lands, and my Bristly Bill sees a Clue as no land.
 func TestHedronCrabAndBristlyBillBesideATrackerClueDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	crab := [][2]string{{"Hedron Crab", "Creature — Crab"}}
 	if ch := landfallBesideTracker(t, nil, crab); ch != nil {
 		t.Errorf("an opponent's Hedron Crab: asked %q, want no prompt: no item puts a land onto the battlefield", ch.TriggerOrderWhy)
@@ -91,6 +92,7 @@ func TestHedronCrabAndBristlyBillBesideATrackerClueDoNotAsk(t *testing.T) {
 // Life and Limb can make an entering token a land, so beside it the
 // declared watch can't set Hedron Crab aside, and the batch asks.
 func TestHedronCrabBesideLifeAndLimbStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	if ch := landfallBesideTracker(t, [][2]string{{"Life and Limb", "Enchantment"}}, [][2]string{{"Hedron Crab", "Creature — Crab"}, {"Life and Limb", "Enchantment"}}); ch == nil {
 		t.Fatal("no prompt beside Life and Limb, want one: its type change can make an entering token a land")
 	}

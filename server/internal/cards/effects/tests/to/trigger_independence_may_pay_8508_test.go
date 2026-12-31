@@ -76,6 +76,7 @@ const (
 
 // The issue's batch: the paid draw beside Elas il-Kor's life.
 func TestMentorOfTheMeekBesideALifeGainDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	state := t8508SameBothWays(t, t8508Enter([]string{"Cub"}, t8508Perms(t8508Mentor, t8508Elas), t8508Lands("Plains", 2)))
 	for _, want := range []string{"seat 0 life 41", "Plains under 0 1/1 damage 0 tapped true"} {
 		if !strings.Contains(state, want) {
@@ -87,6 +88,7 @@ func TestMentorOfTheMeekBesideALifeGainDoesNotAsk(t *testing.T) {
 // Two creatures at once are two payments of one Mentor: the same two
 // decisions in either order, with mana for both or for one.
 func TestMentorOfTheMeekTwiceBesideALifeGainDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, lands := range []int{0, 1, 2} {
 		t.Run(fmt.Sprint(lands), func(t *testing.T) {
 			state := t8508SameBothWays(t, t8508Enter([]string{"Cub", "Kit"}, t8508Perms(t8508Mentor, t8508Elas), t8508Lands("Plains", lands)))
@@ -98,6 +100,7 @@ func TestMentorOfTheMeekTwiceBesideALifeGainDoesNotAsk(t *testing.T) {
 }
 
 func TestMentorOfTheMeekStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	plains := t8508Lands("Plains", 1)
 	mentorAndElas := t8508Perms(t8508Mentor, t8508Elas)
 	for _, c := range []struct {
@@ -156,6 +159,7 @@ const (
 // The issue's batches: the paid copy beside Mirko's counter on itself and
 // Whispering Snitch's drain.
 func TestCopyCatchersBesideOtherSurveilTriggersDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, other := range []string{t8508Mirko, t8508Snitch} {
 		t.Run(other, func(t *testing.T) {
 			state := t8508SameBothWays(t, t8508Surveils(t8508Perms(t8508Catchers, other), t8508Lands("Island", 2)))
@@ -167,6 +171,7 @@ func TestCopyCatchersBesideOtherSurveilTriggersDoesNotAsk(t *testing.T) {
 }
 
 func TestCopyCatchersStillAsks(t *testing.T) {
+	parallelUnlessRace(t)
 	islands := t8508Lands("Island", 2)
 	for _, c := range []struct {
 		name   string

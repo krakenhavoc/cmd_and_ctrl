@@ -14,6 +14,7 @@ import (
 // itself next to Athreos, no creature leaves the battlefield, so neither
 // row can see the batch (CR 700.4, CR 603.3b).
 func TestTimotharAndLifelineBesideANoncreatureLeavingDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range []string{"Timothar, Baron of Bats", "Lifeline"} {
 		t.Run(name, func(t *testing.T) {
 			why, g, me := tTrig156Covenant(t, name)

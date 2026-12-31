@@ -48,6 +48,7 @@ func t8572Theirs(name, line string, edit func(c *game.Card)) t8572Board {
 }
 
 func TestABatchThatLeavesThePermanentAloneDoesNotAsk8572(t *testing.T) {
+	parallelUnlessRace(t)
 	bear := t8572Theirs("A Bear", "Creature — Bear", nil)
 	relic := t8572Theirs("A Relic", "Artifact", nil)
 	for _, c := range []struct {
@@ -84,6 +85,7 @@ func TestABatchThatLeavesThePermanentAloneDoesNotAsk8572(t *testing.T) {
 }
 
 func TestABatchThatCanKillThePermanentUnnamedStillAsks8572(t *testing.T) {
+	parallelUnlessRace(t)
 	bear := t8572Theirs("A Bear", "Creature — Bear", nil)
 	relic := t8572Theirs("A Relic", "Artifact", nil)
 	hurt := func(c *game.Card) { c.DamageMarked = 1 }

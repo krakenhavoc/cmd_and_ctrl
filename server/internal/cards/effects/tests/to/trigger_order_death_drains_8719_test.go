@@ -54,6 +54,7 @@ func t8719Settle(t *testing.T, g *game.Game) *game.PendingChoice {
 // One of my creatures dies beside each pair of drains. Each drain targets
 // the next seat; neither order changes a life total, so none asks.
 func TestDeathDrainPairsDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		pair             [2]string
 		myLife, nextLife int

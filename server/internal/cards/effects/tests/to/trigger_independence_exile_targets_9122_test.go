@@ -110,6 +110,7 @@ func x9122Play(t *testing.T, mode string, setup func(t *testing.T, g *game.Game,
 
 // Each board ends differently in the two orders.
 func TestUnearthsExileAsksWhereTheOrderShows(t *testing.T) {
+	parallelUnlessRace(t)
 	for name, setup := range map[string]func(t *testing.T, g *game.Game, me *game.Player){
 		// 3 creatures and 2 damage: the Scion dies if the exile comes before
 		// Breeding Pit's Thrull.
@@ -146,6 +147,7 @@ func TestUnearthsExileAsksWhereTheOrderShows(t *testing.T) {
 }
 
 func TestUnearthsExileAsksNothingWhereTheOrderCannotShow(t *testing.T) {
+	parallelUnlessRace(t)
 	statue := func(g *game.Game, me *game.Player) {
 		x9122Permanent(g, me, "God-Pharaoh's Statue", "Legendary Artifact")
 	}

@@ -20,6 +20,7 @@ func t10049Belcher(g *game.Game, me *game.Player) {
 }
 
 func TestUrosPairBesidePlagueBelcherDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	hand := []t8572Land{{"Forest", "Basic Land — Forest"}}
 	a, b := uroOrdersAgree(t, "Forest", hand, nil, t10049Belcher)
 	if a != b {

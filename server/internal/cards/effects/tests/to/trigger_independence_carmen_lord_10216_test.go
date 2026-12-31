@@ -13,6 +13,7 @@ import "testing"
 // lord alone, so the Demon grant on the Scout can't change it.
 
 func TestCarmenBesideClavilenoUnderALordAsksOnlyWhereItReadsCarmen(t *testing.T) {
+	parallelUnlessRace(t)
 	board := func(static string, staticLine string, aims ...string) a10216Board {
 		return a10216Board{
 			perms: [][3]any{

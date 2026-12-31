@@ -24,6 +24,7 @@ var teamPumpClosures8852 = []string{
 }
 
 func TestTeamPumpClosuresDeclareAPumpOfEachCreature8852(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, name := range teamPumpClosures8852 {
 		o := effectstest.OracleByName(name)
 		if o == "" {

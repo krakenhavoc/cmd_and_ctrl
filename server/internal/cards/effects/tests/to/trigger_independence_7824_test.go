@@ -24,6 +24,7 @@ func pushDrawPunisher(t *testing.T, g *game.Game, owner *game.Player, name, type
 }
 
 func TestDrawPunishersDeclareTheirStep(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		row  int
@@ -68,6 +69,7 @@ func drawForOpponent(t *testing.T, g *game.Game, opp *game.Player) *game.Pending
 // Sheoldred beside Underworld Dreams, and Fate Unraveler beside it: an
 // opponent's draw costs them 3 or 2 life with no prompt, at 20 and at 2.
 func TestDrawPunishersOnOneDrawDoNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name  string
 		cards [][2]string

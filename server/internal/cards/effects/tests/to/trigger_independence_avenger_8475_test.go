@@ -84,6 +84,7 @@ func TestAvengerLandfallBesideANewPlantStillAsks(t *testing.T) {
 // creature" filter isn't declared (left on #8475). The Plants are made
 // as before: one for each land.
 func TestAvengerPlantsBesideGuardianProjectNoLongerNameAvenger(t *testing.T) {
+	parallelUnlessRace(t)
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
 	pushLandfallCard(t, g, me, "Guardian Project", "Enchantment")

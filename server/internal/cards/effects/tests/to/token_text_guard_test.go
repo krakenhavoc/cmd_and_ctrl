@@ -91,6 +91,7 @@ var permissionFilterDerived = map[string]string{
 }
 
 func TestTokenDescriptionsReadThroughText(t *testing.T) {
+	parallelUnlessRace(t)
 	fset := token.NewFileSet()
 	files := effectstest.ParseCatalogSources(t, fset)
 	if len(files) == 0 {

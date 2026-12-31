@@ -38,6 +38,7 @@ func millsTable(t *testing.T) (*game.Game, *game.Player, func() int) {
 // An enters mill beside Soul Warden's gain: the mill touches a library and
 // a graveyard, the gain a life total, so neither order changes anything.
 func TestEntersTargetPlayerMillsBesideSoulWardenDoesNotAsk(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, tc := range []struct {
 		name string
 		n    int

@@ -15,6 +15,7 @@ import (
 // they touch no longer asks for an order.
 
 func TestThe8657RowsDeclareAFootprint(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, c := range []struct {
 		name string
 		row  int

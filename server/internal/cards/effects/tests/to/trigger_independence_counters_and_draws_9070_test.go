@@ -20,6 +20,7 @@ import (
 // of it goes on with no prompt.
 
 func TestThe9070CounterAndDrawRowsDeclareAFootprint(t *testing.T) {
+	parallelUnlessRace(t)
 	const (
 		self   = game.FootprintCounterOnSource
 		target = game.FootprintCounterOnTargets
@@ -248,6 +249,7 @@ var t9070Independent = []t9070{
 }
 
 func TestThe9070RowsDoNotAskBesideWhatTheyCannotTouch(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, b := range t9070Independent {
 		t.Run(b.name, func(t *testing.T) {
 			asked, plain := b.run(t, game.TriggerOrderWhenItMatters, false)
@@ -270,6 +272,7 @@ func TestThe9070RowsDoNotAskBesideWhatTheyCannotTouch(t *testing.T) {
 }
 
 func TestThe9070RowsStillAskWhereTheOrderCanShow(t *testing.T) {
+	parallelUnlessRace(t)
 	for _, b := range []t9070{
 		// The damage is dealt to the creature the counter is put on.
 		{"Duskshell Crawler's counter on itself and Marauding Raptor", []string{"Marauding Raptor"},
