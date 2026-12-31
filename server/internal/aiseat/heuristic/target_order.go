@@ -102,6 +102,9 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 			if p.cfg.LordAnthemTargetOrder {
 				v += st.anthemLoss(p.cfg, card)
 			}
+			// data200 (star_target_order.go): a Star ally of convenience's
+			// at its share, so an enemy's reaches the cap first.
+			v = st.starAllyTargetOrder(p.cfg, card, v)
 			// bot281 (mode_damage_order.go): a creature the damage kills.
 			if p.modeDamageKills(st, c, card) {
 				return v + modeKillOrder
