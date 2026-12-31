@@ -118,13 +118,19 @@ func (st *state) moveTargetsCombat(m legal.Move) bool {
 // moves[take] would leave uncastable. Zero when none is, or when the move
 // is itself a fog.
 func (p *Policy) strandedShieldSave(st *state, moves []legal.Move, take int) float64 {
-	if !p.cfg.AttackKeepsShield || !p.cfg.PriceShieldSaves || take < 0 || take >= len(moves) || !st.attackedAtMe() {
+	if !p.cfg.AttackKeepsShield || !p.cfg.PriceShieldSaves || take < 0 || take >= len(moves) {
+		return 0
+	}
+	// #10413 (attack_ahead_keep.go): or before the active player's
+	// attack, when it reaches the bot's life.
+	ahead := !st.attackedAtMe() && p.lethalAttackAhead(st)
+	if !ahead && !st.attackedAtMe() {
 		return 0
 	}
 	m := moves[take]
 	if m.Kind == legal.KindCast {
 		cp := decode[castParams](m.Params)
-		if c := st.castCard(cp); c != nil && p.shieldSpell(c, cp) {
+		if c := st.castCard(cp); c != nil && (p.shieldSpell(c, cp) || p.keptAttackShield(c, cp)) {
 			return 0
 		}
 	}
@@ -140,14 +146,18 @@ func (p *Policy) strandedShieldSave(st *state, moves []legal.Move, take int) flo
 		}
 		cp := decode[castParams](moves[j].Params)
 		card := st.castCard(cp)
-		if card == nil || cp.InstanceID == castID(m) || !p.shieldSpell(card, cp) || !card.Purpose.Declares("prevent") {
+		if card == nil || cp.InstanceID == castID(m) || !p.keptAttackShield(card, cp) {
 			continue
 		}
 		hc, ok := p.heldCastOf(st, moves, j, 0)
 		if !ok || !costLeavesHeld(base, cost, hc.cost) {
 			continue
 		}
-		best = max(best, p.attackShieldSave(st, card)-st.w.Hand)
+		save := p.attackShieldSave(st, card)
+		if ahead {
+			save = shieldLethalSave
+		}
+		best = max(best, save-st.w.Hand)
 	}
 	// The fog is cast in the blockers step only over InstantThreshold: a
 	// smaller save keeps nothing.
@@ -162,6 +172,10 @@ func (p *Policy) strandedShieldSave(st *state, moves []legal.Move, take int) flo
 // from is declared at the bot and worth more.
 func (p *Policy) takeStrandsShield(st *state, moves []legal.Move, take int, takeVal float64) bool {
 	if take < 0 || take >= len(moves) || st.moveTargetsCombat(moves[take]) {
+		return false
+	}
+	if p.lethalAttackAhead(st) && st.moveTargetsActiveCreature(moves[take]) {
+		// #10413: removal at the coming attack shrinks it.
 		return false
 	}
 	save := p.strandedShieldSave(st, moves, take)
