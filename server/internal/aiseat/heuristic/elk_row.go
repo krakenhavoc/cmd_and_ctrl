@@ -1,7 +1,6 @@
 package heuristic
 
 import (
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -32,21 +31,35 @@ import (
 //
 // A row whose change lasts only "until end of turn" is left alone.
 
-var elkRowStats = regexp.MustCompile(`loses all abilities and (?:is|becomes) .*?base power and toughness (\d+)/(\d+)`)
-
 // elkRowBase reports the base power and toughness an activated row's
-// pick becomes, when the row's text makes it lose all abilities for good.
+// pick becomes, when the row's text makes it lose all abilities for good
+// and become a creature with them.
 func elkRowBase(label string) (pow, tough int, ok bool) {
 	l := strings.ToLower(label)
 	if strings.Contains(l, "until end of turn") || strings.Contains(l, "until your next turn") {
 		return 0, 0, false
 	}
-	m := elkRowStats.FindStringSubmatch(l)
-	if m == nil {
+	const lose = "loses all abilities and "
+	i := strings.Index(l, lose)
+	if i < 0 || !(strings.HasPrefix(l[i+len(lose):], "becomes ") || strings.HasPrefix(l[i+len(lose):], "is ")) {
 		return 0, 0, false
 	}
-	pow, _ = strconv.Atoi(m[1])
-	tough, _ = strconv.Atoi(m[2])
+	const base = "base power and toughness "
+	j := strings.Index(l[i:], base)
+	if j < 0 {
+		return 0, 0, false
+	}
+	p, t, found := strings.Cut(l[i+j+len(base):], "/")
+	if !found {
+		return 0, 0, false
+	}
+	t, _, _ = strings.Cut(t, ".")
+	t, _, _ = strings.Cut(t, " ")
+	pow, perr := strconv.Atoi(p)
+	tough, terr := strconv.Atoi(t)
+	if perr != nil || terr != nil {
+		return 0, 0, false
+	}
 	return pow, tough, true
 }
 
