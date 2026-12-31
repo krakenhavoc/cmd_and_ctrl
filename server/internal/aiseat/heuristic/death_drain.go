@@ -626,6 +626,10 @@ func (st *state) drainTargetValue(cfg Config, ch *protocol.PendingChoiceView, ta
 	if e == nil || e.Eliminated || e.CantLoseLife {
 		return -50, true
 	}
+	// #10399 (star_drain_ally.go): an enemy first at a Star table.
+	if st.starAllyDrain(cfg, t.ID) {
+		return starAllyDrainValue, true
+	}
 	// data180: the drains of the bot's own already aimed at t, on the
 	// stack or announced in this batch, resolve first. Seed 18011006 aimed
 	// all fifteen of a Falkenrath Noble batch at a seat on 5, and ten were
