@@ -90,6 +90,10 @@ func BenchmarkPerf4BigBoardView(b *testing.B) {
 // runs on every PR; with CMDCTRL_SCRYFALL_DUMP the token and wide
 // tables run too.
 func TestPerf4AnswersAsBefore(t *testing.T) {
+	// #10342: a lockstep game, the package's longest (about 400 s alone
+	// under -race), so it starts at once instead of queueing for a
+	// ParallelGame slot behind the others.
+	t.Parallel()
 	type table struct {
 		name  string
 		decks []string
@@ -110,7 +114,7 @@ func TestPerf4AnswersAsBefore(t *testing.T) {
 			for _, d := range tb.decks {
 				seats = append(seats, SeatSpec{Tier: tiers.Heuristic, Deck: d})
 			}
-			cfg := Config{Seats: seats, Games: 1, Seed: 47004, TurnBudget: tb.turns, Wall: 10 * time.Minute, Lockstep: true, Index: idx}
+			cfg := Config{Seats: seats, Games: 1, Seed: 47004, TurnBudget: tb.turns, Wall: 20 * time.Minute, Lockstep: true, Index: idx}
 			var commits, cardsChecked, manaAbilities, gatedFalse int
 			perfPlayChecked(t, cfg, 47004, 1<<30, false, func(g *game.Game) bool {
 				commits++

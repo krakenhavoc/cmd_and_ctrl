@@ -98,12 +98,13 @@ func TestLockstepSlowWindowsPlayTheSameGame(t *testing.T) {
 	if testing.Short() {
 		t.Skip("holds three windows past two seconds")
 	}
+	ParallelGame(t) // #10342: a lockstep game, beside the others like it
 	cfg := Config{
 		Seats: []SeatSpec{
 			{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic},
 			{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic},
 		},
-		Games: 1, Seed: 10077, TurnBudget: 6, Wall: 5 * time.Minute, Lockstep: true,
+		Games: 1, Seed: 10077, TurnBudget: 6, Wall: 15 * time.Minute, Lockstep: true,
 	}
 	assertSlowWindowsReplay(t, cfg, 0)
 }

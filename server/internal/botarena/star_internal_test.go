@@ -91,10 +91,12 @@ func TestStarConfigValidates(t *testing.T) {
 
 // A real Star game: five heuristic seats on the battle deck play to a
 // result or the turn budget, and the result names the seats. The wall is
-// for the race detector, which takes the game from 13 seconds to about 120.
+// for the race detector, which takes the game from 13 seconds to about 120,
+// and for sharing the cores with the package's other lockstep games.
 func TestPlayAStarGame(t *testing.T) {
+	ParallelGame(t) // #10342: a lockstep game, beside the others like it
 	cfg := Config{
-		Seats: starSeatSpecs(), Games: 1, Seed: 852400, TurnBudget: 12, Wall: 5 * time.Minute,
+		Seats: starSeatSpecs(), Games: 1, Seed: 852400, TurnBudget: 12, Wall: 15 * time.Minute,
 		Lockstep: true, Star: true, Runner: aiseat.Config{BlockGrace: -1},
 	}.withDefaults()
 	res, err := Play(context.Background(), cfg, cfg.Seed, Order(StarSeats, 0, false))
