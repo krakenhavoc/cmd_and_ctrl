@@ -42,7 +42,7 @@ func init() {
 			},
 			{
 				Label:   "{1}{B}, Sacrifice a Food: You draw a card and you lose 1 life.",
-				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue, ControllerLosesLife: 1},
 				Cost:    effects.Plus(effects.ManaCost("{1}{B}"), sacrificeAFood),
 				Effect:  effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1}),
 			},

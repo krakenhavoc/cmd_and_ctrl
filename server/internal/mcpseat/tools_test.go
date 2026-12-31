@@ -26,6 +26,16 @@ func joinFake(t *testing.T, f *fakeServer, s *testSeat) []string {
 	if err != nil || r.IsError {
 		t.Fatalf("join: %v %q", err, r.Text)
 	}
+	// The first connection's wire probe (Seat.probeWire) is a whole-list
+	// request sent from its own goroutine. Wait for it, so it can't land
+	// after a test's own requests and be read as one of them
+	// (TestATruncatedListIsFetchedInFullBeforeAnyoneSeesIt failed CI on
+	// 2026-12-29 that way). The count only climbs (#634).
+	waitFor(t, "the wire probe", func() bool {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		return len(f.moveReqs) >= 1
+	})
 	return []string{r.Text}
 }
 

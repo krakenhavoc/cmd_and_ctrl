@@ -68,7 +68,7 @@ func (p *Policy) rampFirst(st *state, moves []legal.Move, d aiseat.Decision) (ai
 		if i == d.Index {
 			continue
 		}
-		amt := max(p.rampCastAmount(st, moves[i]), p.rampCrackAmount(st, moves[i]))
+		amt := max(p.rampCastAmount(st, moves[i]), p.rampCrackAmount(st, moves[i]), p.rampCreatureAmount(st, moves[i]))
 		if amt <= 0 || st.generalVals[i] <= p.cfg.PassThreshold {
 			continue
 		}

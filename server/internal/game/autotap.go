@@ -651,6 +651,9 @@ func (g *Game) autoTapWishedDearOrderLocked(
 	// requirements that need them most.
 	sortTapSources(sources)
 	if plan, ok := g.solveTapPlanLocked(controller, sources, cost, xValue, wish); ok || unkept == nil {
+		if ok {
+			plan = g.sparedSacrificeLocked(controller, sources, plan, cost, xValue, wish)
+		}
 		return plan, ok, spendsOf(plan, sources)
 	}
 	// #6690: the Keep order found nothing, so try the order the planner
@@ -4303,4 +4306,51 @@ func colorOffered(options []string, color string) bool {
 		}
 	}
 	return false
+}
+
+// sparedSacrificeLocked (tap128): the coloured pass books the first
+// source that fits each pip in the cost's printed order, so an
+// any-colour rock spent on {R} can leave {W} to a Treasure where the rock
+// on {W} and a Talisman's painful {R} pay for a point of life. The
+// tiers rank life above a sacrifice (Pain), so when `plan` sacrifices a
+// source nothing asked for, the cost is solved once more without the
+// unwished sacrifice candidates; a plan that spends no card from hand
+// and no once-a-turn ability is taken. Ordering only.
+func (g *Game) sparedSacrificeLocked(controller uuid.UUID, sources []tapSource, plan tapPlan, cost ParsedCost, xValue int, wish *autoTapWish) tapPlan {
+	sacs, pain := false, 0
+	for _, e := range plan {
+		if s, ok := sourceFor(sources, e); ok {
+			sacs = sacs || (s.lastResort() && !s.Wanted)
+			pain += s.Pain
+		}
+	}
+	// #7675's Flame Javelin keeps "a Treasure before a second point of
+	// life": the retry runs only for a plan that pays no life.
+	if !sacs || pain > 0 {
+		return plan
+	}
+	rest := make([]tapSource, 0, len(sources))
+	for _, s := range sources {
+		if s.lastResort() && !s.Wanted {
+			continue
+		}
+		rest = append(rest, s)
+	}
+	alt, ok := g.solveTapPlanLocked(controller, rest, cost, xValue, wish)
+	if !ok {
+		return plan
+	}
+	altPain := 0
+	for _, e := range alt {
+		s, ok := sourceFor(rest, e)
+		if !ok || s.LeavesHand || s.FreeOncePerTurn {
+			return plan
+		}
+		altPain += s.Pain
+	}
+	// A point of life for each Treasure: one, as the tier reads.
+	if altPain > 1 {
+		return plan
+	}
+	return alt
 }

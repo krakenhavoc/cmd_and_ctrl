@@ -186,7 +186,8 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 		return nil
 	}
 	out := make([]AbilityRowView, len(rows))
-	for i, r := range rows {
+	for i := range rows {
+		r := &rows[i] // #10299: a row is about 3 KB; read it in place
 		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, OwnEntry: r.OwnEntry, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, Landfall: r.Landfall, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, SacrificeSelf: r.SacrificeSelf, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn, InGraveyard: r.InGraveyard}
 	}
 	return out

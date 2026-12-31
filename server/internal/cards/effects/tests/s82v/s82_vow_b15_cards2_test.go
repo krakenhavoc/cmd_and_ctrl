@@ -207,18 +207,24 @@ func TestVowB15VisionaryOnlyAtSorcerySpeedAndNotForOtherExiledCards(t *testing.T
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	v := effectstest.VowB15Put(t, g, vowB15VisionaryRow(), me)
-	effectstest.AdvanceTo(t, g, game.StepUpkeep)
+	// The Visionary's controller's own upkeep and main phase: AdvanceTo
+	// and AdvanceToMain went on to the next seat's turn, so the upkeep
+	// refusal was "not your turn" and the cast below never ran.
+	effectstest.AdvanceToUpkeepOf(t, g, 0)
 	if err := g.ActivateCatalogAbility(me.ID, v, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
 		t.Error("activated outside a main phase")
 	}
-	effectstest.AdvanceToMain(t, g)
+	effectstest.AdvanceToMainOf(t, g, 0)
 	other := uuid.New()
-	g.Exile.PushTop(game.Card{InstanceID: other, Name: "Other Exile", TypeLine: "Creature — Bear", ManaCost: "{0}", Owner: me.ID, Controller: me.ID})
+	card := game.Card{InstanceID: other, Name: "Other Exile", TypeLine: "Creature — Bear", ManaCost: "{0}", Owner: me.ID, Controller: me.ID}
+	g.Exile.PushTop(card)
+	// Another effect's permission over this one card. The standing grant
+	// this used before had no scope and opened nothing.
 	g.WithWriteLock(func() {
-		g.GrantCastPermissionForEffect(game.CastPermission{Player: me.ID, Zone: game.ZoneExile, Filter: game.PermissionFilter{}})
+		g.GrantCastPermissionToCardsForEffect(game.CastPermission{Player: me.ID, Zone: game.ZoneExile}, []game.Card{card})
 	})
 	if err := g.CastSpell(me.ID, other, game.CastSpellParams{FromZone: "exile"}); err != nil {
-		t.Skipf("the control permission did not open the card: %v", err)
+		t.Fatalf("the control permission did not open the card: %v", err)
 	}
 	effectstest.PassPriorityAroundTable(t, g)
 	if f := effectstest.IwFace(g, v); f != 0 {

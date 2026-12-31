@@ -43,7 +43,7 @@ func init() {
 			{
 				Label:   "+1: You draw a card and you lose 1 life.",
 				Cost:    effects.LoyaltyCost(1),
-				Purpose: game.Purpose{Draws: 1},
+				Purpose: game.Purpose{Draws: 1, ControllerLosesLife: 1},
 				Effect:  effects.B36DrawAndLoseOne,
 			},
 			{

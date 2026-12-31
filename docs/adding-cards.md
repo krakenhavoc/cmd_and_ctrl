@@ -3311,8 +3311,9 @@ Activated: []ActivatedAbility{{
   row; see [Declaring what a card does](#declaring-what-a-card-does-purpose-adr-0126-6).
 - `effects.Register` refuses `AnyPlayer` beside a `{T}`, loyalty, crew or
   sacrifice-this component and on a zone other than the battlefield or
-  the stack, and refuses `ControllerLosesLife` on a row that is not
-  `AnyPlayer`.
+  the stack. `ControllerLosesLife` on an `AnyPlayer` row is the source's
+  controller's life; on a row of the controller's own it is the life one
+  activation loses its activator (#10344, below).
 - **An ability of a spell on the stack** (Lightning Storm, ADR 0106 §1
   amendment 2026-10-16, #1865) declares `Zones:
   []game.ZoneKind{game.ZoneStack}`. Its controller is the spell's, so
@@ -3848,8 +3849,18 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   because a bare `Reanimates` promises more than the card does. A new term
   needs a reader in `aiseat/heuristic/conditional_returns.go`.
 - `effects.Register` refuses a negative amount, `ControllerLosesLife` off
-  an any-player row, `DeathPayoff` or `LandfallPayoff` off a triggered
-  row, a `LandfallPayoff` that pays nothing, and a malformed `Sweep`.
+  an activated row (or a your_first_main, your_upkeep or
+  nontoken_creature_dies trigger), `DeathPayoff` or `LandfallPayoff` off a
+  triggered row, a `LandfallPayoff` that pays nothing, and a malformed
+  `Sweep`.
+- **"You lose N life" in an activated ability's effect** (#10344) is
+  `ControllerLosesLife: N` on the row: Professor Onyx's "+1: You lose 1
+  life. Look at the top three cards…", Ob Nixilis Reignited's "+1: You
+  draw a card and you lose 1 life". It is the ability's effect, not a cost
+  (CR 118.1), so no `MoveCost` carries it; the bot charges it under
+  `Config.ChargeOwnRowLife` (`aiseat/heuristic/own_row_life.go`) and never
+  activates a row whose loss is its last life. A "Pay N life" cost is a
+  cost, not this.
 - After declaring a wipe, run the manual dump audit
   (`go test ./internal/decks/ -run RealDumpPurpose -v` with
   `CMDCTRL_SCRYFALL_DUMP` set). It fails on a catalog card whose text

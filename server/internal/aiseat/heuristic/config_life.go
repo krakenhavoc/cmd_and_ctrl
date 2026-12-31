@@ -397,6 +397,14 @@ type LifeConfig struct {
 	// `heuristic-without:LethalSaveKeepsLife`, the best-priced save is
 	// cast. On in DefaultConfig; off in BaselineConfig.
 	LethalSaveKeepsLife bool
+	// ChargeOwnRowLife charges an activation of the bot's own the life its
+	// row declares its controller loses (ControllerLosesLife on an
+	// activated row: Professor Onyx's +1, Ob Nixilis Reignited's +1), at
+	// LifeCostValue, and refuses one that takes the bot's last life
+	// (own_row_life.go, #10344). Off, `heuristic-without:ChargeOwnRowLife`,
+	// the life is free, as before the rows declared it. On in
+	// DefaultConfig; off in BaselineConfig.
+	ChargeOwnRowLife bool
 }
 
 // lifeDefaults sets the shipped values.
@@ -508,6 +516,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.RefuseFatalEntries = true
 	// #10022: the lethal save that leaves the most life.
 	c.LethalSaveKeepsLife = true
+	// #10344: an own row's "you lose N life" is paid out of its price.
+	c.ChargeOwnRowLife = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -567,4 +577,5 @@ func lifeBaseline(c *LifeConfig) {
 	c.TokenRowsPayLife = false
 	c.FoodKeptAsFuel = false
 	c.LethalSaveKeepsLife = false
+	c.ChargeOwnRowLife = false
 }

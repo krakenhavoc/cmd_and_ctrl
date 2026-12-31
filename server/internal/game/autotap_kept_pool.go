@@ -66,7 +66,35 @@ func (g *Game) keptPoolLastLocked(
 	if !g.planFundsLocked(p, plan, short, cost, xValue, ctx) {
 		return nil, ParsedCost{}, false
 	}
+	// tap129: the owner's rule taps lands, not a Treasure. A plan that
+	// books a sacrifice, a card from hand, energy or a once-a-turn
+	// ability is taken only when the whole pool's plan books as many.
+	if n := g.keptPoolDearLocked(p.ID, plan, excluded, wish); n > 0 {
+		full, _, ok := g.autoTapTopUpPoolLocked(p, cost, xValue, ctx, excluded, wish, false)
+		if ok && g.keptPoolDearLocked(p.ID, full, excluded, wish) < n {
+			return nil, ParsedCost{}, false
+		}
+	}
 	return plan, short, true
+}
+
+// keptPoolDearLocked counts the entries of `plan` that spend more than a
+// tap and life (dearSource without Pain): what keptPoolLastLocked won't
+// spend to spare kept mana. A painland's colour is a land's tap, which
+// the owner's rule takes. Caller must hold g.mu.
+func (g *Game) keptPoolDearLocked(controller uuid.UUID, plan tapPlan, excluded map[uuid.UUID]bool, wish *autoTapWish) int {
+	if len(plan) == 0 {
+		return 0
+	}
+	sources := gatherWishedSources(g, controller, excluded, wish)
+	n := 0
+	for _, e := range plan {
+		s, ok := sourceFor(sources, e)
+		if ok && (s.lastResort() || s.LeavesHand || s.FreeOncePerTurn || s.Energy > 0 || s.Table) {
+			n++
+		}
+	}
+	return n
 }
 
 // poolHoldsKeptLocked reports whether `p`'s pool holds mana that stays

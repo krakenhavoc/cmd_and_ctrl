@@ -365,19 +365,28 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 		// self marks the card being cast, for an offer one of its own
 		// perpetual grants makes (S8-02, perpetual_self_costs.go).
 		self bool
+		// statics is what key grants, read once.
+		statics []GrantedAlternativeCost
 	}
+	// #10299: only a source that grants something is kept. The view asks
+	// this once per card it stamps, and listing every permanent each time
+	// was most of the call; a source with no statics offered nothing.
 	var sources []offerSource
+	keep := func(src *Card, key string) {
+		if key == "" {
+			return
+		}
+		if statics := CatalogGrantedAlternativeCosts(key); len(statics) > 0 {
+			sources = append(sources, offerSource{src: src, key: key, statics: statics})
+		}
+	}
 	otherHand := zone == ZoneHand && !FromOwnHand(playerID, card.Owner, zone)
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
-		if key := catalogAbilityKeyOf(src); key != "" {
-			sources = append(sources, offerSource{src: src, key: key})
-		}
+		keep(src, catalogAbilityKeyOf(src))
 	}
 	g.forEachEmblemLocked(func(src *Card) bool {
-		if key := CatalogKey(*src); key != "" {
-			sources = append(sources, offerSource{src: src, key: key})
-		}
+		keep(src, catalogKeyOf(src))
 		return true
 	})
 	// Then the face-up planar cards' (CR 901.7: a face-up plane's static
@@ -387,9 +396,7 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 	if g.PlanarFaceUp != nil {
 		for i := range g.PlanarFaceUp.Cards {
 			src := &g.PlanarFaceUp.Cards[i]
-			if key := CatalogKey(*src); key != "" {
-				sources = append(sources, offerSource{src: src, key: key})
-			}
+			keep(src, catalogKeyOf(src))
 		}
 	}
 	// S8-02: last, the offers the card's own perpetual grants make to
@@ -405,7 +412,7 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 	}
 	for _, os := range sources {
 		src, key := os.src, os.key
-		statics := CatalogGrantedAlternativeCosts(key)
+		statics := os.statics
 		if os.self {
 			statics = selfAlternativeCostsOf(key)
 		}

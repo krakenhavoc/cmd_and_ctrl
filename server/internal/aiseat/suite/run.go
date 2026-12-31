@@ -265,7 +265,7 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 	}
 	var told []int
 	for i := range positions {
-		if len(positions[i].OwnDeck) > 0 {
+		if len(positions[i].OwnDeck) > 0 || len(positions[i].LeadIn) > 0 {
 			told = append(told, i)
 			continue
 		}
@@ -276,7 +276,10 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 	// A position that carries its seat's decklist is asked alone, after
 	// the rest: telling the policy a deck changes what it knows for
 	// every decision after, so nothing else may run meanwhile, and the
-	// policy is told no deck again before the next one (#8457).
+	// policy is told no deck again before the next one (#8457). A
+	// position with lead-in windows is asked alone for the same reason:
+	// its lead-ins go first, in order, with nothing between them and it
+	// (#10269).
 	for _, i := range told {
 		pol, tr := policy, tracer
 		if opt.PolicyFor != nil {
@@ -289,6 +292,7 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 		if reader != nil {
 			reader.SetOwnDeck(positions[i].Input.Seat, positions[i].OwnDeck)
 		}
+		leadIn(ctx, positions[i], pol, opt)
 		ask(i, pol, tr)
 		if reader != nil {
 			reader.SetOwnDeck(uuid.Nil, nil)
@@ -298,6 +302,22 @@ func Run(ctx context.Context, positions []Position, policy aiseat.Policy, opt Ru
 	rep := summarise(policy.Name(), positions, results)
 	rep.MaxThink = opt.MaxThink
 	return rep
+}
+
+// leadIn asks policy p's lead-in windows in order, each under the
+// position's deadline, so the policy remembers what it would have at the
+// table when it reaches p.Input (#10269). The answers are not graded, and
+// an error from one only means the policy remembers less: decide grades
+// what it then does.
+func leadIn(ctx context.Context, p Position, policy aiseat.Policy, opt RunOptions) {
+	if !p.Labelled() {
+		return
+	}
+	for _, in := range p.LeadIn {
+		dctx, cancel := context.WithTimeout(ctx, opt.MaxThink)
+		_, _ = policy.Decide(dctx, in)
+		cancel()
+	}
 }
 
 // decide runs one position under its own deadline and classifies the

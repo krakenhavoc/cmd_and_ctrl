@@ -149,23 +149,33 @@ func TestTezzeretBesideANonartifactTokenBatchDoesNotAskTrig154(t *testing.T) {
 }
 
 // A creature dies under Zulaport Cutthroat and Pitiless Plunderer: the
-// Treasure is an artifact Tezzeret sees, so the batch still asks.
-func TestTezzeretBesideATreasureBatchStillAsksTrig154(t *testing.T) {
+// Treasure is an artifact Tezzeret sees, so its trigger joins the batch.
+// Until trig201 the row was a closure and the batch asked for it; it is
+// now a declared counter on Tezzeret, read as an item of the batch (ADR
+// 0018's hundred and seventieth amendment), and a loyalty counter beside
+// a drain and a Treasure commutes. The probe is now the counter.
+func TestTezzeretBesideATreasureBatchSeesTheTreasureTrig154(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	tez := pushTezzeretTrig154(g, me.ID)
 	effectstest.PushCatalogPermanent(g, me.ID, "Pitiless Plunderer", "Creature — Human Pirate", effectstest.PitilessPlundererOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Zulaport Cutthroat", "Creature — Human Rogue Ally", effectstest.ZulaportOracle, false)
 	bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
+	c, _ := g.LookupCardForEffect(tez)
+	before := c.Counters[game.CounterLoyalty]
 	wipe(g, bear)
-	ch := effectstest.SettleUntilOrderPrompt(t, g)
-	if ch == nil {
-		t.Fatal("Tezzeret's controller wasn't asked: it sees the Treasure enter")
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("asked: %q", ch.TriggerOrderWhy)
 	}
-	if !strings.Contains(ch.TriggerOrderWhy, "Tezzeret") {
-		t.Errorf("asked %q, want Tezzeret's reason", ch.TriggerOrderWhy)
-	}
+	effectstest.SettleWithoutPrompts(t, g)
 	if !effects.OnBattlefield(g, tez) {
 		t.Fatal("Tezzeret left the battlefield: the probe proves nothing")
+	}
+	if n := len(effectstest.BattlefieldIDsNamed(g, "Treasure")); n != 1 {
+		t.Errorf("%d Treasures, want 1", n)
+	}
+	after, _ := g.LookupCardForEffect(tez)
+	if got := after.Counters[game.CounterLoyalty]; got != before+1 {
+		t.Errorf("Tezzeret's loyalty %d → %d, want +1 for the Treasure", before, got)
 	}
 }

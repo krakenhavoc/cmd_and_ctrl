@@ -82,16 +82,15 @@ func TestExtortStillAsksBesideADraw(t *testing.T) {
 	}
 }
 
-// Two extorts share one player's mana: the first payment can leave the
-// second unpayable, so they still ask.
-func TestTwoExtortsStillAsk(t *testing.T) {
+// Two extorts are one offer queued twice to one player (#10333): the
+// first payment can leave the second unpayable, but whichever goes first
+// the player answers the same offer with the same mana, so every order
+// ends in the same game. Copies of one source-blind ability (ADR 0018's
+// #1968 amendment) don't ask.
+func TestTwoExtortsDoNotAsk(t *testing.T) {
 	g, me := t8680Table(t, t8680LifeInsurance, t8680LifeInsurance)
-	c := t8680CastFirstPrompt(t, g, me)
-	if c == nil {
-		t.Fatal("no prompt for two extorts, want one")
-	}
-	if strings.Contains(c.TriggerOrderWhy, "can't yet compare") {
-		t.Errorf("asked because a row is undescribed: %q", c.TriggerOrderWhy)
+	if c := t8680CastFirstPrompt(t, g, me); c != nil {
+		t.Fatalf("two extorts asked: %q", c.TriggerOrderWhy)
 	}
 }
 
