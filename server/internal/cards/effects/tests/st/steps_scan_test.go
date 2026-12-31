@@ -763,7 +763,6 @@ var stepsSkipped = map[string]string{
 	"Herald's Horn":              "no prompt: a reveal, then the bounce, inside a MayChoice's OnYes",
 	"Chandra's Ignition":         "one batch: the damage to each creature and opponent is one instance",
 	"Tibalt's Trickery":          "no prompt: the number is picked at random",
-	"Tribute to the World Tree":  "exclusive arms: a draw, or the counters",
 	"Krenko, Tin Street Kingpin": "exclusive arms: Krenko left, or the counter's Then",
 	"Sheoldred's Edict":          "exclusive arms of one mode switch",
 	"Painful Quandary":           "exclusive arms: the life loss or the question",

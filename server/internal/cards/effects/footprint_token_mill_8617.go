@@ -47,6 +47,16 @@ func WatchingCreaturesLeave(t game.TriggeredAbility) game.TriggeredAbility {
 	return t
 }
 
+// WatchingCreaturesDie is WatchingCreaturesLeave for a row that sees only a
+// creature put into a graveyard from the battlefield ("whenever another
+// creature you control dies": Meren of Clan Nel Toth,
+// game.LeaveWatch.DiesOnly, #10346). TestLeaveWatchRowsMatchOnlyTheirFilter
+// holds it to that too: an exiled creature never matches.
+func WatchingCreaturesDie(t game.TriggeredAbility) game.TriggeredAbility {
+	t.LeaveWatch.Creature, t.LeaveWatch.DiesOnly = true, true
+	return t
+}
+
 // WatchingOpponentsCreaturesLeave is WatchingCreaturesLeave for a row that
 // sees only creatures an opponent controlled as they last existed
 // (game.LeaveWatch.OpponentsOnly, #10216): Overseer of the Damned.

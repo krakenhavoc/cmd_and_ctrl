@@ -25,7 +25,9 @@ import (
 //
 // The return is effects.ReturnChosenCardByExperience, which declares its
 // footprint (#8581): beside the monarch's draw the end-step batch no
-// longer asks.
+// longer asks. The experience row sees only a death (WatchingCreaturesDie,
+// #10346), so beside Whip of Erebos' end-step exile of the creature it
+// returned the batch doesn't ask either.
 //
 // No simplification.
 func init() {
@@ -34,7 +36,7 @@ func init() {
 		Name:         "Meren of Clan Nel Toth",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesDie(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
 			}, "Meren of Clan Nel Toth — you get an experience counter", effects.GetAnExperienceCounter)),
 			effects.TriggerWithPurpose(effects.Targeting(

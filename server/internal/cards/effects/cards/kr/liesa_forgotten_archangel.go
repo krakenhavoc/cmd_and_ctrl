@@ -67,6 +67,9 @@ func init() {
 			Watches:     []game.EventKind{game.EventZoneMove},
 			AppliesTo:   effects.RfOpponentCreatureWouldDie,
 			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents},
+			// #10346: only a death, so a batch that kills nothing
+			// doesn't ask for it.
+			DiesOnly: true,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

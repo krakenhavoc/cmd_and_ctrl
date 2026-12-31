@@ -53,6 +53,14 @@ const (
 	// card in the player's hand and library is one a discard moves to the
 	// graveyard and nothing more (discardPoolInertLocked).
 	FootprintMayDrawDiscardUnlessEntered FootprintKind = "may_draw_discard_unless_entered"
+	// FootprintMillMayTakeToHand: the item's controller mills N cards, then
+	// may put one card from among them into their hand (Six's "mill three
+	// cards. You may put a land card from among them into your hand",
+	// #10346). It is FootprintMill and FootprintDigRevealToHand's pick: the
+	// milled cards are public, the pick is among them, and the card it
+	// takes leaves the graveyard for the hand, so a graveyard count can
+	// fall (it is not one of graveyardOnlyGrows) and a hand size can rise.
+	FootprintMillMayTakeToHand FootprintKind = "mill_may_take_to_hand"
 )
 
 // addLibraryRowStepLocked reads one of this file's steps into a, or reports
@@ -94,6 +102,14 @@ func (g *Game) addLibraryRowStepLocked(a *triggerAccess, t *StackItem, s Footpri
 			}
 		}
 		a.emit(EventZoneMove)
+	case FootprintMillMayTakeToHand:
+		if s.N <= 0 {
+			return false
+		}
+		a.takesFromLibrary(you)
+		a.picks = true
+		a.graveyardFeed = true
+		a.emit(EventMill, EventCardsChosen, EventZoneMove)
 	case FootprintMayDrawDiscardUnlessEntered:
 		a.optional = true
 		a.cards[you] = true
