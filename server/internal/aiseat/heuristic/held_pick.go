@@ -225,7 +225,12 @@ func (p *Policy) attackerSaved(st *state, id string) (float64, bool) {
 	life := st.myEval.Life
 	saved := st.w.LifeCostValue(life, through) - st.w.LifeCostValue(life, through-power)
 	if through >= life {
-		// The attack is lethal as it stands: answer it.
+		// The attack is lethal as it stands: answer it, unless the bot's
+		// blocks can't keep it alive without this attacker either
+		// (held_pick_doomed.go): then the pick saves nothing here.
+		if st.lethalPastBlocks(id, life) {
+			return 0, true
+		}
 		return 0, false
 	}
 	return max(saved, p.commanderSavedAny(st, atk, power)), true
