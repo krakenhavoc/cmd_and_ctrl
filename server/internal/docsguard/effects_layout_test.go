@@ -22,6 +22,7 @@ const splitEffectsDir = "../../../scripts/split-effects"
 // Before the split (no core_cards.txt yet) it only checks that shards.txt
 // parses: rows sorted, ids unique, each kind starting at 0.
 func TestEffectsTreeLayout(t *testing.T) {
+	t.Parallel()
 	root, err := filepath.Abs("../../..")
 	if err != nil {
 		t.Fatal(err)

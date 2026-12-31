@@ -28,10 +28,19 @@ var matrixLine = regexp.MustCompile(`(?m)^\s*shard:\s*\[([^\]]*)\]\s*$`)
 // package alone; that no shard runs anything else; and that
 // the workflow's matrix runs exactly the script's shards, in its order.
 func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
+	t.Parallel()
 	names := lines(t, runShardScript(t, "--names"))
 	if len(names) < 2 {
 		t.Fatalf("%s --names listed %v; expected at least one pinned shard and rest", shardScript, names)
 	}
+	// Every shard's answer runs `go list ./...`; ask for them all at
+	// once, beside this test's own go list, instead of one by one (#10342).
+	prefetched := make(chan struct{})
+	go func() {
+		defer close(prefetched)
+		prefetchShardScript(names)
+	}()
+	defer func() { <-prefetched }()
 
 	listCmd := exec.Command("go", "list", "./...")
 	listCmd.Dir = serverRoot
@@ -124,6 +133,7 @@ func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
 // packages, the workflow does not add or drop the flag itself, and the
 // nightly runs each such shard under -race.
 func TestOnlyCardPackagesSkipTheRaceDetector(t *testing.T) {
+	t.Parallel()
 	const internal = "github.com/krakenhavoc/cmd_and_ctrl/server/internal/"
 	card := func(pkg string) bool {
 		return pkg == internal+"cards/effects" || strings.HasPrefix(pkg, internal+"cards/effects/") ||
@@ -172,27 +182,66 @@ func TestOnlyCardPackagesSkipTheRaceDetector(t *testing.T) {
 // life. Every call runs `go list ./...`, which takes seconds,
 // and the two guards above asked for the same ten answers twice. A failed
 // call is not kept: it fails its test and is run again by the next one.
+// shardScriptArg holds one lock per argument, so the script runs for
+// different arguments at once and only once for each (#10342).
 var (
 	shardScriptMu  sync.Mutex
 	shardScriptOut = map[string]string{}
+	shardScriptArg = map[string]*sync.Mutex{}
 )
 
 func runShardScript(t *testing.T, arg string) string {
 	t.Helper()
+	out, err := shardScriptRun(arg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+// prefetchShardScript runs the script for every argument at once and
+// keeps each answer that succeeds. A failure is left for runShardScript
+// to run again and report in the test that asks.
+func prefetchShardScript(args []string) {
+	var wg sync.WaitGroup
+	for _, arg := range args {
+		wg.Go(func() { _, _ = shardScriptRun(arg) })
+	}
+	wg.Wait()
+}
+
+func shardScriptRun(arg string) (string, error) {
 	shardScriptMu.Lock()
-	defer shardScriptMu.Unlock()
 	if out, ok := shardScriptOut[arg]; ok {
-		return out
+		shardScriptMu.Unlock()
+		return out, nil
+	}
+	mu := shardScriptArg[arg]
+	if mu == nil {
+		mu = new(sync.Mutex)
+		shardScriptArg[arg] = mu
+	}
+	shardScriptMu.Unlock()
+
+	mu.Lock()
+	defer mu.Unlock()
+	shardScriptMu.Lock()
+	out, ok := shardScriptOut[arg]
+	shardScriptMu.Unlock()
+	if ok {
+		return out, nil
 	}
 	cmd := exec.Command("bash", shardScript, arg)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
-	out, err := cmd.Output()
+	b, err := cmd.Output()
 	if err != nil {
-		t.Fatalf("%s %s: %v\n%s", shardScript, arg, err, stderr.String())
+		return "", fmt.Errorf("%s %s: %v\n%s", shardScript, arg, err, stderr.String())
 	}
-	shardScriptOut[arg] = string(out)
-	return string(out)
+	shardScriptMu.Lock()
+	shardScriptOut[arg] = string(b)
+	shardScriptMu.Unlock()
+	return string(b), nil
 }
 
 func lines(t *testing.T, s string) []string {
