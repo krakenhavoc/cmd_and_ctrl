@@ -1472,6 +1472,20 @@ position with a policy of the same tier built on that list
 (`RunOptions.PolicyFor`). `--deck` is used only for a position without
 one.
 
+A position may also carry `lead_in` (#10269): the windows the same seat
+decided just before it, oldest first, as `aiseat.Input`s. It is for an
+answer that depends on what the policy remembers from an earlier window
+of the same phase, such as the heuristic's turn plan (`tax.go`'s
+`planTail`, written in the main-phase window that chose the plan and
+read when the plan's first spell is on the stack). `Run` asks such a
+position on its own, after the others, asking the policy each lead-in
+first and grading only the position's own input. Load refuses a lead-in
+from another seat or with no moves. `judged-5bb523e0-1529-s1` carries
+seq 1528's window: judged151's game replayed on its commit with the same
+seed, its ids mapped onto the position's. Without it the bot casts Suffer
+the Past into its own Night's Whisper; with it `CastWaitsForOwnPlan`
+passes (`issue10269_test.go`).
+
 Each position also carries `gate`: the policy names for which a miss
 **fails `go test`**. `aiseat/suite`'s own test runs the `heuristic`
 tier over the whole suite on **every CI run** — it is pure computation
