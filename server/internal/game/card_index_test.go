@@ -157,6 +157,7 @@ func zoneRefOf(z *Zone) ZoneRef {
 // Nothing in the engine invalidates the index; this is the test that
 // it never needs to.
 func TestCardIndexAgreesWithTheZoneWalk(t *testing.T) {
+	t.Parallel()
 	const steps = 400
 	for seed := uint64(1); seed <= 3; seed++ {
 		t.Run(fmt.Sprintf("seed=%d", seed), func(t *testing.T) {
