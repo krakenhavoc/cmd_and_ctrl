@@ -60,12 +60,15 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 			continue
 		}
 		keep := 1.0
-		if p.cfg.SacrificeDyingAnyway {
+		// #10388 (shielded_sacrifice.go): not one the bot's own shield on
+		// the stack saves.
+		shielded := p.ownShieldSaves(st, c)
+		if p.cfg.SacrificeDyingAnyway && !shielded {
 			keep -= p.dyingAnyway(st, c)
 		}
 		// #6850 (sacrifice_exiled.go): an exile takes it for certain, and
 		// its own death triggers with it.
-		if p.exiledAnyway(st, c) {
+		if !shielded && p.exiledAnyway(st, c) {
 			keep = 0
 			v -= p.cfg.DeathPayoff * float64(ownDeathRows(c))
 		}
