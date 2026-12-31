@@ -152,8 +152,9 @@ func (p *Policy) borrowedAttack(st *state, moves []legal.Move) (aiseat.Decision,
 
 // --- a crack-back nothing at home stops -----------------------------
 
-// doomedAtHome reports whether the last opponent's next swing kills the bot
-// with every creature it has at home (Config.DoomedKeepsNothing).
+// doomedAtHomeNow reports whether the last opponent's next swing kills the
+// bot with every creature it has at home (Config.DoomedKeepsNothing), read
+// afresh: doomedAtHome (doomed_memo.go) is the read from st's memory.
 //
 // It errs toward "not doomed", because a wrong yes is an all-in that loses
 // the game:
@@ -174,7 +175,7 @@ func (p *Policy) borrowedAttack(st *state, moves []legal.Move) (aiseat.Decision,
 //     judged-a32fe59a-1324-s3 the bot was at 3 life against fifteen small
 //     tokens: 6 damage into 23 life bought nothing, and its four blockers
 //     stop a swing by half of them.
-func (p *Policy) doomedAtHome(st *state) bool {
+func (p *Policy) doomedAtHomeNow(st *state) bool {
 	if !p.cfg.DoomedKeepsNothing || st.myEval == nil || st.myEval.CantLoseLife || st.myEval.NoDamage {
 		return false
 	}
