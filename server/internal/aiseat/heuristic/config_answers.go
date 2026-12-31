@@ -723,6 +723,12 @@ type AnswerConfig struct {
 	// `heuristic-without:HoldTakesCheapestCast`) the first cast offered is
 	// kept.
 	HoldTakesCheapestCast bool
+	// HoldLastingExileCasts makes an instant the bot may cast from exile
+	// for as long as it stays exiled (Gonti, Canny Acquisitor; Court of
+	// Locthwain) a hold card for holdUp, as the same instant in hand is
+	// (exile_hold.go, #10351: a held Putrefy's mana went to Phyrexian
+	// Arena). On in DefaultConfig; off in BaselineConfig.
+	HoldLastingExileCasts bool
 	// KeepWipeReserve is what casting a declared sweep spends of the
 	// wipe kept for later (wipe_reserve.go, #6658), times the live
 	// opponents' mean hand size over four (capped at one). Zero (the
@@ -1659,6 +1665,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #10146: nor removal at an attack trigger that kills the bot.
 	c.ReleasePunisherKill = true
 	c.HoldTakesCheapestCast = true
+	// #10351: and an instant cast from exile while it stays exiled.
+	c.HoldLastingExileCasts = true
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
 	c.WipeReserveUnderPressure = true
@@ -2080,6 +2088,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.HoldRemovalSideCost = false
 	c.ReleasePunisherKill = false
 	c.HoldTakesCheapestCast = false
+	c.HoldLastingExileCasts = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
 	c.CounterWaryWipeUnderPressure = false
