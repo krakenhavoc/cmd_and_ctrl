@@ -37,9 +37,29 @@ func TestBedevilWaitsForTheLethalAttack(t *testing.T) {
 	if got := decideLabel(t, DefaultConfig(), in); got != "Pass priority" {
 		t.Errorf("chose %q, want to keep Bedevil for the attack", got)
 	}
-	if got, want := decideLabel(t, lethalSwingOff(), in), bedevilAt+"Yedora, Grave Gardener"; got != want {
-		t.Errorf("switch off: chose %q, want %q as the game did", got, want)
+	// #10412 (stack_counter_trigger.go): Skinner's +1/+1 counter at Yedora
+	// no longer releases the card either, so with the switch off it still
+	// waits. With the trigger's printed clause unread, the stack releases
+	// it as it did in the game.
+	if got := decideLabel(t, lethalSwingOff(), in); got != "Pass priority" {
+		t.Errorf("switch off: chose %q, want the counter trigger to release nothing (#10412)", got)
 	}
+	unreadTrigger(t, &in)
+	if got, want := decideLabel(t, lethalSwingOff(), in), bedevilAt+"Yedora, Grave Gardener"; got != want {
+		t.Errorf("switch off, trigger unread: chose %q, want %q as the game did", got, want)
+	}
+}
+
+// unreadTrigger drops the printed clause of the window's one stack item,
+// Obsessive Skinner's trigger, so the counter it puts is not read
+// (#10412) and the item releases held removal at its target as #6691
+// has it.
+func unreadTrigger(t *testing.T, in *aiseat.Input) {
+	t.Helper()
+	if len(in.View.StackItems) != 1 {
+		t.Fatal("window changed: want Skinner's trigger")
+	}
+	in.View.StackItems[0].AbilityText = ""
 }
 
 // TestBedevilGoesAtAnAttackerOnceDeclared is the same window with the
@@ -70,8 +90,9 @@ func TestBedevilGoesAtAnAttackerOnceDeclared(t *testing.T) {
 func TestBedevilIsCastWhenTheSwingFallsShort(t *testing.T) {
 	in := loadWindow(t, "10059-bedevil-before-combat")
 	in.View.Seats[bedevilSeat(t, in)].Life = 8
-	if got, want := decideLabel(t, DefaultConfig(), in), decideLabel(t, lethalSwingOff(), in); got != want {
-		t.Errorf("chose %q, want %q as with the switch off", got, want)
+	unreadTrigger(t, &in)
+	if got, want := decideLabel(t, DefaultConfig(), in), decideLabel(t, lethalSwingOff(), in); got != want || !strings.HasPrefix(got, bedevilAt) {
+		t.Errorf("chose %q, want %q as with the switch off, a Bedevil", got, want)
 	}
 }
 
@@ -90,6 +111,9 @@ func TestBedevilAnswersATriggerAtAnAttacker(t *testing.T) {
 		t.Fatal("window changed: want Skinner's trigger and the Dryad")
 	}
 	in.View.StackItems[0].Targets[0].ID = dryad
+	// A counter trigger releases nothing since #10412, so the item is one
+	// whose clause is not read.
+	unreadTrigger(t, &in)
 	if got, want := decideLabel(t, DefaultConfig(), in), decideLabel(t, lethalSwingOff(), in); got != want {
 		t.Errorf("chose %q, want %q as with the switch off", got, want)
 	}
