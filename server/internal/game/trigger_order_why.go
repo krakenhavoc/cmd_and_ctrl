@@ -165,7 +165,7 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 		return "The game can't tell whether the order of these triggers matters."
 	case TriggerOrderReasonBoardOpaque:
 		if w.card != "" {
-			return w.card + " could change how these triggers resolve."
+			return sentenceStart(w.card) + " could change how these triggers resolve."
 		}
 		return "Something in play could change how these triggers resolve."
 	case TriggerOrderReasonReactor:
