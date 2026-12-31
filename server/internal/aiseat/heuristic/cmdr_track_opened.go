@@ -71,7 +71,8 @@ func (p *Policy) commanderTrackOpened(st *state, o *SeatEval, picks []*protocol.
 			continue
 		}
 		toGo := st.commanderDamageLimit() - seat.CommanderDamage[c.InstanceID]
-		if toGo <= 0 {
+		if toGo <= 0 || p.reserveKeepsCommander(st, c, toGo) {
+			// cmdr_track_reserve.go (judged159): the reserve keeps it home.
 			continue
 		}
 		track := st.w.LifeCostValue(toGo, min(power, toGo))
