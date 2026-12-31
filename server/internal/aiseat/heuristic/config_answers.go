@@ -1253,6 +1253,12 @@ type AnswerConfig struct {
 	// keeps the flat OwnPermanentTarget, so the row is spent on the
 	// bot's own Arcane Signet as a mana sink.
 	RemovalRowsHarmOwn bool
+	// OwnAttachLossAtCard prices the loss of the bot's own Aura or
+	// Equipment on another player's permanent at no less than the card
+	// unattached (own_attach_loss.go, #10391: Seal of Cleansing at the
+	// bot's Martial Impetus on an opponent's Goldvein Hydra, a loss of
+	// 0.10). On in DefaultConfig; off in BaselineConfig.
+	OwnAttachLossAtCard bool
 	// OwnPickCounterRow prices a destroy or exile row whose cost removes a
 	// -1/-1 counter from its source (Wickerbough Elder), at a pick of the
 	// team's own destructible permanent, at that permanent's loss alone:
@@ -1815,6 +1821,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepEmperorBoardOnce = true
 	c.DestroyAnotherOnly = true
 	c.RemovalRowsHarmOwn = true
+	// #10391: the bot's Aura on an opponent's creature is a card lost.
+	c.OwnAttachLossAtCard = true
 	// #10065: nor for a -1/-1 counter its cost removes.
 	c.OwnPickCounterRow = true
 	// #7611: a vigilant bounce-off goes at the planeswalker.
@@ -2177,6 +2185,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SweepEmperorBoardOnce = false
 	c.DestroyAnotherOnly = false
 	c.RemovalRowsHarmOwn = false
+	c.OwnAttachLossAtCard = false
 	c.OwnPickCounterRow = false
 	c.WalkerBounceOff = false
 	c.FightRowsHarmOwn = false

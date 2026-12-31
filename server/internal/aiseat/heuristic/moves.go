@@ -3030,7 +3030,8 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 			// data119 (team_losses.go): the teammate's loss is the bot's.
 			if c := st.bf[t.ID]; c != nil && (c.Controller == st.me || (cfg.TeamLosses && st.mate(c.Controller))) {
 				// #7749: a tapped land it loses for good untaps next turn.
-				v -= st.permanentValue(untappedLoss(cfg, c))
+				// #10391 (own_attach_loss.go): an Aura on another's permanent.
+				v -= st.ownAttachLoss(cfg, untappedLoss(cfg, c))
 				continue
 			}
 			if c := st.graveyard[t.ID]; c != nil && c.Owner == controller {
