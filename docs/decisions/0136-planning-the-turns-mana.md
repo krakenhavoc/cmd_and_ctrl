@@ -1557,6 +1557,16 @@ The hold itself is #9818's `Config.SweepWaitsForMyUntap` (`sweep_hold.go`, a che
 
 **Tests.** `TestAutoTapPaysAncientTombsFullerRowBeforeATreasureUnderLantern` (`cards/effects/tests/a`) fails without the change. `TestAutoTapFullerRowStillCracksATreasureItCantReplace` is the guard: {3} from the Tomb and a Treasure still cracks it, and a plan that sacrifices nothing is unchanged.
 
+### Amendment 2026-12-31 (tap131): a held cards' retry sacrifices no more than the plan it replaces ([#10394](https://github.com/krakenhavoc/cmd_and_ctrl/issues/10394))
+
+**Why.** tap131's in-game audit (seed 1310213, turn 46) found Domri, Anarch of Bolas {1}{R}{G} paid with Rootbound Crag, Sol Ring and a Treasure, beside a Saproling that Brightcap Badger gives "{T}: Add {G}." The planner booked the Saproling, since a source that stays on the battlefield sorts before one the payment sacrifices (tap96). Then #6857's retry (`keepHeldCardsLocked`) took the Treasure's plan: it taps one mana creature fewer (#6690's `Keep`), and `heldThrift` counted the creature's granted tap (ADR 0093's last-resort tier) as used up, the same as a cracked Treasure. No held card was in hand.
+
+**What changes.** `heldThrift` also counts the permanents a plan sacrifices (`tapSource.Sacrifices`), and `noDearerThan` refuses a plan that sacrifices more than the one it replaces.
+
+**Never weaker or stronger.** It only adds a refusal to the held-card retries, so each of them keeps the first plan more often. The tiers, the candidates and the cost are unchanged. A creature's granted mana stays in the last-resort tier, and a Treasure is still cracked where nothing else pays. Manual tapping is untouched.
+
+**Tests.** `TestAutoTapTapsAGrantedSaprolingBeforeCrackingATreasure` (`cards/effects/tests/a`) fails without the change. `TestAutoTapStillCracksATreasureTheGrantedSaprolingCantReplace` is the guard: without Sol Ring the Crag, the Saproling and the Treasure are all needed.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
