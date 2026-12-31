@@ -34,7 +34,7 @@ func TestInterveningIfRowsDeclareTheirCondition(t *testing.T) {
 		{"Ginger, Queen of Sweets", "5ea93956-085d-409b-bd95-dd669fa69eeb", game.FootprintCondMonarch},
 		{"Inventors' Fair", "91d4a5fe-fd6d-4b14-a63f-61b4d0ecd9c4", game.FootprintCondBoard},
 		{"Lux Artillery", "cbd76b22-d04e-48e7-bcab-c7f5466d67d8", game.FootprintCondBoard},
-		{"Padeem, Consul of Innovation", "0c7ba712-6a99-4d2f-9242-a2163a11f69c", game.FootprintCondBoard},
+		{"Padeem, Consul of Innovation", "0c7ba712-6a99-4d2f-9242-a2163a11f69c", game.FootprintCondGreatestArtifact}, // #10049
 		{"Runaway Steam-Kin", "eb414a8f-566f-4635-80a1-77b2e18ac8dc", game.FootprintCondSource},
 		{"Satoru, the Infiltrator", "7555c429-5f2d-4171-b6b0-8e3c8da7f314", game.FootprintCondBoard},
 		{"Faramir, Field Commander", "adeed5e8-9019-4740-83ea-67dcd754e194", game.FootprintCondCreatureDied},

@@ -35,6 +35,12 @@ func (g *Game) addArtifactReadLocked(a *triggerAccess) {
 // Caller must hold g.mu.
 func (g *Game) changesArtifactsOfLocked(a *triggerAccess, p uuid.UUID, statics func() layerStatics) bool {
 	joins := func(e footprintEntry) bool { return e.controller == p && e.mayBeArtifact(false) }
+	if !a.grantsTypes && !a.rules && !a.pumpRules && tapsPumpsAndHitsOnly(a) && a.life[p] == 0 {
+		// Tapping a permanent changes its status, not its characteristics
+		// (CR 110.5), a +X/+0 pump is layer 7c and kills nothing, and
+		// damage to another player moves none of p's artifacts (#10321).
+		return false
+	}
 	if a.grantsTypes || a.rules || a.pumpRules || !pumpsAndConditionsOnly(a) {
 		return a.grantsTypes || g.countMayChangeLocked(a, statics, true, joins)
 	}
@@ -52,6 +58,22 @@ func (g *Game) changesArtifactsOfLocked(a *triggerAccess, p uuid.UUID, statics f
 		}
 	}
 	return g.countMayChangeLocked(&rest, statics, true, joins)
+}
+
+// tapsPumpsAndHitsOnly reports an item whose every step is a
+// FootprintTapSubtypePumpAndHitAttacked step (Myr Battlesphere's attack,
+// #10321): it taps creatures, pumps its source's power and damages the
+// player its source attacks, and does nothing else.
+func tapsPumpsAndHitsOnly(a *triggerAccess) bool {
+	if len(a.steps) == 0 {
+		return false
+	}
+	for _, s := range a.steps {
+		if s.Kind != FootprintTapSubtypePumpAndHitAttacked {
+			return false
+		}
+	}
+	return true
 }
 
 // pumpsAndConditionsOnly reports an item whose every step is a

@@ -12576,3 +12576,61 @@ watches damage.", "Hornet Nest watches damage."; the played-out positions give t
 orders, `k8089Same`), `game/damage_named_recipient_10403_test.go` and `game/board_opaque_names_source_10406_test.go`.
 
 **Back-out.** Removing the enrage declaration, `emitDamageTo` and the three tax kinds brings the prompts back.
+
+## Amendment 2026-12-31 (hundred and seventy-seventh) — Myr Battlesphere's attack is a declared step, and Padeem's "if" reads only the artifacts (#10321, #10049) · Accepted · S75
+
+trig199's audit (199200 turn 6) and trig204's replay (199004 turns 9–12) asked "The game can't yet compare Myr
+Battlesphere's trigger with the others" beside Pyreswipe Hawk's pump, Aetherstorm Roc's energy and Voice of Victory's
+mobilize. The attack trigger ("you may tap X untapped Myr you control. If you do, this creature gets +X/+0 until end of
+turn and deals X damage to the player or planeswalker it's attacking") was a closure.
+
+It is now `effects.MyrBattlesphereAttack`, a declared step, `FootprintTapSubtypePumpAndHitAttacked` (Subtype "Myr", as
+the source's text names it, CR 612.2). The keyed pick (`choose-cards/myr-battlesphere-tap`) keeps its key.
+
+- **The pick.** The controller chooses any number of untapped Myr as it resolves, so the item is optional and picks
+  (`optionalOrderShows`): an item that shows that player a hidden card first, or decides something itself, keeps the
+  prompt.
+- **The Myr.** Every Myr creature the controller controls is read, and every untapped one is written (it may be
+  tapped). The set is read too (`subtypeReads`): a creature that may be a Myr entering under that player, or a type
+  grant, asks. A static on the board that could change card types, or give the subtype, refuses the step.
+- **The pump and the damage.** The source is pumped, as `FootprintPumpSource` is. The attacked player is declared to
+  lose one life for each untapped Myr, the worst case. An attack on a planeswalker or a battle, a player who has left,
+  or a source whose damage does more than cost life is refused.
+- **Artifact reads.** An item made only of this step changes no artifact's card types or mana value: a tap changes a
+  status, not a characteristic (CR 110.5), and a +X/+0 pump is layer 7c. So `changesArtifactsOfLocked` reads it past,
+  unless the item damages the reading item's controller. Pyreswipe Hawk's pump, which reads its controller's artifacts,
+  is set aside beside it.
+
+**Padeem's "if"** (#10049; trig154's audit, 154204 turn 9: Thopter Spy Network's upkeep Thopter beside Padeem, Consul
+of Innovation's draw). "If you control the artifact with the greatest mana value or tied for the greatest mana value"
+was a `CondBoard`, a read of the whole battlefield, so any token asked. It is now `effects.CondGreatestArtifact`, declared
+as `FootprintCondGreatestArtifact`: the artifacts on the battlefield, any player's, their mana values and controllers.
+Another item changes the answer only if it can change an artifact (a write, a counter, a leave, a control change), or
+puts onto the battlefield an artifact that could top the greatest mana value, or tie it under the reading item's
+controller while that player ties nothing now (`changesGreatestArtifactLocked`, `countMayChangeLocked`'s question). A
+token whose mana value isn't known, a card put onto the battlefield, any entry while no artifact is on the battlefield,
+and any entry while a static could change card types, are read as able to. A pump until end of turn of a non-artifact
+is read past, as for `FootprintCondArtifacts`. A player who could leave the game takes artifacts with them, so the read
+joins the elimination rule's list.
+
+**The scan.** `TestATriggerThatAsksAboutItsEventsObjectRecordsIt` follows a method by its receiver type, not its name:
+`MyrBattlesphereAttack.Apply` asks about its event's target, and every primitive's method is called `Apply`.
+
+### What still asks
+
+- Padeem beside an item that destroys, bounces or changes an artifact, or makes an artifact token of unknown or
+  greater mana value, or one that ties under Padeem's controller when that player ties nothing.
+- Two Battlespheres attacking together: they pick among the same Myr.
+- A Myr entering under the controller, an untap of a tapped Myr, or a type grant in the batch.
+- A draw, scry or other hidden card shown to the controller before the pick.
+
+### Tests
+
+`effects/tests/to/trigger_independence_myr_battlesphere_10321_test.go` (the Hawk batch fails on develop `0d3a5a3fd` with
+"can't yet compare Myr Battlesphere's trigger"; on the branch it settles with both Myr tapped, the Battlesphere at 6
+power and the attacked player down 2) and the conformance case `MyrBattlesphereAttack`;
+`effects/tests/to/trigger_independence_padeem_thopter_10049_test.go` (fails on develop with "Padeem's trigger
+checks its \"if\" again as it resolves"; `TestInterveningIfRowsDeclareTheirCondition` now expects the new condition), `game/greatest_artifact_footprint_10049_test.go` and the
+conformance case `If:greatestArtifact`.
+
+**Back-out.** Returning the Battlesphere's row to its closure, or Padeem's to a `CondBoard`, brings each prompt back.
