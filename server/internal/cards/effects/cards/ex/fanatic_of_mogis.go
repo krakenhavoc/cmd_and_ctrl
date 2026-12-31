@@ -27,7 +27,9 @@ func init() {
 		Name:         "Fanatic of Mogis",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Fanatic of Mogis — damage to each opponent equal to your devotion to red", effects.B36DamageEachOpponentForDevotionToRed),
+			// #10346 (trig201's audit, row 8): a declared step, so the
+			// trigger-order check can read it (it was a closure).
+			effects.WhenThisEnters("Fanatic of Mogis — damage to each opponent equal to your devotion to red", effects.Do(effects.DamageEachOpponentForDevotion{Color: "R"})),
 		},
 	})
 }

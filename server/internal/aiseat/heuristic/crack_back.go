@@ -177,6 +177,8 @@ func (p *Policy) crackTheirs(st *state, opp string, home []*protocol.CardView, s
 	// #7692, #7546: grown before they attack (crack_back_combat.go,
 	// crack_back_growth.go).
 	theirs = p.grownAttackers(st, opp, theirs)
+	// #10363 (crack_attack_tokens.go): with the tokens its attack rows make.
+	theirs = st.withAttackTokensOnly(opp, theirs)
 	// #8716 (crack_back_tappers.go): what its tap rows tap can't block.
 	return p.tappedHome(st, opp, theirs, home)
 }

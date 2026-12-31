@@ -30,6 +30,15 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // punisherSureCrack is the name of the opponent whose unblockable swing
 // the firing gifts puts the bot in reach of, or "" when there is none.
 func (p *Policy) punisherSureCrack(st *state, gifts map[string]*giftAmounts, atk *protocol.CardView, def *SeatEval) string {
+	return p.punisherSureCrackOf(st, gifts, func(b *protocol.CardView) bool {
+		return b.InstanceID == atk.InstanceID && !hasKeyword(atk, "vigilance")
+	}, def)
+}
+
+// punisherSureCrackOf is punisherSureCrack with gone naming the creatures
+// that leave home: the attacker, or the whole push (#10353,
+// attack_punisher_push.go).
+func (p *Policy) punisherSureCrackOf(st *state, gifts map[string]*giftAmounts, gone func(*protocol.CardView) bool, def *SeatEval) string {
 	if !p.cfg.PunisherSureCrack || st.view == nil || st.myEval == nil || st.myEval.CantLoseLife || st.teamOpponents() || p.ownTurnNext(st) {
 		return ""
 	}
@@ -53,7 +62,7 @@ func (p *Policy) punisherSureCrack(st *state, gifts map[string]*giftAmounts, atk
 	}
 	var home []*protocol.CardView
 	for _, b := range homeBlockers(st) {
-		if b.InstanceID != atk.InstanceID || hasKeyword(atk, "vigilance") {
+		if !gone(b) {
 			home = append(home, b)
 		}
 	}

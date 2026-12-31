@@ -937,6 +937,30 @@ when its life gain at the offered X keeps the bot alive through that
 damage: current0 had died at 1 life holding Revelation for 3 against a 3/3
 (52014 A). `BaselineConfig()` turns both off; `heuristic-noattackersave`
 and `heuristic-nolifesave` seat today's heuristic without one.
+The owner's call on #7089 (2026-12-22) kept the declare attackers step
+unread while one of the bot's untapped creatures could still block: it
+blocks first and keeps the card.
+
+**Amended 2026-12-30 (#10348, owner decision): a big hit counts before
+blocks** (`AttackerRemovalBigHit`, `attacker_big_hit.go`). In seed
+15840000 (judged158's table F4, round 12) the bot on 18, with Ulalek
+(2/5) untapped, cast Beast Within at an attacking Experiment Twelve and
+took 15 trample from Worldspine Wurm, whose kill was priced below zero
+(its three 5/5 death tokens); a 6-counter Walking Ballista pinged the
+rest. Now, in an opponent's declare attackers step with a blocker at
+home, removal at an attacker is credited with the combat damage it stops
+when that damage is lethal or at least 40% of the bot's life (the share
+of #10137's Shredder chump, `BlockHalverChumpShare`). The damage is read
+after the bot's best blocks (each untapped creature blocks the attacker
+it stops the most from, one blocker each, none on a menace attacker).
+A kill that turns lethal damage into damage the bot survives gets
+`shieldLethalSave` plus the life it keeps on the evaluation's curve
+(`Weights.LifeCostValue`); a big hit short of lethal gets the curve's
+price alone; one the bot dies to either way gets nothing. Lethal counts
+the opponents' ping reach on the board (`opponentPingReach`: a
+Ballista's counters). Smaller hits keep #7089's rule.
+`heuristic-without:AttackerRemovalBigHit` seats today's heuristic
+without it.
 With `LifeSaveReadsStack` (#7087, `stack_life_save.go`) the loss that
 life gain must outlive also counts what opponents' items on the stack
 declare at the bot: a targeted entry's damage or life loss at its X, and

@@ -78,7 +78,9 @@ func (st *state) raceCrackOthers(def *SeatEval, swing []*protocol.CardView, ans 
 			theirs = append(theirs, c)
 		}
 		theirs = st.grownTeam(o.ID, theirs)
-		crack += crackBackPower(st, theirs, home) + st.attackTriggerCrack(theirs) // #10156
+		crack += st.attackTriggerCrack(theirs)     // #10156
+		theirs = st.withAttackTokens(o.ID, theirs) // #10363
+		crack += crackBackPower(st, theirs, home)
 	}
 	return crack
 }

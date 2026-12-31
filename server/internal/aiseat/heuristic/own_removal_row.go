@@ -49,6 +49,10 @@ func removalRowLabel(label string) bool {
 // src is a removal pick its row declares nothing for, so that a pick of
 // the bot's own permanent is harm (Config.RemovalRowsHarmOwn).
 func (p *Policy) removalRowHarmsOwn(src *protocol.CardView, index int, t targetRef) bool {
+	// data190 (exchange_row.go): and a row that exchanges control.
+	if p.exchangeRowHarmsOwn(src, index, t) {
+		return true
+	}
 	if !p.cfg.RemovalRowsHarmOwn || t.Mode != 0 {
 		return false
 	}

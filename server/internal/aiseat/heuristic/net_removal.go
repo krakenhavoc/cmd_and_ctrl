@@ -129,6 +129,10 @@ func (p *Policy) salvagesDoomed(st *state, c *protocol.CardView) bool {
 	if !p.cfg.SalvageDoomedOwn || c == nil || !st.doomedOnStack(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack) {
 		return false
 	}
+	if p.bounceOnlyDoom(st, c) {
+		// #10366 (salvage_bounce.go): a bounce keeps the card.
+		return false
+	}
 	items := st.view.StackItems
 	for i := range items {
 		it := &items[i]
