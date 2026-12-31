@@ -171,6 +171,17 @@ func TestOnePreventAllShieldIsAppliedFirst(t *testing.T) {
 	small.AppliesTo = func(ev *ReplacementEvent, _ *Game, _ *Card) bool {
 		return ev.Kind == RepEventDamage && ev.DamageAmount > 0 && ev.DamageAmount <= 3
 	}
+	// #10376: a shield with an additional effect (Nine Lives) beside a
+	// partial prevention still asks, and so does a partial prevention
+	// with an additional effect, a budget or a redirection of its own.
+	rider := preventAll()
+	rider.Then = BodyRef{key: "probe/then"}
+	partialRider := damageChange(ModifyHalve())
+	partialRider.Prevention, partialRider.Then = true, BodyRef{key: "probe/then"}
+	partialBudget := damageChange(ModifyHalve())
+	partialBudget.Prevention, partialBudget.BudgetPerTurn = true, 1
+	preventOne := damageChange(ModifyPrevent(1))
+	preventOne.Prevention = true
 	atFour := damageChange(ReplacementModification{})
 	atFour.AppliesTo = func(ev *ReplacementEvent, _ *Game, _ *Card) bool {
 		return ev.Kind == RepEventDamage && ev.DamageAmount >= 4
@@ -186,8 +197,16 @@ func TestOnePreventAllShieldIsAppliedFirst(t *testing.T) {
 		{"a doubler and an adder", 3, []ReplacementEffect{double, preventAll(), damageChange(ModifyAdd(2))}, 0},
 		{"a halving that leaves some", 2, []ReplacementEffect{half, preventAll()}, 0},
 		{"a halving that leaves none", 1, []ReplacementEffect{half, preventAll()}, 1},
-		{"a partial prevention", 4, []ReplacementEffect{partial, preventAll()}, 1},
-		{"a doubler and a partial prevention", 4, []ReplacementEffect{double, partial, preventAll()}, 1},
+		{"a partial prevention", 4, []ReplacementEffect{partial, preventAll()}, 0},
+		{"a partial prevention that leaves none", 1, []ReplacementEffect{partial, preventAll()}, 0},
+		{"a doubler and a partial prevention", 4, []ReplacementEffect{double, partial, preventAll()}, 0},
+		{"a doubler and a partial prevention that leaves none", 1, []ReplacementEffect{double, partial, preventAll()}, 0},
+		{"two partial preventions", 3, []ReplacementEffect{partial, preventOne, preventAll()}, 0},
+		{"a partial prevention beside a shield with a rider", 4, []ReplacementEffect{partial, rider}, 1},
+		{"a partial prevention with a rider", 4, []ReplacementEffect{partialRider, preventAll()}, 1},
+		{"a partial prevention with a budget", 4, []ReplacementEffect{partialBudget, preventAll()}, 1},
+		{"a partial prevention and a redirection", 4, []ReplacementEffect{partial, redirect, preventAll()}, 1},
+		{"a partial prevention and no shield", 4, []ReplacementEffect{partial, double}, 1},
 		{"two shields", 3, []ReplacementEffect{preventAll(), preventAll()}, 1},
 		{"two shields and a doubler", 3, []ReplacementEffect{preventAll(), double, preventAll()}, 1},
 		{"a redirection", 3, []ReplacementEffect{redirect, preventAll()}, 1},

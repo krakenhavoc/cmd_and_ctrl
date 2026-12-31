@@ -242,3 +242,57 @@ func TestAShieldWhoseOrderMattersStillAsks(t *testing.T) {
 		})
 	}
 }
+
+// #10376 (the owner's call): Take the Bait prevents all of the damage and
+// does nothing more, and Gisela's halving does nothing more either. Every
+// order prevents it all, and only the credit differs, which nothing reads,
+// so the shield goes first and nothing is asked. A charged shield, a
+// redirection and a CR 615.13 watcher still ask; Nine Lives beside Gisela
+// is TestAShieldWhoseOrderMattersStillAsks.
+func TestTakeTheBaitBesideGisela(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		mine   []string
+		shield effects.PreventDamageFromSource
+		amount int
+		asked  bool
+	}{
+		{"Take the Bait", []string{"Gisela, Blade of Goldnight"}, effects.PreventDamageFromSource{}, 3, false},
+		{"Take the Bait, 1 damage", []string{"Gisela, Blade of Goldnight"}, effects.PreventDamageFromSource{}, 1, false},
+		{"Take the Bait under Torbran", []string{"Gisela, Blade of Goldnight", "Torbran, Thane of Red Fell"}, effects.PreventDamageFromSource{}, 3, false},
+		{"a charged shield", []string{"Gisela, Blade of Goldnight"}, effects.PreventDamageFromSource{Amount: 3}, 4, true},
+		{"a redirection", []string{"Gisela, Blade of Goldnight", "Palisade Giant"}, effects.PreventDamageFromSource{}, 3, true},
+		{"a watcher", []string{"Gisela, Blade of Goldnight", "Selfless Squire"}, effects.PreventDamageFromSource{}, 3, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			for _, n := range tc.mine {
+				id := seedReplacementCard(t, g, n, me.ID)
+				if n == "Palisade Giant" { // it must be able to be dealt damage
+					c := effectstest.FindBattlefieldCardForTest(g, id)
+					c.TypeLine, c.Power, c.Toughness, c.PrintedPTKnown = "Creature — Giant Soldier", 2, 7, true
+				}
+			}
+			bear := redBear(g, opp.ID)
+			g.WithWriteLock(func() {
+				item := &game.StackItem{Controller: me.ID, SourceCardID: uuid.New(), Label: "Take the Bait"}
+				shield := tc.shield
+				shield.Protect = effects.ShieldYouAndYourPermanents("planeswalker")
+				if err := shield.Apply(effects.NewContext(g, item)); err != nil {
+					t.Fatal(err)
+				}
+			})
+			life := me.Life
+			if err := g.DealDamageToPlayerForEffect(bear, me.ID, tc.amount); err != nil {
+				t.Fatal(err)
+			}
+			if asked := openOrder(g) != nil; asked != tc.asked {
+				t.Fatalf("order prompt %v, want %v (%d damage)", asked, tc.asked, life-me.Life)
+			}
+			if !tc.asked && me.Life != life {
+				t.Errorf("%d damage dealt, want 0", life-me.Life)
+			}
+		})
+	}
+}
