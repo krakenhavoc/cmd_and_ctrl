@@ -95,9 +95,16 @@ func (p *Policy) xLifeOffer(st *state) func(c *protocol.CardView, lo, hi int) []
 			if !isCreature(c) {
 				continue
 			}
-			if t := effectiveToughness(c); t > 0 && !seen[t] {
-				seen[t] = true
-				toughness = append(toughness, t)
+			// data197: and the toughness itself. A creature with
+			// damage marked dies to its toughness less the damage, but
+			// the sweep's price (sweepShare) reads a -X/-X kill against
+			// the toughness, so with the smaller X alone a damaged 7/8
+			// looked like it lived through every X but the cap.
+			for _, t := range []int{effectiveToughness(c), c.Toughness} {
+				if t > 0 && !seen[t] {
+					seen[t] = true
+					toughness = append(toughness, t)
+				}
 			}
 		}
 	}
