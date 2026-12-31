@@ -141,14 +141,36 @@ func bareModeCardPurpose(c *protocol.CardView, cp castParams, t targetRef) *prot
 // Signet priced +3.80 (judged-854d4654-624-s1): the pick is not held as
 // removal at an opponent's permanent is, so it won the window, and
 // atBestPick then cast the held card at Twilight Prophet over Cultivate.
+//
+// A pick of a beneficial clause at the bot's own permanent rides along
+// (#10392): Ruinous Intrusion's counters go on the bot's creature whatever
+// it exiles, so with its only artifact or enchantment the bot's own Sol
+// Ring the spell's removal does nothing for it, and the proxy priced the
+// discovered cast +0.80 over keeping the card. Its pick there is still
+// priced at the flat own-target bonus.
 func (p *Policy) onlyRemovesOwn(st *state, card *protocol.CardView, cp castParams, targets []targetRef) bool {
 	if !p.cfg.OwnRemovalKeepsNoProxy || len(targets) == 0 {
 		return false
 	}
+	removes := false
 	for _, t := range targets {
-		if !p.castRemovesOwn(st, card, cp, t) {
+		if p.castRemovesOwn(st, card, cp, t) {
+			removes = true
+			continue
+		}
+		if !p.ownBeneficialPick(st, card, cp, t) {
 			return false
 		}
 	}
-	return true
+	return removes
+}
+
+// ownBeneficialPick reports whether pick t of a cast is a beneficial
+// clause's pick of a permanent of the bot's own (#10392).
+func (p *Policy) ownBeneficialPick(st *state, card *protocol.CardView, cp castParams, t targetRef) bool {
+	if t.Kind != "card" || !castBeneficial(card, cp, t) {
+		return false
+	}
+	bc := st.bf[t.ID]
+	return bc != nil && st.countsAsMine(bc)
 }
