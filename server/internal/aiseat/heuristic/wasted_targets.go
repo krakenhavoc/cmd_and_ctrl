@@ -128,6 +128,12 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 			waste += (1 - indestructibleShare) * v
 			continue
 		}
+		// #10371 (removal_saver.go): its controller's untapped Mother of
+		// Runes shields it in response.
+		if p.saverShields(st, card, st.bf[t.ID]) {
+			waste += v
+			continue
+		}
 		all = false
 	}
 	if all || repeats > 0 {
