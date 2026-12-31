@@ -19,6 +19,9 @@ var devotionBonusSources = map[string]int{}
 // to every colour and every combination of colours by n (CR 700.5).
 func RegisterDevotionBonus(oracleID string, n int) {
 	devotionBonusSources[oracleID] = n
+	// The trigger-order check refuses a devotion-sized step beside one
+	// (#10346).
+	game.RegisterDevotionBonus(oracleID)
 }
 
 // DevotionBonusFor is the amount the permanents `controller` controls add to

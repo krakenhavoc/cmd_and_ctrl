@@ -50,18 +50,10 @@ func init() {
 		Purpose:      game.Purpose{Lands: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.WhenThisEnters("Solemn Simulacrum — search for a basic land", func(g *game.Game, item *game.StackItem) error {
-				return effects.SearchLibrary{
-					Player:        item.Controller,
-					Predicate:     effects.B30IsBasicLandCard,
-					Dest:          game.ZoneBattlefield,
-					Limit:         1,
-					Reveal:        true,
-					Shuffle:       true,
-					TappedOnEntry: true,
-					Reason:        "Solemn Simulacrum — a basic land",
-				}.Apply(effects.NewContext(g, item))
-			}), "Solemn Simulacrum — search for a basic land?"),
+			// #10346 (trig201's audit, row 4): the declared search, so the
+			// trigger-order check can read it (it was a closure).
+			effects.Optional(effects.WhenThisEnters("Solemn Simulacrum — search for a basic land",
+				effects.Do(effects.MaySearchBasicLandTapped{Reason: "Solemn Simulacrum — a basic land", Asked: true})), "Solemn Simulacrum — search for a basic land?"),
 			// "When Solemn Simulacrum dies, you may draw a card."
 			// S19 sub-PR 4 wires the dies half onto the LTB harvester
 			// (cardDied gates graveyard-only — a bounced/exiled Solemn

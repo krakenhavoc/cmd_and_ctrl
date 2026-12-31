@@ -91,6 +91,11 @@ func (g *Game) addReturningEntryRowsLocked(a *triggerAccess, t *StackItem, c Car
 	rows := triggersOf(&c)
 	for i := range rows {
 		r := &rows[i]
+		if graveyardOnlyRow(r) {
+			// It works only while its card is in a graveyard, and the card
+			// is on the battlefield now (Bloodghast's landfall, #10346).
+			continue
+		}
 		if !triggerWatches(r.Watches, EventETB) {
 			// It can't trigger on the card's own entry (#8743).
 			if !addReturningWatchRowLocked(a, r) {
@@ -294,4 +299,10 @@ func (g *Game) diesReturnStepLocked(a *triggerAccess, t *StackItem, c Card, coun
 		a.emit(EventCounterPlaced)
 	}
 	return g.addReturningEntryRowsLocked(a, t, c)
+}
+
+// graveyardOnlyRow reports a row that functions only from a graveyard
+// (CR 113.6k): Bloodghast's "return this card from your graveyard".
+func graveyardOnlyRow(r *TriggeredAbility) bool {
+	return len(r.Zones) == 1 && r.Zones[0] == ZoneGraveyard
 }

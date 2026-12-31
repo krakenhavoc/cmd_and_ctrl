@@ -165,6 +165,12 @@ type AnswerConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nosalvage`.
 	SalvageDoomedOwn bool
+	// SalvageSkipsBounce keeps SalvageDoomedOwn off a nontoken permanent
+	// that the stack only returns to its owner's hand (#10366,
+	// salvage_bounce.go): the card is not lost, and Rapid Hybridization at
+	// the bot's own Craterhoof Behemoth under Cyclonic Rift trades it for a
+	// 3/3. Off (the baseline) a bounce dooms it as removal does.
+	SalvageSkipsBounce bool
 	// SalvageNetsDoomReturn prices SalvageDoomedOwn's salvage at its
 	// return less what the dooming spell on the stack would give the bot
 	// back: Pongify under Generous Gift swaps an Elephant for an Ape
@@ -1890,6 +1896,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceEdictEngines = true
 	// #7206: Pongify at its own creature the stack already takes.
 	c.SalvageDoomedOwn = true
+	// #10366: not under a bounce, which keeps the card.
+	c.SalvageSkipsBounce = true
 	// data86: and not under a removal that gives as much back.
 	c.SalvageNetsDoomReturn = true
 	// #9880: and not under a trigger or activation that gives as much back.
@@ -2211,6 +2219,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalDropsSpentRows = false
 	c.PriceEdictEngines = false
 	c.SalvageDoomedOwn = false
+	c.SalvageSkipsBounce = false
 	c.SalvageNetsDoomReturn = false
 	c.SalvageNetsAbilityReturn = false
 	c.SalvageReadsOwnSalvage = false

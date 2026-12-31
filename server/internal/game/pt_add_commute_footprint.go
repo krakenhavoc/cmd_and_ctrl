@@ -80,7 +80,7 @@ func ptAddsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
 func fixedPlayerDamageStep(s FootprintStep) bool {
 	switch s.Kind {
 	case FootprintDamageEachOpponent:
-		return !s.AmountFromSourcePower
+		return !s.AmountFromSourcePower && s.AmountFromDevotion == ""
 	case FootprintDamageController, FootprintDamageAttackedPlayer, FootprintDamageTargetPlayer:
 		return true
 	}

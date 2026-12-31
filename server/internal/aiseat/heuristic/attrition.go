@@ -437,7 +437,8 @@ func (st *state) afterWait() (*state, bool) {
 				theirs = append(theirs, c)
 			}
 		}
-		crack += crackBackPower(st, st.grownTeam(o.ID, theirs), home)
+		// #10363 (crack_attack_tokens.go): with its attack tokens.
+		crack += crackBackPower(st, st.withAttackTokens(o.ID, st.grownTeam(o.ID, theirs)), home)
 	}
 	if crack >= st.myEval.Life {
 		return nil, false

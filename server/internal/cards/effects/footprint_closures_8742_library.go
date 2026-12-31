@@ -145,6 +145,11 @@ var mayDrawThenDiscardUnlessEnteredAnswer = MayYes("confirm/moon-circuit-hacker-
 // prompt's banner. Its footprint is game.FootprintMaySearchBasicLandTapped.
 type MaySearchBasicLandTapped struct {
 	Reason string
+	// Asked marks a row whose "you may" was already asked as the trigger
+	// was put on the stack (effects.Optional, ADR 0018: Solemn Simulacrum,
+	// #10346), so the search itself doesn't offer to decline it again. A
+	// search for a basic land card can still find nothing (CR 701.23b).
+	Asked bool
 }
 
 func (s MaySearchBasicLandTapped) Apply(ctx *Context) error {
@@ -154,7 +159,7 @@ func (s MaySearchBasicLandTapped) Apply(ctx *Context) error {
 		Dest:          game.ZoneBattlefield,
 		Limit:         1,
 		TappedOnEntry: true,
-		Optional:      true,
+		Optional:      !s.Asked,
 		Shuffle:       true,
 		Reason:        s.Reason,
 	}.Apply(ctx)

@@ -88,6 +88,14 @@ type LethalConfig struct {
 	// AttackPunishers. Off (the zero value) the push sends the attacker
 	// whenever its kill still needs it.
 	PunisherSureCrack bool
+	// PunisherPushCut decides at the start of an all-in push whether
+	// AttackPunishers' gate would stop it at an opponent's attack-count
+	// trigger (#10353, attack_punisher_push.go): a kill that needs
+	// Aurelia, the Law Above's fifth attacker, whose firing the gate
+	// refuses, is no push, and its attackers are priced as ordinary
+	// attacks. Off (the zero value) the push declares four attackers at
+	// all-in prices and the gate keeps the fifth home.
+	PunisherPushCut bool
 	// PushReadsPunisherGain has the all-in kill count the life the
 	// defender's own attack-count trigger gains it (#3615 bot315,
 	// push_punisher_gain.go): five attackers at Aurelia's controller on 6
@@ -260,6 +268,11 @@ type LethalConfig struct {
 	// BaselineConfig and as the arena's
 	// `heuristic-without:OpensCommanderTrack`.
 	OpensCommanderTrack bool
+	// OpenedTrackMeetsReserve has OpensCommanderTrack open nothing for a
+	// commander the attack reserve keeps home (cmdr_track_reserve.go,
+	// #3615 judged159). On in DefaultConfig; off in BaselineConfig and as
+	// the arena's `heuristic-without:OpenedTrackMeetsReserve`.
+	OpenedTrackMeetsReserve bool
 	// KillWipeLast casts a kill line's sweep of the bot's own creatures
 	// after its other spells, and counts no cast payoff of a creature it
 	// removes for a spell after it (lethal_search.go, #6610: closeout1's
@@ -813,6 +826,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.SweepFinishesDamage = true
 	c.PunisherKill = true
 	c.PunisherSureCrack = true
+	c.PunisherPushCut = true
 	c.PushReadsPunisherGain = true
 	// #6594: Overrun and Craterhoof are priced by the kill they make.
 	c.PriceFinishers = true
@@ -854,6 +868,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.SweepAfterKillActivated = true
 	// #7715: removing Aurelia opens Valgavoth's commander hit.
 	c.OpensCommanderTrack = true
+	// judged159: but not for a commander the reserve keeps home.
+	c.OpenedTrackMeetsReserve = true
 	// #6610: a kill line's own wipe goes last.
 	c.KillWipeLast = true
 	// #10083: a kill that leaves the game going yields to a bigger wipe.
@@ -1028,6 +1044,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.NextKillFirst = false
 	c.CommanderTrackFocus = false
 	c.PunisherKill = false
+	c.PunisherPushCut = false
 	c.PushReadsPunisherGain = false
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
@@ -1052,6 +1069,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepAfterKillTokens = false
 	c.SweepAfterKillActivated = false
 	c.OpensCommanderTrack = false
+	c.OpenedTrackMeetsReserve = false
 	c.KillWipeLast = false
 	c.KillYieldsToWipe = false
 	c.ForcedDrawKills = false

@@ -1547,6 +1547,16 @@ On the first deal, run with the bound widened to two more taps (test run only), 
 
 The hold itself is #9818's `Config.SweepWaitsForMyUntap` (`sweep_hold.go`, a check in `holdsRemovalUnless` beside #6596's held removal, not a plan member), with its other releases unchanged: the bot's upkeep, draw step and own combat; an opponent's stack item aimed at something it takes; and, before the bot's attack, a swing it makes lethal. ADR 0136's member rule ("removal is never held") is unchanged. All three switches are on in `DefaultConfig()` and off in `BaselineConfig()`.
 
+### Amendment 2026-12-31 (tap130): an added row does not make a payment dearer ([#10361](https://github.com/krakenhavoc/cmd_and_ctrl/issues/10361))
+
+**Why.** tap130's in-game audit (seed 1301104, turn 48) found Horizon Stone {5} paid with Thran Dynamo, Ancient Tomb and a Treasure while Chromatic Lantern, already tapped, gave the Tomb a painless "{T}: Add one mana of any color". The passes book each permanent once, cheapest tier first, so the Tomb's granted one was booked, its own {C}{C} was never weighed again, and the last mana came from the sacrifice tier. Without Lantern the same board pays with the Dynamo and the Tomb's {C}{C} and keeps the Treasure, the tiers' order (life before a sacrifice). The later retries kept the first plan because the other spends life the first did not (`heldThrift`).
+
+**What changes.** `fullerRowForSacrificeLocked` (`autotap_fuller_row.go`) runs on a finished top-up plan that sacrifices a source the spell did not ask for and taps another permanent for less than a row of its own that sacrifices nothing makes. It solves the cost once more over the permanents the plan already taps, every row of each, with the sacrificed sources left out, and takes that plan when it taps no more permanents.
+
+**Never weaker or stronger.** Ordering only: the same cost from rows of a subset of the same permanents, so no held card loses a source; no card from hand, energy, once-a-turn ability or other sacrifice is booked; the solver's life budget (`painBudgetFor`) still bounds the life; a caller's locks and exclusions stay excluded; and the payer carries a changed plan out on a clone first (`planFundsLocked`). What 2 life is worth against a Treasure in general is not changed. Manual tapping is untouched.
+
+**Tests.** `TestAutoTapPaysAncientTombsFullerRowBeforeATreasureUnderLantern` (`cards/effects/tests/a`) fails without the change. `TestAutoTapFullerRowStillCracksATreasureItCantReplace` is the guard: {3} from the Tomb and a Treasure still cracks it, and a plan that sacrifices nothing is unchanged.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
