@@ -23,6 +23,18 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // discard, an exile, a crew, energy, loyalty) is left alone, and so is one
 // whose timing is closed. A tapped or summoning-sick creature still pays a
 // row with no {T}.
+//
+// bot393 (Config.WasteAtSelfSacrifice): only a row its controller would
+// cash in anyway counts, one whose purpose is not a defence. A row that
+// declares protect, survive or sac_outlet (Whisperwood Elemental's
+// "Sacrifice this creature: … gain 'When this creature dies, manifest
+// …'", an answer to a sweep) does nothing for its controller against one
+// removal: sacrificed in response, the creature is gone all the same, so
+// the removal still takes it. Counting it as waste cost the suite's
+// removal-timing-975d1fb8-1772-s2, where Swords to Plowshares at
+// Whisperwood is the price the hold keeps. Sakura-Tribe Elder's row
+// declares a land (value): that sacrifice is the card's point, and the
+// removal takes nothing its controller would not give up.
 
 // selfSacrificeDodges reports whether target c of a cast is an opponent's
 // creature with a "Sacrifice this" row its controller can activate now in
@@ -52,6 +64,9 @@ func selfSacrificeRowUsable(st *state, c *protocol.CardView, ab *protocol.Activa
 		ab.DiscardCostN > 0 || ab.RevealCostN > 0 || ab.RevealHandCost || ab.TopCostN > 0 || ab.LibraryExileCostN > 0 ||
 		ab.ExileCostN > 0 || ab.ReturnLabel != "" || ab.ExilePermanentLabel != "" || ab.UnattachLabel != "" ||
 		ab.Blight > 0 || ab.BlightX || ab.Waterbend != nil || ab.TapOthersLabel != "" || ab.DemandsX || ab.SacrificeLabel != "" {
+		return false
+	}
+	if pv := ab.Purpose; pv.Declares("protect") || pv.Declares("survive") || pv.Declares("sac_outlet") {
 		return false
 	}
 	if ab.TapCost && (c.Tapped || (c.SummoningSick && !hasKeyword(c, "haste"))) {

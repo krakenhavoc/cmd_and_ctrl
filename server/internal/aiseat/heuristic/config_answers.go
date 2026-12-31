@@ -997,6 +997,12 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nowastedtargets`.
 	PriceWastedTargets bool
+	// WasteAtSelfSacrifice extends PriceWastedTargets to a plain removal
+	// pick at an opponent's creature that can sacrifice itself in
+	// response for value (removal_self_sacrifice.go, #10416: Path to
+	// Exile at an attacking Sakura-Tribe Elder). On in DefaultConfig; off
+	// in BaselineConfig.
+	WasteAtSelfSacrifice bool
 	// EmptyEdictBullets prices a modal cast's edict bullet ("Target
 	// player sacrifices an enchantment of their choice.", read off the
 	// bullet's label) at nothing when the player it targets controls no
@@ -1744,6 +1750,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.CommanderWaitsOutStandingSweep = true
 	// #3615: no removal at what it cannot remove.
 	c.PriceWastedTargets = true
+	// #10416: Path at a Sakura-Tribe Elder, sacrificed in response.
+	c.WasteAtSelfSacrifice = true
 	// data35: no edict at a player with nothing to sacrifice.
 	c.EmptyEdictBullets = true
 	// #7088: exile answers an indestructible permanent.
@@ -2140,6 +2148,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalStopsReadySweep = false
 	c.CommanderWaitsOutStandingSweep = false
 	c.PriceWastedTargets = false
+	c.WasteAtSelfSacrifice = false
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false

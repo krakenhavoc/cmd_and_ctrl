@@ -136,7 +136,7 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 		}
 		// #10416 (removal_self_sacrifice.go): or it sacrifices itself
 		// in response (Sakura-Tribe Elder, Ranger-Captain of Eos).
-		if p.selfSacrificeDodges(st, st.bf[t.ID]) {
+		if p.cfg.WasteAtSelfSacrifice && p.selfSacrificeDodges(st, st.bf[t.ID]) {
 			waste += v
 			continue
 		}
