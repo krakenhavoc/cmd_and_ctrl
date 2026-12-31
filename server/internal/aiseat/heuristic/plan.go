@@ -556,7 +556,7 @@ func (p *Policy) eligibleCasts(st *state, moves []legal.Move, vals []float64) []
 	var order []string
 	for i := range moves {
 		m := moves[i]
-		if !p.planEligibleIn(st, m) || p.holdsRemoval(st, m) || p.weakPickWaits(st, m, vals[i]) || p.holdsNinja(st, m) || p.holdsFuel(st, moves, m, vals[i]) {
+		if !p.planEligibleIn(st, m) || p.planRefused(vals[i]) || p.holdsRemoval(st, m) || p.weakPickWaits(st, m, vals[i]) || p.holdsNinja(st, m) || p.holdsFuel(st, moves, m, vals[i]) {
 			// #6596: held removal is no member of this turn's plan, nor
 			// (#6879, ninja_hold.go) a Ninja kept for this turn's ninjutsu,
 			// nor (#9299, cast_fuel_hold.go) a cast kept for a later trigger.
