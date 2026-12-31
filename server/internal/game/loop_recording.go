@@ -256,15 +256,21 @@ type LoopPlayerTotals struct {
 	// OnPermanents is the counters on the permanents they control, by
 	// kind.
 	OnPermanents map[string]int `json:"onPermanents,omitempty"`
+	// Damage is the damage marked on the permanents they control. The
+	// closure check lets it differ (it is not in the signature), so the
+	// net change has to say it, or a loop that chips a creature down
+	// reads "no net change" (eng25). A recording started before the
+	// field existed reads its start as 0.
+	Damage int `json:"damage,omitempty"`
 }
 
 // LoopDelta is one number one iteration changes.
 type LoopDelta struct {
 	Player uuid.UUID `json:"player"`
 	// What names the number: "life", "poison", "energy", "hand",
-	// "library", "graveyard", "exile", "tokens", "mana:<symbol>",
-	// "counter:<name>" (a player counter) or "permanent:<kind>"
-	// (counters on their permanents).
+	// "library", "graveyard", "exile", "tokens", "damage" (marked on
+	// their permanents), "mana:<symbol>", "counter:<name>" (a player
+	// counter) or "permanent:<kind>" (counters on their permanents).
 	What   string `json:"what"`
 	Amount int    `json:"amount"`
 }
@@ -576,6 +582,7 @@ func (g *Game) loopTotalsLocked() LoopTotals {
 				if IsTokenPtr(c) {
 					pt.Tokens++
 				}
+				pt.Damage += c.DamageMarked
 				for k, v := range c.Counters {
 					if pt.OnPermanents == nil {
 						pt.OnPermanents = map[string]int{}
@@ -611,6 +618,7 @@ func loopDeltas(start, now LoopTotals) []LoopDelta {
 		add("graveyard", b.Graveyard-a.Graveyard)
 		add("exile", b.Exile-a.Exile)
 		add("tokens", b.Tokens-a.Tokens)
+		add("damage", b.Damage-a.Damage)
 		for _, k := range unionKeys(a.Mana, b.Mana) {
 			add("mana:"+k, b.Mana[k]-a.Mana[k])
 		}

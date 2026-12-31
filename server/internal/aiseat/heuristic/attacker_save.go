@@ -149,10 +149,12 @@ func (p *Policy) attackerRemovalSkip(st *state, targets []targetRef, entryOf fun
 	if len(skip) == 0 {
 		return nil
 	}
-	if !st.combatKills(nil, 0) || st.combatKills(skip, 0) {
+	// #10407 (attacker_save_doom.go): what the stack already removes is gone.
+	base, full, ok := p.withoutStackRemoved(st, skip)
+	if !ok || !st.combatKills(base, 0) || st.combatKills(full, 0) {
 		return nil
 	}
-	return skip
+	return full
 }
 
 // removedAttackers is the set of attackers at the bot the picks kill or

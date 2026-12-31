@@ -40,7 +40,10 @@ import (
 //     activation loses its activator (#10344, Professor Onyx's +1), or a
 //     your_first_main or your_upkeep trigger, where it is the life the
 //     engine costs each turn (#7654, #8168), or a nontoken_creature_dies
-//     trigger, where it is what one death costs (#8441);
+//     trigger, where it is what one death costs (#8441), or a
+//     you_attack_player trigger, where it is what one firing costs and
+//     the bot keeps it from killing its own attacker's controller
+//     (#10396, Demonic Covenant);
 //   - DeathPayoff anywhere but a triggered row;
 //   - a DiscardPayoff anywhere but a triggered row, or one that names
 //     no cards, names them two ways, or pays nothing (ADR 0126's
@@ -443,8 +446,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExtraLandDrops != 0 && slot != PurposeOnCard {
 		fail("sets ExtraLandDrops off the card — an additional land drop is the card's own static or its spell's effect (#2678)")
 	}
-	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresYourFirstMain || p.Fires == game.FiresYourUpkeep || p.Fires == game.FiresNontokenCreatureDies)) {
-		fail("names ControllerLosesLife off an activated row or a your_first_main, your_upkeep or nontoken_creature_dies trigger — elsewhere nothing reads whose life it is (#7654, #8168, #8441, #10344)")
+	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresYourFirstMain || p.Fires == game.FiresYourUpkeep || p.Fires == game.FiresNontokenCreatureDies || p.Fires == game.FiresYouAttackPlayer)) {
+		fail("names ControllerLosesLife off an activated row or a your_first_main, your_upkeep, nontoken_creature_dies or you_attack_player trigger — elsewhere nothing reads whose life it is (#7654, #8168, #8441, #10344, #10396)")
 	}
 	if (p.ExtraTurns != 0 || p.SkipsTurns != 0) && slot == PurposeOnAnyPlayerActivated {
 		fail("sets ExtraTurns or SkipsTurns on an any-player activated row — the activator is not the controller, so the caster's own turns would be the wrong player's, and a bot must never activate another player's copy (ADR 0106 decision 2, ADR 0188 Decision 10)")
@@ -1240,8 +1243,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
-	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks && p.Fires != game.FiresYourCardBinned && !p.DeathPayoff {
-		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell, nor on each creature its controller attacks with (#8385), nor on a card put into its controller's graveyard (#8698), and is no death payoff (#9281)")
+	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks && p.Fires != game.FiresYouAttackPlayer && p.Fires != game.FiresYourCardBinned && !p.DeathPayoff {
+		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell, nor on each creature its controller attacks with (#8385) or on a player its creatures of the subtype attack (#10396), nor on a card put into its controller's graveyard (#8698), and is no death payoff (#9281)")
 	}
 	if p.Fires == game.FiresYourCardBinned && p.FiresSubtype == "" {
 		fail("fires on a card put into its controller's graveyard without the FiresSubtype it must have (#8698)")

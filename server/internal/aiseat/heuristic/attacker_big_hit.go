@@ -50,8 +50,13 @@ func (p *Policy) attackerBigHitSave(st *state, targets []targetRef, entryOf func
 	if len(skip) == 0 {
 		return 0
 	}
+	// #10407 (attacker_save_doom.go): what the stack already removes is gone.
+	base, full, ok := p.withoutStackRemoved(st, skip)
+	if !ok {
+		return 0
+	}
 	life := st.myEval.Life
-	with, without := st.bestBlockedDamage(nil), st.bestBlockedDamage(skip)
+	with, without := st.bestBlockedDamage(base), st.bestBlockedDamage(full)
 	if with <= without {
 		return 0
 	}

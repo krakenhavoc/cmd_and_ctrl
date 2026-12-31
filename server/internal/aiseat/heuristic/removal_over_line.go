@@ -54,6 +54,14 @@ import (
 //     Heroic Intervention's {1}{G} and stranded Swords to Plowshares at
 //     Ghalta, Stampede Tyrant (+17.54); the Swords keeps it as well.
 //
+// A sweep the sweep hold keeps (#9818, sweep_hold.go) is not cast here
+// (#10404): the owner's rule is "play the line, sweep a round later", and
+// the card is not lost. In look50's seed 505000100 (round 12, seq 2202)
+// esper-control overloaded Cyclonic Rift (+11.58) in its own precombat
+// main over Divination and Gray Merchant (+5.38), the cast the hold is
+// there to stop. Its own windows (the end step before the bot's turn,
+// tapped-out counter seats, a big attack, a kill it opens) let it go.
+//
 // The removal's price, the hold's share and the bar are unchanged; the
 // window after it plans what is left of the turn again.
 
@@ -84,6 +92,11 @@ func (p *Policy) removalOverLine(st *state, moves []legal.Move, d aiseat.Decisio
 		}
 		card := st.castCard(cp)
 		if card == nil || !isType(card, "instant") || isPermanentSpell(card) || !p.holdsRemoval(st, m) {
+			continue
+		}
+		if st.heldSweepCast(m) && p.holdsInstantSweep(st, m, p.liveCombat(st, st.inCombatWithMe)) {
+			// #10404: a sweep the sweep hold keeps (#9818) waits for the
+			// end step before the bot's turn, not for this main phase.
 			continue
 		}
 		same := false

@@ -823,6 +823,12 @@ type loopMarks struct {
 // Equal fingerprints are equal positions. Caller must hold g.mu.
 func (g *Game) loopPositionLocked() string {
 	pos := loopPosition{Signature: g.loopSignatureLocked(), Totals: g.loopTotalsLocked()}
+	// Each permanent's damage is in Marks below; the per-player sum
+	// stays out, so a fingerprint taken before the totals counted it
+	// still matches the same position (eng25).
+	for i := range pos.Totals.Players {
+		pos.Totals.Players[i].Damage = 0
+	}
 	sort.Slice(pos.Signature.Board, func(i, j int) bool {
 		return pos.Signature.Board[i].ID.String() < pos.Signature.Board[j].ID.String()
 	})

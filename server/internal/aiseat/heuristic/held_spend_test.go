@@ -69,9 +69,12 @@ func TestHoldUpChargesARowWithNoStampedCost(t *testing.T) {
 }
 
 // On an opponent's turn, the sink guard keeps the shield's mana too.
+// #10413's keep for the active player's lethal attack (the two 6/6s at 6
+// life) keeps it as well, so it is off for the difference.
 func TestSinkKeepsAShieldsMana(t *testing.T) {
 	in := shieldSinkTable(t, "begin_combat", 1, true)
-	if got := chose(t, in, decide(t, freeRowSinks(), in)); got != "Lion Sash: exile Opposing Titan" {
+	off := withConfig(func(c *heuristic.Config) { c.HoldUpChargesRows, c.AttackKeepsShield = false, false })
+	if got := chose(t, in, decide(t, off, in)); got != "Lion Sash: exile Opposing Titan" {
 		t.Fatalf("with HoldUpChargesRows off chose %q; the test no longer shows the difference", got)
 	}
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
