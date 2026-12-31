@@ -55,6 +55,7 @@ func needyText(tc deckcoverage.TestingCards) string {
 // --- POST /me/decks ---
 
 func TestSaveDeckFromAPastedList(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, owner := s.person(t, "111", "Alice")
 	text := needyText(s.tc)
@@ -88,6 +89,7 @@ func TestSaveDeckFromAPastedList(t *testing.T) {
 // fetched list beside the report. The link is saved as the list that
 // was fetched, with the canonical link beside it.
 func TestSaveDeckFromALinkAfterACheckFetchesNothing(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, owner := s.person(t, "111", "Alice")
 
@@ -182,6 +184,7 @@ func TestSaveDeckCacheMissSpendsADeckCoverageToken(t *testing.T) {
 // A name already in the library replaces that deck, and the reply
 // says so.
 func TestSaveDeckNameReuseReplaces(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, owner := s.person(t, "111", "Alice")
 
@@ -210,6 +213,7 @@ func TestSaveDeckNameReuseReplaces(t *testing.T) {
 // A new deck past the 200 cap is a 409 that names the cap; replacing a
 // deck at the cap is never refused.
 func TestSaveDeckPastTheCap(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, owner := s.person(t, "111", "Alice")
 	for i := range decklibrary.MaxDecks {
@@ -240,6 +244,7 @@ func TestSaveDeckPastTheCap(t *testing.T) {
 // Without a name: the fetched deck's name, then the first commander,
 // then "Untitled deck".
 func TestSaveDeckNameFallbacks(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, _ := s.person(t, "111", "Alice")
 
@@ -264,6 +269,7 @@ func TestSaveDeckNameFallbacks(t *testing.T) {
 // one 403 (never a 401, which signs the browser out), and no
 // credential at all is auth.Middleware's 401.
 func TestSaveDeckCallers(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	body := map[string]string{"text": needyText(s.tc)}
 
@@ -285,6 +291,7 @@ func TestSaveDeckCallers(t *testing.T) {
 }
 
 func TestSaveDeckBodyShape(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, owner := s.person(t, "111", "Alice")
 	blocked := "https://moxfield.com/decks/walled"
@@ -348,6 +355,7 @@ func TestSaveDeckIsThrottled(t *testing.T) {
 // request from the link filed, and its report comes from the stored
 // list, never a fetch.
 func TestDeckRequestFromASavedLinkDeck(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	alice, aliceID := s.person(t, "111", "Alice")
 	bob, _ := s.person(t, "222", "Bob")
@@ -384,6 +392,7 @@ func TestDeckRequestFromASavedLinkDeck(t *testing.T) {
 // Any other saved deck keys as its list: the same cards pasted join
 // its issue.
 func TestDeckRequestFromASavedPastedDeck(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	alice, aliceID := s.person(t, "111", "Alice")
 	bob, _ := s.person(t, "222", "Bob")
@@ -407,6 +416,7 @@ func TestDeckRequestFromASavedPastedDeck(t *testing.T) {
 }
 
 func TestDeckRequestDeckIDRules(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	alice, aliceID := s.person(t, "111", "Alice")
 	mallory, _ := s.person(t, "999", "Mallory")
@@ -449,6 +459,7 @@ func TestDeckRequestDeckIDRules(t *testing.T) {
 // deck_id is one more way to name a deck, not a way around the limit:
 // three asks per requester per 24 hours, whatever the input.
 func TestDeckRequestDeckIDIsRateLimitedPerRequester(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok, owner := s.person(t, "333", "Carol")
 	saved, err := s.lib.Upsert(context.Background(), owner, "Mine", "text", needyText(s.tc), []string{s.tc.Commander}, 100)

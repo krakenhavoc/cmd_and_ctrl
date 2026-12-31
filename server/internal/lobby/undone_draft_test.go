@@ -113,6 +113,7 @@ func (u *undoDraft) open(id uuid.UUID) bool {
 // The ending after an undone one is the match's result. The round already
 // paired from the first one keeps its table.
 func TestAnUndoneDraftMatchCountsItsNewEnding(t *testing.T) {
+	t.Parallel()
 	u := undoDraftAtRounds(t, DraftMatchLimits{})
 	e, me, bot := u.match(t, 1)
 	u.loses(t, e, me)
@@ -133,6 +134,7 @@ func TestAnUndoneDraftMatchCountsItsNewEnding(t *testing.T) {
 // The last round's correction reaches a finished draft and the person's
 // saved history.
 func TestAnUndoneLastMatchCorrectsTheSavedDraft(t *testing.T) {
+	t.Parallel()
 	u := undoDraftAtRounds(t, DraftMatchLimits{})
 	for round := 1; round < draft.MatchRounds; round++ {
 		e, me := u.matchTable(t, u.id, u.seat, round)
@@ -159,6 +161,7 @@ func TestAnUndoneLastMatchCorrectsTheSavedDraft(t *testing.T) {
 // A reopened match's table outlives the time a finished one stays up, and
 // is held to that time again once it has ended again.
 func TestAReopenedDraftTableStaysWhileItIsPlayed(t *testing.T) {
+	t.Parallel()
 	const linger = 1500 * time.Millisecond
 	u := undoDraftAtRounds(t, DraftMatchLimits{Linger: linger})
 	e, me, bot := u.match(t, 1)
@@ -177,6 +180,7 @@ func TestAReopenedDraftTableStaysWhileItIsPlayed(t *testing.T) {
 // A reopened match nobody finishes is closed with the result it had, not
 // a draw. The rounds after it stall too, and those are draws.
 func TestAReopenedDraftMatchNobodyFinishesKeepsItsResult(t *testing.T) {
+	t.Parallel()
 	u := undoDraftAtRounds(t, DraftMatchLimits{Idle: 2 * time.Second})
 	conn := u.dial(t, u.id, u.token)
 	conn.next()
@@ -208,6 +212,7 @@ func waitLong(t *testing.T, what string, ok func() bool) {
 // The next round's table waits for a person who is replaying a reopened
 // match, and never the other way round.
 func TestTheNextRoundWaitsForAReopenedMatch(t *testing.T) {
+	t.Parallel()
 	u := undoDraftAtRounds(t, DraftMatchLimits{})
 	e, me, _ := u.match(t, 1)
 	u.loses(t, e, me)
@@ -229,6 +234,7 @@ func TestTheNextRoundWaitsForAReopenedMatch(t *testing.T) {
 // Leaving the draft concedes the reopened match as well as the round in
 // play's.
 func TestLeavingADraftConcedesAReopenedMatchToo(t *testing.T) {
+	t.Parallel()
 	u := undoDraftAtRounds(t, DraftMatchLimits{})
 	e, me, _ := u.match(t, 1)
 	u.loses(t, e, me)

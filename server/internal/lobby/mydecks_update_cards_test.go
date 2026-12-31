@@ -67,6 +67,7 @@ func sameNames(a, b []string) bool {
 
 // A filed request records the cards its issue lists.
 func TestADeckRequestRecordsTheCardsItsIssueListed(t *testing.T) {
+	t.Parallel()
 	s := newCardsStack(t)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -104,6 +105,7 @@ func (s *deckStack) requestKey(t *testing.T) string {
 // cards the first issue listed are not offered again, and the card they
 // declined is.
 func TestDecliningAnUpdateThenUpdatingAgainDoesNotReofferListedCards(t *testing.T) {
+	t.Parallel()
 	s := newCardsStack(t)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -146,6 +148,7 @@ func TestDecliningAnUpdateThenUpdatingAgainDoesNotReofferListedCards(t *testing.
 // A comment never repeats a card an earlier comment or the issue
 // already listed, across several updates.
 func TestAnUpdateCommentNeverRepeatsACardTheIssueListed(t *testing.T) {
+	t.Parallel()
 	s := newCardsStack(t)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -187,6 +190,7 @@ func TestAnUpdateCommentNeverRepeatsACardTheIssueListed(t *testing.T) {
 // declined update's missing card as already requested and never asked
 // for it. The recorded cards know it was not.
 func TestADeclinedLinkUpdateIsStillOfferedAtTheNextOne(t *testing.T) {
+	t.Parallel()
 	s := newCardsStack(t)
 	tok, _ := s.person(t, "111", "Alice")
 	code, saved, raw := s.save(t, tok, map[string]string{"url": needyDeckURL})
@@ -236,6 +240,7 @@ func TestADeclinedLinkUpdateIsStillOfferedAtTheNextOne(t *testing.T) {
 // A request filed before the cards were remembered has a row and no card
 // rows. It keeps working by the older rule, and an update carries it.
 func TestARequestFromBeforeCardsWereRememberedFallsBackAndIsCarried(t *testing.T) {
+	t.Parallel()
 	s := newCardsStack(t)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
