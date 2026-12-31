@@ -120,6 +120,11 @@ func (p *Policy) bestPickAny(st *state, m legal.Move, v float64) (int, bool) {
 	if best.value <= InCombatPickRatio*v && p.answersReflectFight(st, m) {
 		return 0, false
 	}
+	// #10375 (drain_punisher_hold.go): and so is one that stops a drain
+	// looping at the bot.
+	if best.value <= InCombatPickRatio*v && p.stoppedDrain(st, m) > 0 {
+		return 0, false
+	}
 	for _, t := range cp.Targets {
 		if t.Kind != "card" || !st.inCombatWithMe(t.ID) {
 			continue

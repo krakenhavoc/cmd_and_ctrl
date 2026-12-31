@@ -59,6 +59,9 @@ func (p *Policy) phyrexianLifeAlts(st *state, moves []legal.Move, vals []float64
 		if card == nil {
 			continue
 		}
+		if p.planRefused(vals[i]) {
+			continue // #10362 (plan_refused.go)
+		}
 		if c := byCard[card.InstanceID]; c != nil && c.value >= vals[i] {
 			continue
 		}

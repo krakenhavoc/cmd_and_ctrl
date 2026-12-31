@@ -60,6 +60,13 @@ type LifeConfig struct {
 	// (cast_punisher.go, #8273). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceCastPunishers`.
 	PriceCastPunishers bool
+	// CastPunishersHitCaster extends PriceCastPunishers to a row that hits
+	// the caster itself, a fixed amount (CasterLosesLife: Kambal, Consul
+	// of Allocation, Cindervines) or its source's power (CasterHitAtPower:
+	// Gleeful Arsonist), on the spells its CastSpells names (#10362). Off
+	// (the baseline and `heuristic-without:CastPunishersHitCaster`) only a
+	// mana-value hit (Kaervek) is charged.
+	CastPunishersHitCaster bool
 	// CastPainReadsStack refuses a cast whose mana costs the bot life (City
 	// of Brass, Mana Confluence, a painland), when that life with the
 	// damage to the bot already on the stack would leave it at 0 or less
@@ -504,6 +511,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.FoodKeptAsFuel = true
 	// #8273: a cast under an opponent's Kaervek costs its mana value.
 	c.PriceCastPunishers = true
+	// #10362: and Gleeful Arsonist's hit on the caster.
+	c.CastPunishersHitCaster = true
 	// #9987: and one whose pain, with the stack's damage, kills the bot.
 	c.CastPainReadsStack = true
 	// #9987: and an activation's.
@@ -561,6 +570,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
+	c.CastPunishersHitCaster = false
 	c.CastPainReadsStack = false
 	c.ActivationPainReadsStack = false
 	c.DeclineExtraTurnLoss = false

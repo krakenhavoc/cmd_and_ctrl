@@ -62,3 +62,13 @@ func WithDamageBySelf(t game.TriggeredAbility) game.TriggeredAbility {
 	t.DamageWatch.BySelf = true
 	return t
 }
+
+// WatchingDamageOfAtLeast declares that a row watching damage being dealt
+// sees only an event of at least n damage (game.DamageWatch.AtLeast,
+// #10346): Dragonborn Champion's "deals 5 or more damage to a player".
+// TestDamageAtLeastRowsMatchOnlyTheirAmount holds every row that declares
+// it to it.
+func WatchingDamageOfAtLeast(n int, t game.TriggeredAbility) game.TriggeredAbility {
+	t.DamageWatch.AtLeast = n
+	return t
+}

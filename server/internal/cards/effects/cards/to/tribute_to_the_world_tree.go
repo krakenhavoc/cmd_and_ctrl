@@ -39,20 +39,14 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()
 			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				entered, ok := ctx.TriggeringPermanent()
-				if !ok {
-					return nil
-				}
-				if entered.Power >= 3 {
-					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)
-				}
-				if entered.Left {
-					return nil
-				}
-				return effects.AddCounter{Target: ctx.Trigger().Object.ID, Kind: "+1/+1", N: 2}.Apply(ctx)
-			},
+			// #10346: declared, so the order prompt can compare it. The
+			// power is read as the item resolves, and the counters go
+			// only on the creature still on the battlefield.
+			Effect: effects.Do(effects.IfElse{
+				Cond: effects.EnteredPowerAtLeast{N: 3},
+				Then: []effects.Applier{effects.DrawCards{N: 1}},
+				Else: []effects.Applier{effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 2}},
+			}),
 		}},
 	})
 }

@@ -28,13 +28,15 @@ func init() {
 		Name:         "Cindervines",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #10362: the 1 the caster is dealt, for the caster's price.
+			effects.TriggerWithPurpose(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !g.IsOpponent(source.Controller, ev.Actor) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !game.ThroughTextOf(source, spell).IsCreature()
 			}, "Cindervines — 1 damage to that player", cindervinesPing),
+				game.Purpose{Fires: game.FiresOpponentCast, CasterLosesLife: 1, CastSpells: game.CastPayoffNoncreature}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice this enchantment: Destroy target artifact or enchantment. This enchantment deals 2 damage to that permanent's controller.",

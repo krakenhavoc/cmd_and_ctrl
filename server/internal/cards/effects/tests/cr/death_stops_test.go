@@ -144,3 +144,97 @@ func TestDeathStopsOnTheWire(t *testing.T) {
 		t.Errorf("%s is not in the catalog", name)
 	}
 }
+
+// TestDiesOnlyReplacementsSeeOnlyDeaths holds every replacement that
+// declares ReplacementEffect.DiesOnly (#10346) to it: a creature card or
+// token of either player's moving between any two zones but the
+// battlefield and a graveyard never matches, and neither does a damage
+// event. At least one matches a death, so the probe's events are real.
+func TestDiesOnlyReplacementsSeeOnlyDeaths(t *testing.T) {
+	seen, died := 0, 0
+	moves := [][2]game.ZoneKind{
+		{game.ZoneBattlefield, game.ZoneExile}, {game.ZoneBattlefield, game.ZoneHand}, {game.ZoneBattlefield, game.ZoneLibrary},
+		{game.ZoneLibrary, game.ZoneGraveyard}, {game.ZoneHand, game.ZoneGraveyard}, {game.ZoneStack, game.ZoneGraveyard},
+		{game.ZoneGraveyard, game.ZoneExile}, {game.ZoneLibrary, game.ZoneExile},
+	}
+	for _, spec := range effects.All() {
+		for i := range spec.Replacements {
+			r := &spec.Replacements[i]
+			if !r.DiesOnly {
+				continue
+			}
+			seen++
+			if r.AppliesTo == nil {
+				t.Errorf("%s: %q declares DiesOnly with no AppliesTo", spec.Name, r.Label)
+				continue
+			}
+			for _, mine := range []bool{true, false} {
+				for _, token := range []bool{false, true} {
+					if stopsDeath(t, spec, r, mine, token) {
+						died++
+					}
+					for _, m := range moves {
+						if diesOnlyApplies(t, spec, r, mine, token, &game.ReplacementEvent{Kind: game.RepEventMove, OldZone: m[0], NewZone: m[1]}) {
+							t.Errorf("%s: %q declares DiesOnly but applies to a move from %s to %s (its controller's: %v, token: %v)", spec.Name, r.Label, m[0], m[1], mine, token)
+						}
+					}
+					if diesOnlyApplies(t, spec, r, mine, token, &game.ReplacementEvent{Kind: game.RepEventDamage, DamageAmount: 3}) {
+						t.Errorf("%s: %q declares DiesOnly but applies to damage", spec.Name, r.Label)
+					}
+				}
+			}
+		}
+	}
+	if seen == 0 {
+		t.Fatal("no replacement declares DiesOnly, want Liesa, Forgotten Archangel's")
+	}
+	if died == 0 {
+		t.Fatal("no DiesOnly replacement applied to a death: the probe's events are wrong")
+	}
+}
+
+// diesOnlyApplies asks r about ev for a Rat card or token of mine or an
+// opponent's, put in ev.OldZone (or on the battlefield for an event with no
+// zones).
+func diesOnlyApplies(t *testing.T, spec effects.Spec, r *game.ReplacementEffect, mine, token bool, ev *game.ReplacementEvent) (applies bool) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me, owner := g.Seats[0], g.Seats[1]
+	if mine {
+		owner = me
+	}
+	src := effectstest.B12Push(g, me.ID, spec.Name, "Artifact", spec.OracleID, 0, 0)
+	rat := game.Card{
+		InstanceID: uuid.New(), Name: "Rat", TypeLine: "Creature — Zombie Knight Warlock", ManaCost: "{B}", Colors: []string{"B"},
+		Power: 1, Toughness: 1, Owner: owner.ID, Controller: owner.ID,
+	}
+	if token {
+		rat.TypeLine = "Token " + rat.TypeLine
+	}
+	var id uuid.UUID
+	switch ev.OldZone {
+	case game.ZoneLibrary:
+		owner.Library.PushTop(rat)
+		id = rat.InstanceID
+	case game.ZoneHand:
+		owner.Hand.PushTop(rat)
+		id = rat.InstanceID
+	case game.ZoneGraveyard:
+		owner.Graveyard.PushTop(rat)
+		id = rat.InstanceID
+	default:
+		id = effectstest.PushBattlefieldCardWithTimestamp(g, rat)
+	}
+	ev.CardID, ev.NewZoneOwner = id, owner.ID
+	if ev.Kind == game.RepEventDamage {
+		ev.CardID, ev.DamageTarget = uuid.Nil, id
+	}
+	g.WithWriteLock(func() {
+		s, ok := g.LookupCardForEffect(src)
+		if !ok {
+			t.Fatalf("%s is not on the battlefield", spec.Name)
+		}
+		applies = r.AppliesTo(ev, g, &s)
+	})
+	return applies
+}

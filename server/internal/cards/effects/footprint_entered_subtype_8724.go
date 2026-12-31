@@ -25,3 +25,21 @@ func (c EnteredHasSubtype) Holds(ctx *Context) bool {
 func (c EnteredHasSubtype) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondEnteredSubtype, 0), c.Subtype != ""
 }
+
+// EnteredPowerAtLeast holds when the power of the object the item's
+// triggering event names is N or greater, read as the item resolves: the
+// permanent through the layers, or as it last existed once it has left (CR
+// 608.2h). Tribute to the World Tree's "draw a card if its power is 3 or
+// greater. Otherwise, put two +1/+1 counters on it" (#10346). Its footprint
+// reads that object and its characteristics
+// (game.FootprintCondEnteredPower).
+type EnteredPowerAtLeast struct{ N int }
+
+func (c EnteredPowerAtLeast) Holds(ctx *Context) bool {
+	entered, ok := ctx.TriggeringPermanent()
+	return ok && c.N > 0 && entered.Power >= c.N
+}
+
+func (c EnteredPowerAtLeast) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondEnteredPower, c.N), c.N > 0
+}

@@ -1236,6 +1236,17 @@ type Purpose struct {
 	// from whoever controls it (#9415): Poisonbelly Ogre. Refused without
 	// EntererLosesLife.
 	EntererAnyPlayer bool
+	// CasterLosesLife: on an opponent_cast row, the opponent whose cast
+	// fired it loses this much life, or is dealt this much damage
+	// (#10362): Kambal, Consul of Allocation 2, Cindervines 1. Refused
+	// unless Fires is opponent_cast. Not an amount for its controller, so
+	// a reader's proxy price stands.
+	CasterLosesLife int
+	// CasterHitAtPower: on an opponent_cast row, its source deals the
+	// opponent whose cast fired it damage equal to its power (#10362):
+	// Gleeful Arsonist. No printed number would be true, so a reader takes
+	// the source's power. Refused unless Fires is opponent_cast.
+	CasterHitAtPower bool
 	// ReflectsDamageOf: a triggered row that has each creature of this
 	// subtype its controller controls deal the damage it is dealt to any
 	// target, except one of that subtype (#6610): Wrathful Raptors
@@ -1298,6 +1309,10 @@ type Purpose struct {
 	// spell (Leader's Talent 3). Refused unless Fires is you_cast. CastSpellsTreasurePaid
 	// (Alchemist's Talent 3) is any spell that mana from a Treasure was
 	// spent to cast. CastSpellsColorlessCreature (#7331) is Ugin's Mastery's.
+	// On an opponent_cast row that declares CasterLosesLife or
+	// CasterHitAtPower (#10362) it narrows the opponent's spells it fires
+	// on, CastPayoffNoncreature (Gleeful Arsonist) or CastSpellsCreature
+	// (Aether Sting) only.
 	CastSpells string
 	// FiresSubtype narrows a you_cast row to spells of a subtype, a
 	// creature type or Kor Spiritdancer's Aura, and a creature_attacks row
@@ -4471,6 +4486,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
 	out.EntererLosesLife, out.EntererAnyPlayer = p.EntererLosesLife, p.EntererAnyPlayer
+	out.CasterLosesLife, out.CasterHitAtPower = p.CasterLosesLife, p.CasterHitAtPower
 	out.GainLifeThatMuch = p.GainLifeThatMuch
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
@@ -4488,6 +4504,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.EnteringDamage = o.EnteringDamage
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
 		out.EntererLosesLife, out.EntererAnyPlayer = o.EntererLosesLife, o.EntererAnyPlayer
+		out.CasterLosesLife, out.CasterHitAtPower = o.CasterLosesLife, o.CasterHitAtPower
 		out.GainLifeThatMuch = o.GainLifeThatMuch
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells

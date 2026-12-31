@@ -47,6 +47,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:     []game.EventKind{game.EventZoneMove},
 			AppliesTo:   effects.OpponentNontokenCreatureWouldDie,
+			DiesOnly:    true, // #10346: only a death
 			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents, NontokenOnly: true},
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				ev.NewZone = game.ZoneExile

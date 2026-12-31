@@ -49,6 +49,8 @@ func init() {
 				return ok && !spell.IsCreature()
 			},
 			Key: "Kambal — that player loses 2 life, you gain 2 life",
+			// #10362: the 2 the caster loses, for the caster's price.
+			Purpose: game.Purpose{Fires: game.FiresOpponentCast, CasterLosesLife: 2, CastSpells: game.CastPayoffNoncreature},
 			Effect: effects.Do(
 				// Losing life is a negative GainLife, not
 				// damage: Kambal's text says "loses 2 life",
