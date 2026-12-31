@@ -201,6 +201,11 @@ func (p *Policy) holdsRemovalOpening(st *state, m legal.Move, fights func(id str
 			// of the damage before the window the hold waits for.
 			return false
 		}
+		if st.landfallTeamAhead(p.cfg, bc) {
+			// landfall_team_hold.go (#10381): its controller's land drop
+			// grows the board before the window the hold waits for.
+			return false
+		}
 		if p.cfg.ReleaseMarkedKills && killsOnlyWithMarked(card, cp, t, bc) {
 			// marked_damage.go (#6771): the kill ends at cleanup.
 			return false
