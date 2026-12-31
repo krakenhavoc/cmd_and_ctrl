@@ -71,6 +71,7 @@ func TestKeepLocksDearAsideChangesNoMove(t *testing.T) {
 		// several times.
 		for rep := range 4 {
 			t.Run(fmt.Sprintf("%s/%d", tc.name, rep), func(t *testing.T) {
+				t.Parallel() // each subtest deals its own board (#10342)
 				dearAsideBoard(t, tc.per, tc.extra, tc.hand)
 			})
 		}
