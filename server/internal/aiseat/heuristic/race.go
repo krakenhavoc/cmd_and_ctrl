@@ -733,10 +733,12 @@ func (st *state) raceCrack(def *SeatEval, swing []*protocol.CardView, ans answer
 		}
 		if st.fallsWith(o.ID, def.ID) {
 			theirs = st.grownTeam(o.ID, theirs, ans.dead, ans.recast)
-			crack += st.attackTriggerCrack(theirs, ans.dead) // #10156
+			crack += st.attackTriggerCrack(theirs, ans.dead)                 // #10156
+			theirs = st.withAttackTokens(o.ID, theirs, ans.dead, ans.recast) // #10363
 		} else {
 			theirs = st.grownTeam(o.ID, theirs)
-			crack += st.attackTriggerCrack(theirs) // #10156
+			crack += st.attackTriggerCrack(theirs)     // #10156
+			theirs = st.withAttackTokens(o.ID, theirs) // #10363
 		}
 		crack += raceCrackPower(st, theirs, home) // #10114
 		if st.myEval == nil || crack >= st.myEval.Life {
