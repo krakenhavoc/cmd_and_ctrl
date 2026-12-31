@@ -173,7 +173,8 @@ func (p *Policy) removedAttackers(st *state, targets []targetRef, entryOf func(t
 		if c == nil || !st.atUs(c.AttackingTarget) {
 			continue
 		}
-		if dead[t.ID] || takesFromCombat(entryOf(t)) {
+		// #10429 (return_removes_attacker.go): and Swords' or Path's return.
+		if e := entryOf(t); dead[t.ID] || takesFromCombat(e) || returnRemoves(e, c, source) {
 			skip[c.InstanceID] = true
 		}
 	}
