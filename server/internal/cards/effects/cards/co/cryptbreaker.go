@@ -35,7 +35,7 @@ func init() {
 			},
 			{
 				Label:   "Tap three untapped Zombies you control: You draw a card and you lose 1 life.",
-				Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
+				Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1, ControllerLosesLife: 1},
 				Cost: game.AbilityCost{TapOthers: &game.TapOthersCost{
 					Count:  3,
 					Filter: effects.TargetPermanent("three untapped Zombies you control", effects.HasSubtype("Zombie")),

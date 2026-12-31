@@ -2974,8 +2974,10 @@ type ActivatedAbility struct {
 	// NOT control its source (ADR 0106 §1 decision 8, owner decision 2):
 	// leave it zero there unless the printed effect is plainly worth it
 	// to that player, because a row with no purpose is never chosen by a
-	// bot reaching across the table. ControllerLosesLife is refused off
-	// an AnyPlayer row. See game.Purpose and purpose.go.
+	// bot reaching across the table. ControllerLosesLife on an AnyPlayer
+	// row is the source's controller's life; on any other row, the life
+	// one activation loses its activator (#10344). See game.Purpose and
+	// purpose.go.
 	Purpose game.Purpose
 	// May is the ability's resolution-time "you may" when its WHOLE
 	// effect is optional ("Boast — {1}: You may have Arni's base power

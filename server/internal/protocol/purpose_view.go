@@ -166,7 +166,9 @@ type PurposeView struct {
 	// or Fiction 5 (#6593).
 	PileSplit int `json:"pile_split,omitempty"`
 	// ControllerLosesLife is the life the SOURCE'S controller loses.
-	// Any-player activated rows only (ADR 0106 §1 decision 8).
+	// Any-player activated rows (ADR 0106 §1 decision 8), the
+	// controller's own activated rows (#10344), and your_first_main,
+	// your_upkeep and nontoken_creature_dies triggers.
 	ControllerLosesLife int `json:"controller_loses_life,omitempty"`
 	// UntapsLands: an activated row that untaps every land its
 	// controller controls (#6713, Beledros Witherbloom).

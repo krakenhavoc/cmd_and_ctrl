@@ -1528,8 +1528,10 @@ type ActivatedAbilityShape struct {
 	// Purpose is what the ability does, as printed amounts (ADR 0126
 	// §6): a loot's draw and discard, a sweep. On an AnyPlayer row it is
 	// also what the row buys an activator who does not control the
-	// source (ADR 0106 §1 decision 8), and ControllerLosesLife is
-	// declared there alone. The engine never reads it; see Purpose.
+	// source (ADR 0106 §1 decision 8). ControllerLosesLife is the
+	// controller's life there, and on any other row the life one
+	// activation loses its activator (#10344). The engine never reads
+	// it; see Purpose.
 	Purpose Purpose
 
 	// MayQuestion is the ability's resolution-time "you may" when its
