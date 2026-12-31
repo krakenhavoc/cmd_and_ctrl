@@ -59,6 +59,11 @@ func (p *Policy) sweepStopsKillValue(st *state, card *protocol.CardView, sweeps 
 	if !theirs {
 		return 0, ""
 	}
+	// #10401 (sweep_own_attackers.go): an instant that takes the bot's
+	// own attackers waits for the attack it stops.
+	if p.sweepWaitsForTheirCombat(st, card, gone) {
+		return 0, ""
+	}
 	// #10079 (sweep_kill_blockers.go): under SweepStopsKillKeepsBlockers
 	// a seat whose kill the sweep opens ends the walk with nothing stopped.
 	if stops, _ := st.nextKillWalk(life, gone, p.cfg.LowLifeSkipsTeammate, p.cfg.SweepStopsKillKeepsBlockers); !stops {
