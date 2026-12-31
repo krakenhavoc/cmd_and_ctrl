@@ -1049,7 +1049,7 @@ func venturesFire(f game.TriggerFrequency) bool {
 // LoseLifeThatMuch a life_gain row's. DoublesPlusOneCounters and
 // CreatureEntryCounters are the card's own statics.
 func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.EnteringCounters < 0 || p.EnteringDamage < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.EntererLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
+	if p.EnteringCounters < 0 || p.EnteringDamage < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.EntererLosesLife < 0 || p.CasterLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
 		fail("has a negative amount")
 	}
 	if p.UnlocksAtPower < 0 || (p.UnlocksAtPower > 0 && slot != PurposeOnTriggered) {
@@ -1149,6 +1149,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.CastSpells != "" {
 			fail("sets CastSpells without Fires you_cast (#7080)")
 		}
+		if p.CasterLosesLife != 0 || p.CasterHitAtPower {
+			fail("sets CasterLosesLife or CasterHitAtPower without Fires opponent_cast (#10362)")
+		}
 		// #7975: a turned-face-up trigger's return rides Purpose.FaceUp,
 		// which fires once, as the permanent turns up.
 		if p.DamageEachOpponentCastMV || p.TargetCounters != 0 || (p.GraveyardReturn != nil && slot != PurposeOnFaceUp) || p.CopiesToken {
@@ -1201,6 +1204,12 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.EntererLosesLife != 0 && p.Fires != game.FiresOpponentCreatureEnters {
 		fail("sets EntererLosesLife on a row that does not fire on an opponent's creature entering (#9415)")
 	}
+	if (p.CasterLosesLife != 0 || p.CasterHitAtPower) && p.Fires != game.FiresOpponentCast {
+		fail("sets CasterLosesLife or CasterHitAtPower on a row that does not fire on an opponent casting a spell (#10362)")
+	}
+	if p.CasterLosesLife != 0 && p.CasterHitAtPower {
+		fail("sets both CasterLosesLife and CasterHitAtPower — one firing hits the caster once (#10362)")
+	}
 	if p.SparesDrawStepDraw && p.Fires != game.FiresOpponentDraw {
 		fail("sets SparesDrawStepDraw on a row that does not fire on an opponent drawing (#7747)")
 	}
@@ -1213,7 +1222,10 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")
 	}
-	if p.CastSpells != "" && p.Fires != game.FiresYouCast {
+	// #10362: an opponent_cast punisher's filter is noncreature or creature.
+	punisher := p.Fires == game.FiresOpponentCast && (p.CasterLosesLife != 0 || p.CasterHitAtPower) &&
+		(p.CastSpells == game.CastPayoffNoncreature || p.CastSpells == game.CastSpellsCreature)
+	if p.CastSpells != "" && p.Fires != game.FiresYouCast && !punisher {
 		fail("sets CastSpells on a row that does not fire on its controller casting a spell (#7080)")
 	}
 	switch p.CastSpells {
@@ -1300,10 +1312,11 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	once.EnteringDamage, once.AttackerMinPower = 0, 0
 	once.EntererLosesLife = 0
+	once.CasterLosesLife, once.CasterHitAtPower = 0, false
 	once.FiresIf = ""
 	once.GainLifeThatMuch = false
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
-	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.EntererLosesLife == 0 && p.SacrificerPoison == 0 {
+	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.EntererLosesLife == 0 && p.CasterLosesLife == 0 && !p.CasterHitAtPower && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
 	}
 }

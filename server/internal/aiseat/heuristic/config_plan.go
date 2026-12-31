@@ -363,6 +363,13 @@ type PlanConfig struct {
 	// so Vihaan, Goldwaker alone (+4.15) beat Arcane Signet then Vihaan
 	// (+3.95) and the Signet was stranded with one Swamp left.
 	PlanRockFundsSet bool
+	// PlanDropsRefusedCasts keeps a cast priced as refused (at or below
+	// suicideValue: an opponent's cast punisher takes the bot's last life
+	// for it, or any other refusal) out of the turn plan's candidates
+	// (plan_refused.go, #10362). Off (the baseline and
+	// `heuristic-without:PlanDropsRefusedCasts`) PlanRockFundsSet lifted a
+	// refused rock to fundingRockPrice, and the plan cast it.
+	PlanDropsRefusedCasts bool
 	// PlanCostCuts lets the turn plan pay for a set with its cost
 	// reducers first and the later members at the price they leave, when
 	// the set can't be paid at today's prices (plan_cost_cuts.go, #7614):
@@ -478,6 +485,8 @@ func planDefaults(c *PlanConfig) {
 	c.LifeLossDrawsAfterCombat = true
 	// #7484: a late rock whose mana pays this turn's other cast.
 	c.PlanRockFundsSet = true
+	// #10362: and a refused cast is no plan member.
+	c.PlanDropsRefusedCasts = true
 	// #7614: the card that makes the next one cheaper goes first.
 	c.PlanCostCuts = true
 	// #6659: casts that are worth more the earlier they go.
@@ -538,6 +547,7 @@ func planBaseline(c *PlanConfig) {
 	c.PowerUnlockPicks = false
 	c.PlanSearchedLandMana = false
 	c.PlanRockFundsSet = false
+	c.PlanDropsRefusedCasts = false
 	c.PlanCostCuts = false
 	c.PlanDiscountTwoTurns = false
 	c.PlanLandfallTwoTurns = false

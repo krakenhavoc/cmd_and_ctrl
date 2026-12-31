@@ -20,8 +20,10 @@ func init() {
 		Name:         "Aether Sting",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.AnOpponentCast(effects.Creature()),
+			// #10362: the 1 the caster is dealt, for the caster's price.
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.AnOpponentCast(effects.Creature()),
 				"Aether Sting — it deals 1 damage to that player", effects.S82OldB704AetherStingDamage),
+				game.Purpose{Fires: game.FiresOpponentCast, CasterLosesLife: 1, CastSpells: game.CastSpellsCreature}),
 		},
 	})
 }
