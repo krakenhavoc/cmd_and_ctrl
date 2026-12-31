@@ -94,13 +94,14 @@ func playLogged(t *testing.T, cfg botarena.Config) (botarena.GameResult, []strin
 // notices until a red night cannot be reproduced. The gated half plays
 // four heuristic seats to a winner.
 func TestArenaLockstepSeedReplaysMoveForMove(t *testing.T) {
+	botarena.ParallelGame(t) // #10342: a lockstep game, beside the others like it
 	t.Run("opening", func(t *testing.T) {
 		assertReplays(t, botarena.Config{
 			Seats: []botarena.SeatSpec{
 				{Tier: tiers.Heuristic}, {Tier: tiers.Random},
 				{Tier: tiers.Heuristic}, {Tier: tiers.Random},
 			},
-			Games: 1, Seed: 1503, TurnBudget: 2, Wall: 2 * time.Minute, Lockstep: true,
+			Games: 1, Seed: 1503, TurnBudget: 2, Wall: 10 * time.Minute, Lockstep: true,
 		})
 	})
 	t.Run("whole game", func(t *testing.T) {
@@ -110,7 +111,7 @@ func TestArenaLockstepSeedReplaysMoveForMove(t *testing.T) {
 				{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic},
 				{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic},
 			},
-			Games: 1, Seed: 107, TurnBudget: 50, Wall: 5 * time.Minute, Lockstep: true,
+			Games: 1, Seed: 107, TurnBudget: 50, Wall: 15 * time.Minute, Lockstep: true,
 		})
 	})
 	// #2730: the curated decks are where two moves are priced the
@@ -132,7 +133,7 @@ func TestArenaLockstepSeedReplaysMoveForMove(t *testing.T) {
 			seats = append(seats, botarena.SeatSpec{Tier: tiers.Heuristic, Deck: d})
 		}
 		assertReplays(t, botarena.Config{
-			Seats: seats, Games: 1, Seed: 1, TurnBudget: 60, Wall: 10 * time.Minute, Lockstep: true, Index: idx,
+			Seats: seats, Games: 1, Seed: 1, TurnBudget: 60, Wall: 20 * time.Minute, Lockstep: true, Index: idx,
 		})
 	})
 }

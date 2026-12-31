@@ -35,14 +35,15 @@ func TestMonolithBattleDeck(t *testing.T) {
 
 func TestNoTableStallsOnAMonolithUntap(t *testing.T) {
 	// Parallel (#2766): a lockstep arena run owns its games, rooms and
-	// seeds, so it replays the same tables beside other tests.
-	t.Parallel()
+	// seeds, so it replays the same tables beside other tests
+	// (#10342: at most two such games at once).
+	botarena.ParallelGame(t)
 	deck := botarena.MonolithDeckID
 	cfg := botarena.Config{
 		Seats: []botarena.SeatSpec{
 			{Tier: tiers.Heuristic, Deck: deck}, {Tier: tiers.Heuristic, Deck: deck},
 		},
-		Games: 4, Seed: 2500, TurnBudget: 14, Wall: 3 * time.Minute, Lockstep: true, Rotate: true,
+		Games: 4, Seed: 2500, TurnBudget: 14, Wall: 10 * time.Minute, Lockstep: true, Rotate: true,
 	}
 	sum, err := botarena.Run(context.Background(), cfg, nil)
 	if err != nil {

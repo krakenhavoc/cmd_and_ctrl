@@ -154,11 +154,12 @@ func TestFewestSeatIsTheOnlyLowest(t *testing.T) {
 // A short real game with the switch on records each turn with both
 // threat reads and some harm.
 func TestPlayRecordsPressure(t *testing.T) {
+	ParallelGame(t) // #10342: a lockstep game, beside the others like it
 	cfg := Config{
 		Seats: []SeatSpec{
 			{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}, {Tier: tiers.Heuristic},
 		},
-		Games: 1, Seed: 8030, TurnBudget: 12, Wall: 2 * time.Minute, Lockstep: true, Pressure: true,
+		Games: 1, Seed: 8030, TurnBudget: 12, Wall: 10 * time.Minute, Lockstep: true, Pressure: true,
 		Runner: aiseat.Config{BlockGrace: -1},
 	}
 	res, err := Play(context.Background(), cfg, cfg.Seed, nil)

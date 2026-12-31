@@ -702,7 +702,18 @@ func (g *Game) payAttackTaxLocked(payer uuid.UUID, price AttackTaxPrice, params 
 		return err
 	}
 	g.payingAttackCost = true
-	defer func() { g.payingAttackCost = false }()
+	defer func() {
+		g.payingAttackCost = false
+		// #10415: a sacrifice that pays the tax can trigger a targeted
+		// ability whose prompt waits, empty, for the rest of the batch
+		// (clauseMayStillFillLocked): two Treasures cracked for
+		// Propaganda's {2} under Scrap Trawler, whose "lesser mana value"
+		// than a Treasure's 0 has no card. A per-creature declaration only
+		// stages, so no priority boundary re-reads the prompt, and an
+		// unanswerable prompt gates every seat. Re-read it here, as the
+		// boundary would: CR 603.3d removes the ability.
+		g.refreshTargetChoicesLocked()
+	}()
 	source, label := uuid.Nil, "attack tax"
 	if len(price.Lines) > 0 {
 		source, label = price.Lines[0].Source, price.Lines[0].Label

@@ -76,6 +76,12 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 		if p.payoffCrowdsOut(st, moves, i, land, gain > 0) {
 			continue
 		}
+		if p.castStrandsLethalAnswer(st, moves, i, total) {
+			// #10400 (holdup_removal_lethal.go): nor the mana of held
+			// removal that breaks a lethal attack; the land goes first and
+			// the next window's hold weighs the payoff.
+			continue
+		}
 		spends[i] = -1
 		if known {
 			spends[i] = first

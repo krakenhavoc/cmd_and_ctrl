@@ -193,6 +193,8 @@ type crackMemoState struct {
 	// (clamp_host.go).
 	needed      map[neededKey]float64
 	homeKillers map[*Policy]int
+	// doomed is doomedAtHome's answers (doomed_memo.go).
+	doomed map[doomedKey]bool
 	// openedBases and opened are the attack a pick opens
 	// (opened_attack_memo.go).
 	openedBases []*openedBaseEntry

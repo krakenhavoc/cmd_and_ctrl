@@ -201,13 +201,19 @@ func (p *Policy) holdsRemovalOpening(st *state, m legal.Move, fights func(id str
 			// of the damage before the window the hold waits for.
 			return false
 		}
+		if st.landfallTeamAhead(p.cfg, bc) {
+			// landfall_team_hold.go (#10381): its controller's land drop
+			// grows the board before the window the hold waits for.
+			return false
+		}
 		if p.cfg.ReleaseMarkedKills && killsOnlyWithMarked(card, cp, t, bc) {
 			// marked_damage.go (#6771): the kill ends at cleanup.
 			return false
 		}
-		if p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, bc.InstanceID) {
+		if p.cfg.HoldRemovalThroughStack && st.stackReleasesHeldRemoval(p.cfg, card, bc.InstanceID) {
 			// The stack item would do something to or with the pick:
-			// remove it now, before it resolves (stack_hold.go).
+			// remove it now, before it resolves (stack_hold.go). A
+			// trigger's counter on it is no reason (stack_counter_trigger.go).
 			return false
 		}
 		if opensAttack && p.removalOpens(st, card, cp, t, bc) > p.opensAttackBar() {

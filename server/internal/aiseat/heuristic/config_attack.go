@@ -100,6 +100,13 @@ type AttackConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:ReleaseBeforeOutgrow`.
 	ReleaseBeforeOutgrow bool
+	// ReleaseBeforeLandfallTeam casts held instant removal at a landfall
+	// payoff that grows its controller's board (Avenger of Zendikar's
+	// counters on each Plant, Rampaging Baloths' token) while that player
+	// is the active player with a land drop left, short of its end step (landfall_team_hold.go, #10381). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReleaseBeforeLandfallTeam`.
+	ReleaseBeforeLandfallTeam bool
 	// EquipStaysOnAttacker declines an optional trigger that would move
 	// the bot's own Equipment onto a creature that just entered (Sword of
 	// the Squeak, Inventor's Goggles, Hero's Blade) while it is on the
@@ -1595,6 +1602,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackBounceSweepsBoard = true
 	// #8065: and a held kill is cast before its pick outgrows it.
 	c.ReleaseBeforeOutgrow = true
+	// #10381: and before a landfall payoff grows its controller's board.
+	c.ReleaseBeforeLandfallTeam = true
 	c.EquipStaysOnAttacker = true
 	// #8418: an equip takes the cheapest row that does the same.
 	c.EquipTakesCheaperRow = true
@@ -1940,6 +1949,7 @@ func attackBaseline(c *AttackConfig) {
 	c.HoldAttackBounce = false
 	c.AttackBounceSweepsBoard = false
 	c.ReleaseBeforeOutgrow = false
+	c.ReleaseBeforeLandfallTeam = false
 	c.EquipStaysOnAttacker = false
 	c.EquipTakesCheaperRow = false
 	c.CreditAttackerRemoval = false

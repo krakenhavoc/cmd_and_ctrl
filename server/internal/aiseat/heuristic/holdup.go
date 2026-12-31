@@ -109,6 +109,10 @@ type holdCard struct {
 	// edgeless is a held draw's value without Config.EndStepDrawEdge:
 	// what it keeps when the line casts the draw itself.
 	edgeless float64
+	// breaksLethal marks held removal whose pick is what makes an
+	// opponent's attack lethal (#10400, holdup_removal_lethal.go): its
+	// value has the shield's lethal term.
+	breaksLethal bool
 	// wipe marks a held untargeted removal (heldWipeCard, #10228): with
 	// Config.HoldUpWeighsEveryAnchor its reserve is weighed even when the
 	// line keeps another hold's mana (holdup_kept_anchor.go, #10328).
@@ -587,7 +591,9 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 				// #10296 (held_removal_oneshot.go): less what a Treasure pays.
 				kept := p.heldRemovalHoldCost(st, cost)
 				if pick := removalHoldPick(card, cp); pick != "" {
-					add(holdCard{card: card, cost: kept, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: pick})
+					// #10400 (holdup_removal_lethal.go): plus the lethal attack it breaks.
+					save := p.heldRemovalLethalSave(st, card, cp, pick)
+					add(holdCard{card: card, cost: kept, kind: holdSure, value: holdRemovalShare*vals[i] + save, chance: 1, pick: pick, breaksLethal: save > 0})
 				} else if picks := p.removalHoldPicks(card, cp); len(picks) > 1 {
 					// #8045 (hold_removal_picks.go): every pick of a
 					// cast with several.
