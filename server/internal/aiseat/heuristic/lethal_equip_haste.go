@@ -147,6 +147,9 @@ func (p *Policy) equipHastePieces(st *state, moves []legal.Move) map[string][]*k
 			cost = parseManaCost(m.Cost.Mana, 0)
 		}
 		k := &killPiece{index: i, move: m, card: src, cost: cost, rank: 3, hastes: 1, hasteHost: host.InstanceID}
+		if p.cfg.KillEquipMoveUnhastes {
+			k.hasteLeaves = st.equipLeavesSick(src, host)
+		}
 		out["equip:"+src.InstanceID] = append(out["equip:"+src.InstanceID], k)
 	}
 	return out
