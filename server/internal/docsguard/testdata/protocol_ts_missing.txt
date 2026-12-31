@@ -135,6 +135,7 @@ PurposeView.gain_life_x
 PurposeView.goads_opponents
 PurposeView.graveyard_return
 PurposeView.graveyard_team_with
+PurposeView.grows_from_prevented_damage
 PurposeView.halves_life
 PurposeView.halves_x
 PurposeView.land_entry_basics_at_least
