@@ -228,6 +228,14 @@ type LifeConfig struct {
 	// (death_drain.go, #6610, #6595). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nodeathdrains`.
 	DeathDrains bool
+	// DrainTargetCountsEach counts the bot's own each-opponent drains
+	// waiting on the stack or in the trigger batch (Syr Konrad's 1 to
+	// each opponent, Cruel Celebrant's) against a drain trigger's target,
+	// as data180 counts its targeted ones (drain_each_pending.go, #10379).
+	// Off, seed 19410801 aimed eighteen Blood Artist drains at a seat on
+	// 18 that eighteen Konrad pings already killed. On in DefaultConfig;
+	// off in BaselineConfig.
+	DrainTargetCountsEach bool
 	// PriceLifeBuys prices life the bot pays by what it buys on this
 	// board (life_buys.go, #6713): an untap of its lands by the mana its
 	// hand then spends, a card kept at a life price by the room in its
@@ -435,6 +443,8 @@ func lifeDefaults(c *LifeConfig) {
 	// #7708: a life-gain payoff under a lock never fires.
 	c.LifeGainReadsLock = true
 	c.DeathDrains = true
+	// #10379: and the each-opponent drains already on their way.
+	c.DrainTargetCountsEach = true
 	// #6713: life is priced by what it buys.
 	c.PriceLifeBuys = true
 	// #7056, #7057: and the life a spell's resolution takes.
@@ -541,6 +551,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.LifeGainReadsLock = false
 	c.ReadLockedLife = false
 	c.DeathDrains = false
+	c.DrainTargetCountsEach = false
 	c.PriceLifeBuys = false
 	c.PriceResolutionLife = false
 	c.PriceUpkeepLifeRows = false
