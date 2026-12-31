@@ -127,7 +127,7 @@ func (st *state) landColorFit(cfg Config, c *protocol.CardView) float64 {
 	}
 	need, have := st.handColorNeed(), st.colorSources()
 	var fit float64
-	for k := range producedColors(c) {
+	for _, k := range byColour(producedColors(c)) {
 		if need[k] > 0 {
 			fit += 1 / float64(1+have[k])
 		} else {

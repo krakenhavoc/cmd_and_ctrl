@@ -36,7 +36,7 @@ func (st *state) rockTieColourFit(cfg Config, c *protocol.CardView) float64 {
 	}
 	need, have := st.handColorNeed(), st.colorSources()
 	var fit float64
-	for k := range made {
+	for _, k := range byColour(made) {
 		if need[k] > 0 {
 			fit += 1 / float64(1+have[k])
 		}
