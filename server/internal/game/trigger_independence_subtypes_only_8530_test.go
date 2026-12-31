@@ -18,7 +18,10 @@ func TestASubtypesOnlyStaticKeepsCardTypeFiltersButNotSubtypeOnes(t *testing.T) 
 	}
 	clue := batchEntries{entries: []footprintEntry{tok("Token Artifact — Clue")}}
 	squirrel := batchEntries{entries: []footprintEntry{tok("Token Creature — Squirrel")}}
-	none, subtypes, types := boardTypeChange{}, boardTypeChange{subtypes: true}, boardTypeChange{cardTypes: true}
+	none, subtypes, types := boardTypeChange{}, boardTypeChange{subtypes: true, openSubtypes: true}, boardTypeChange{cardTypes: true}
+	// #10321: Gourmand's Talent's Foods and Earl of Squirrel's Squirrels.
+	food := boardTypeChange{subtypes: true, adds: []string{"Food"}}
+	squirrels := boardTypeChange{subtypes: true, adds: []string{"Squirrel"}}
 	land := EntryWatch{Land: true, YourControl: true}
 	creature := EntryWatch{Creature: true}
 	forest := EntryWatch{Subtypes: []string{"Forest"}}
@@ -39,6 +42,12 @@ func TestASubtypesOnlyStaticKeepsCardTypeFiltersButNotSubtypeOnes(t *testing.T) 
 		{"a Squirrel, Rat filter, plain board", squirrel, rat, none, false},
 		{"a Squirrel, Rat filter, Dryad", squirrel, rat, subtypes, true},
 		{"a Squirrel, creature filter, Dryad", squirrel, creature, subtypes, true},
+		{"a Clue, land filter, Gourmand's Talent", clue, land, food, false},
+		{"a Clue, creature filter, Gourmand's Talent", clue, creature, food, false},
+		{"a Clue, Rat filter, Gourmand's Talent", clue, rat, food, false},
+		{"a Clue, Food filter, Gourmand's Talent", clue, EntryWatch{Subtypes: []string{"Food"}}, food, true},
+		{"a Clue, Rat filter, Earl of Squirrel", clue, rat, squirrels, false},
+		{"a Clue, Squirrel filter, Earl of Squirrel", clue, EntryWatch{Subtypes: []string{"Rat", "Squirrel"}}, squirrels, true},
 	} {
 		if got := c.b.mayMatch(me, c.w, c.tc, false, false); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)

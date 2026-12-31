@@ -79,7 +79,13 @@ func (g *Game) tokenCreationScaleLocked() (scale int, ok bool) {
 //     Battledriver's pump), and must not put a permanent onto the
 //     battlefield or move a card: those would trigger it, or another
 //     watcher, again. It may draw (#10321): the draw watchers are read
-//     after it, over every item's draws.
+//     after it, over every item's draws. One exception reads what
+//     entered: a row whose whole footprint untaps the permanent that
+//     entered (Amulet of Vigor's "untap it", #10321). That permanent is
+//     new (CR 400.7), so no item of the batch names it, and an untap
+//     commutes with anything else that happens to it but a tap, which
+//     no batch item can aim at it. A second untap finds it untapped
+//     (CR 701.26b).
 //   - Nothing in the batch may take the watcher off the battlefield or
 //     change it: no item writes it, makes anything leave the
 //     battlefield or moves a card. An item that only puts +1/+1
@@ -151,6 +157,7 @@ func (g *Game) inducedEntryItemsLocked(accs []triggerAccess) ([]*StackItem, []tr
 			if !plain || ref == nil {
 				continue
 			}
+			untapsEntered := untapsTheEnteredOnly(t)
 			n, ok := 0, true
 			for _, e := range entries {
 				if g.entryWatchSetAsideLocked(t, c, etb, batchEntries{entries: []footprintEntry{e}}, &typesChange) {
@@ -196,6 +203,9 @@ func (g *Game) inducedEntryItemsLocked(accs []triggerAccess) ([]*StackItem, []tr
 			item := NewTriggeredItem(c, t.Key)
 			item.Body, item.Params.Ability = CatalogTriggeredBodyKey, ref
 			item.Trigger = &TriggerContext{Event: Event{Kind: EventETB, Actor: c.Controller, CardID: subject}}
+			if untapsEntered {
+				item.Trigger.Object = &ObjectSnapshot{ID: subject}
+			}
 			if t.XFromCast {
 				item.XValue = c.CastX()
 			}
@@ -207,7 +217,11 @@ func (g *Game) inducedEntryItemsLocked(accs []triggerAccess) ([]*StackItem, []tr
 			// watcher's items join the batch (inducedDrawItemsLocked
 			// counts every item's draws), and any other still asks as
 			// a reactor.
-			if !described || a.optional || a.ownReads || a.reads[subject] || a.writes[subject] ||
+			readsEntered := a.ownReads || a.reads[subject] || a.writes[subject]
+			if untapsEntered {
+				readsEntered = false
+			}
+			if !described || a.optional || readsEntered ||
 				a.emits[EventETB] || a.emits[EventZoneMove] || a.emits[EventLTB] ||
 				len(a.entries) > 0 || a.rules {
 				return nil, nil, nil
@@ -224,4 +238,11 @@ func (g *Game) inducedEntryItemsLocked(accs []triggerAccess) ([]*StackItem, []tr
 		}
 	}
 	return items, out, rows
+}
+
+// untapsTheEnteredOnly reports a row whose footprint is one step that
+// untaps the permanent whose entering triggered it (FootprintUntapSubject,
+// Amulet of Vigor, #10321).
+func untapsTheEnteredOnly(t TriggeredAbility) bool {
+	return len(t.Footprint) == 1 && t.Footprint[0].Kind == FootprintUntapSubject
 }

@@ -12480,3 +12480,54 @@ each fails on develop `c96eb9f1e`. `TestLeaveWatchRowsMatchOnlyTheirFilter` now 
 exile; `TestDiesOnlyReplacementsSeeOnlyDeaths` probes every `DiesOnly` replacement with seven moves that aren't deaths
 and a damage event; `TestDamageAtLeastRowsMatchOnlyTheirAmount` probes every `AtLeast` row one below its amount. The
 footprint conformance probe has cases for `MillThenMayTakeOne` and both branches of the entered-power `IfElse`.
+
+## Amendment 2026-12-31 (hundred and seventy-fifth) — a static that adds only named subtypes, Amulet of Vigor's untap read as an item of the batch, and evolve's entry filter (#10321) · Accepted · S75
+
+trig199's audit (#10321), replayed by trig204 on develop `698163f38` (roll-up 202), still asked in two of its "watchers
+read as reacting" rows where the order can't matter.
+
+**Emeria Angel** (seed 199202, turns 8 and 9: two Combat Calligrapher Inklings, "Emeria Angel watches permanents
+entering the battlefield"). The Inklings are creature tokens, never lands. Gourmand's Talent was on the board, and its
+"artifacts you control are Foods in addition to their other types" is a layer-4 static, so `boardTypeChangesLocked`
+read it as able to make any entering token a land. Read from the other attacker, the same board asked for Sword of the
+Squeak's Hamster, Mouse, Rat or Squirrel watch. `StaticAbility.AddsSubtypes` now declares a layer-4 static that
+changes no card type, supertype or the all-creature-types bit, takes no subtype away, and adds only the subtypes it
+lists. A token that gains one is still the land, creature or neither it was printed as (CR 205.1b). Unlike
+`SubtypesOnly`, what it adds need not be a land type, so only `boardTypeChangesLocked` reads it. It sets `subtypes`,
+never `cardTypes`, and records what it adds. An entry filter by subtype (`mayMatch`) and a set the batch counts by
+subtype (`entryReachesLocked`) then read the change only when one of their subtypes is among those listed
+(`boardTypeChange.mayGive`). A `SubtypesOnly` static still gives any subtype there. Every other reader keeps the broad
+`any()`. Declared: Gourmand's Talent (Food), `effects.AreAlsoEquipment` (Equipment: Gemcutter Buccaneer, Arterial
+Alchemy and five more) and Earl of Squirrel (Squirrel). `TestAddsSubtypesStaticsAddOnlyTheirSubtypes` applies every
+declaration to six samples and fails one that changes a type, takes a subtype or adds one it doesn't list.
+
+**Amulet of Vigor** (seeds 199204 turn 10 and 199205 turn 13: Gemcutter Buccaneer's tapped Treasure beside Marauding
+Raptor's damage to the Pirate that entered). Amulet triggers on the Treasure partway through the batch. The hundred and
+seventieth amendment's induced entry items (`inducedEntryItemsLocked`, #9791) refused its untap, because the item
+names what entered. A row whose whole footprint is one `FootprintUntapSubject` step is now read as an item of the batch.
+The permanent it untaps is new (CR 400.7), so no item of the batch names it. An untap commutes with anything else that
+happens to that permanent except a tap, and no batch item can aim one at it. A second untap finds it untapped
+(CR 701.26b). Its `EventUntapCard` is read like any induced item's emits.
+
+**Evolve** (seed 199302, turns 8 to 10: Edgar Markov's Vampire beside Path of Ancestry's scry, "Pollywog Prodigy
+watches permanents entering the battlefield", for a Prodigy another player controlled). Evolve's keyword trigger
+declared no `EntryWatch`, so every evolver read as watching every entry. It sees only a creature its controller controls
+entering (CR 702.100a), and now declares `EntryWatch{Creature, YourControl}`. The comparison stays the trigger's own:
+the filter is wider than it, never narrower.
+
+### What still asks
+
+- An evolver beside a creature entering under its controller, whatever the two creatures' sizes: the comparison
+  isn't read.
+- The Inklings beside Emeria Angel under Life and Limb, a static that does change card types.
+- The Inklings beside Sword of the Squeak under Earl of Squirrel, which makes them Squirrels.
+- Amulet beside a bounce land's return (#6966), unchanged.
+
+### Tests
+
+`effects/tests/to/trigger_independence_adds_subtypes_10321_test.go`,
+`trigger_independence_amulet_induced_10321_test.go` and `trigger_independence_evolve_entry_watch_10321_test.go`. Each "does not ask" position fails on develop `698163f38`, and the
+played-out ones give the same game unasked as in both forced orders (`k8089Same`).
+
+**Back-out.** Removing the `AddsSubtypes` declarations, the `untapsTheEnteredOnly` exception and evolve's
+`EntryWatch` brings the prompts back.

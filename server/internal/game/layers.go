@@ -323,6 +323,20 @@ type StaticAbility struct {
 	// declaration to it.
 	SubtypesOnly bool
 
+	// AddsSubtypes declares that Apply changes no object's card types,
+	// supertypes or all-creature-types bit, takes no subtype away, and
+	// adds none but these: Gourmand's Talent's "artifacts you control are
+	// Foods in addition to their other types", Gemcutter Buccaneer's
+	// "Treasures you control are Equipment" (AreAlsoEquipment), Earl of
+	// Squirrel's Squirrels (#10321). Unlike SubtypesOnly, what it adds
+	// need not be a land type, so only boardTypeChangesLocked reads it: a
+	// token that gains one is still the land, creature or neither it was
+	// printed as (CR 205.1b), though it may gain a subtype. Leaving it
+	// unset is always safe and costs a prompt.
+	// TestAddsSubtypesStaticsAddOnlyTheirSubtypes (cards/effects) holds
+	// every declaration to it.
+	AddsSubtypes []string
+
 	// OnlyWithCounter declares that the static applies only to an object
 	// with at least one counter of this kind on it: Omo, Queen of
 	// Vesuva's and Bagel Valley's "each land with an everything counter on

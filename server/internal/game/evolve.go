@@ -68,6 +68,12 @@ const evolveLabelPrefix = "Evolve"
 var evolveTrigger = TriggeredAbility{
 	Keyword: KeywordEvolve,
 	Watches: []EventKind{EventETB},
+	// "Whenever a creature you control enters" (CR 702.100a), declared
+	// (#10321) so the trigger-order check doesn't read an opponent's
+	// Pollywog Prodigy as watching a token another player makes. The
+	// filter is wider than AppliesTo, never narrower: the comparison is
+	// still the trigger's own.
+	EntryWatch: EntryWatch{Creature: true, YourControl: true},
 	// "Whenever a creature you control enters, if that creature's power
 	// is greater … and/or … toughness is greater". The ETB harvest has
 	// already caught the layer cache up (triggerHarvester.OnEvent), so

@@ -28,6 +28,9 @@ func AreAlsoEquipment(label string, applies func(target *game.Card, g *game.Game
 	return game.StaticAbility{
 		Layer:     game.Layer4Type,
 		AppliesTo: applies,
+		// #10321: an artifact gains the Equipment subtype, and nothing
+		// else on its type line changes.
+		AddsSubtypes: []string{"Equipment"},
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 			if !EotHasType(c.Types, "Artifact") || EotHasType(c.Subtypes, "Equipment") {
 				return
