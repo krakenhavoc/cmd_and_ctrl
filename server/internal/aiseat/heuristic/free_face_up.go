@@ -56,7 +56,17 @@ func (p *Policy) faceUpGiftValue(st *state, ch *protocol.PendingChoiceView, name
 }
 
 // faceUpWorth is what turning the bot's face-down c up for free is worth.
+//
+// #10386 (Config.FaceUpDeathIsLoss): a free flip into a 0/0 loses the
+// creature, the same price valueOfTurnFaceUp gives the paid flip, so
+// "choose nothing" wins. In seed 23502000 the bot turned a face-down
+// Steelbane Hydra (Yedora's Forest land) up through Zimone 26 times in
+// one turn: each flip died to CR 704.5f, Yedora returned it face down,
+// and the land's landfall asked again.
 func (p *Policy) faceUpWorth(st *state, c *protocol.CardView) float64 {
+	if p.faceUpDies(c, false) {
+		return -p.cfg.SpecialActionValue - st.w.CreatureValue(c)
+	}
 	up, _ := p.turnedFaceUpValue(st, c)
 	return p.cfg.SpecialActionValue + p.cfg.SpellPerMana*float64(manaValue(c.ManaCost, 0)) + up
 }

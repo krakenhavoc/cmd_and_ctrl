@@ -48,10 +48,24 @@ func (p *Policy) triggerDamageValue(st *state, ch *protocol.PendingChoiceView, t
 		// data180: the bot's own "that much damage" items already aimed at
 		// the seat resolve first, each dealing at least 1. Seed 18011009 aimed
 		// twenty Wrathful Raptors triggers at a seat on 1, and nineteen were
-		// countered with the last opponent untouched.
+		// countered with the last opponent untouched. #10389: each deals
+		// its own amount, so seed 19510603's 10 already at a seat on 5
+		// sends the next 8 elsewhere.
 		if e := st.evals[targets[0].ID]; e != nil && !e.Eliminated && e.Life > 0 &&
 			st.pendingReflectsAt(p.cfg, ch.Source, targets[0].ID) >= e.Life {
 			return 0, true
+		}
+	}
+	if len(targets) == 1 && targets[0].Kind == "card" {
+		// #10389: a permanent of a seat the bot's pending "that much
+		// damage" already kills leaves the game with that player (CR
+		// 800.4a), so damage to it does nothing. On seed 19510603 the 8 and
+		// the 5 went at the dying seat's Drake and Mirko instead.
+		if c := st.bf[targets[0].ID]; c != nil && c.Controller != st.me && !st.mate(c.Controller) {
+			if e := st.evals[c.Controller]; e != nil && !e.Eliminated && e.Life > 0 &&
+				st.pendingReflectsAt(p.cfg, ch.Source, c.Controller) >= e.Life {
+				return 0, true
+			}
 		}
 	}
 	entry := &protocol.TargetPurposeView{Damage: ch.TriggerDamage}
@@ -59,10 +73,13 @@ func (p *Policy) triggerDamageValue(st *state, ch *protocol.PendingChoiceView, t
 	return v, true
 }
 
-// pendingReflectsAt is how many of the bot's own triggered items, on the
-// stack or announced in the pending batch, aim "that much damage" at seat:
-// from source, or from any permanent whose trigger reflects damage
-// (Wrathful Raptors and its copies). Each deals at least 1.
+// pendingReflectsAt is the damage the bot's own triggered items, on the
+// stack or announced in the pending batch, aim at seat as "that much
+// damage": from source, or from any permanent whose trigger reflects
+// damage (Wrathful Raptors and its copies). Each deals its EventDamage
+// (#10231), the total its Dinosaur was dealt, and at least 1 when the
+// view carries none (#10389: seed 19510603, round 11, counted a pending
+// 10 as 1 against a seat on 5, and two more triggers were countered).
 func (st *state) pendingReflectsAt(cfg Config, source, seat string) int {
 	n := 0
 	items := st.view.StackItems
@@ -79,7 +96,7 @@ func (st *state) pendingReflectsAt(cfg Config, source, seat string) int {
 			continue
 		}
 		if it.SourceCardID == source {
-			n++
+			n += max(it.EventDamage, 1)
 			continue
 		}
 		c := st.bf[it.SourceCardID]
@@ -87,7 +104,7 @@ func (st *state) pendingReflectsAt(cfg Config, source, seat string) int {
 			c = st.departedSource(cfg, it.SourceCardID)
 		}
 		if c != nil && reflectsDamageOf(c) != "" {
-			n++
+			n += max(it.EventDamage, 1)
 		}
 	}
 	return n
