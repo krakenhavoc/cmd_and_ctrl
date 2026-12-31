@@ -736,6 +736,13 @@ func (a heldScore) better(b heldScore) bool {
 // (sortTapSources) and rule 2 says no more Treasures.
 type heldThrift struct {
 	dear, gone, pain, energy, frozen, wanted, reads, rider, taps int
+	// sacs is the permanents the plan sacrifices (tapSource.Sacrifices:
+	// a Treasure, a Gold, an Eldrazi Spawn). tap131: gone counts a
+	// creature's granted mana (ADR 0093's last-resort tier) as used up,
+	// though the creature untaps, so a retry traded a Saproling's {G} for
+	// a cracked Treasure as no dearer. A plan sacrifices no more than the
+	// plan it replaces.
+	sacs int
 }
 
 // goneSource reports whether paying with the candidate uses it up or
@@ -748,7 +755,7 @@ func goneSource(s tapSource) bool {
 // noDearerThan reports whether a plan spending `a` spends nothing `b`
 // does not.
 func (a heldThrift) noDearerThan(b heldThrift) bool {
-	return a.dear <= b.dear && a.gone <= b.gone && a.pain <= b.pain && a.energy <= b.energy &&
+	return a.dear <= b.dear && a.gone <= b.gone && a.sacs <= b.sacs && a.pain <= b.pain && a.energy <= b.energy &&
 		a.frozen <= b.frozen && a.wanted >= b.wanted && a.reads >= b.reads &&
 		a.rider <= b.rider && a.taps <= b.taps
 }
@@ -794,6 +801,9 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		}
 		if goneSource(s) {
 			t.gone++
+		}
+		if s.Sacrifices {
+			t.sacs++
 		}
 		t.pain += s.Pain
 		t.energy += s.Energy
