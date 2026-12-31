@@ -61,6 +61,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	// #10060 (stack_fight_reflect.go): and the damage an opponent's fight
 	// on the stack would reflect at the bot, which removing a fighter stops.
 	v, reason = p.creditStoppedFightReflect(st, m, v, reason)
+	// #10375 (drain_punisher_hold.go): and a drain looping at the bot.
+	v, reason = p.creditStoppedDrain(st, m, v, reason)
 	// #9987 (activation_pain.go): and an activation whose painful mana,
 	// under the damage already on the stack, is the bot's last life.
 	v, reason = p.chargeActivationPainOnStack(st, m, v, reason)
@@ -980,6 +982,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn, p.cfg.ManaValueAnimateTappedOwn)
 			}
 		}
+		// #10364 (elk_row.go): Oko's +1 at the bot's own permanent, by
+		// the vanilla body it becomes.
+		var elkV float64
+		if !across && src != nil {
+			rowTargets, elkV = p.splitElkPicks(st, rowAt(src, cp.AbilityIndex), rowTargets)
+		}
 		// #8442: a row that doubles the counters on its target, by what
 		// the doubling adds there (double_counter_row.go).
 		var dblV float64
@@ -1017,7 +1025,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(p.giftEntry(st, rowEntryFor(src, cp.AbilityIndex, t), cp.XValue), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws, st.flickerTaps = nil, 0, false
-		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
+		targetV += benefitV + tapV + pmV + animV + elkV + fightV + dblV - keptWaste
 		// #9449: what removing an exile's source keeps (undone_exiles.go).
 		if !across {
 			targetV += p.rowUndoneExiles(st, src, cp)

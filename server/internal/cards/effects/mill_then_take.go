@@ -198,3 +198,24 @@ var takeOneIntoHandPick = AskedPick("choose-cards/take-one-from-graveyard-into-h
 	}
 	return PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })
+
+// MillThenMayTakeOne is "mill N cards. You may put a <kind> card from among
+// them into your hand" as a Do step (Six, #10346). Then is the card's own
+// registered tail, run over the milled cards, so the key a saved game names
+// stays the card's. It must do nothing but MayTakeOneFromAmongThem over
+// them.
+//
+// Its footprint is game.FootprintMillMayTakeToHand: the mill, and a pick
+// among the public cards it moved that may put one into the hand.
+type MillThenMayTakeOne struct {
+	N    int
+	Then game.TailRef
+}
+
+func (s MillThenMayTakeOne) Apply(ctx *Context) error {
+	return MillToZone{N: s.N, ThenTail: ctx.ItemTail(s.Then)}.Apply(ctx)
+}
+
+func (s MillThenMayTakeOne) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintMillMayTakeToHand, N: s.N}, s.N > 0 && s.Then.Key() != ""
+}

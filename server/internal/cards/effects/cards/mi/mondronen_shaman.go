@@ -37,13 +37,14 @@ func init() {
 		Name:         "Tovolar's Magehunter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.AnOpponentCast(nil), "Tovolar's Magehunter — 2 damage to that player",
+			// #10362: the 2 the caster is dealt, for the caster's price.
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.AnOpponentCast(nil), "Tovolar's Magehunter — 2 damage to that player",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
 					}
 					return effects.DealDamage{Source: item.SourceCardID, Target: item.Trigger.Event.Actor, Amount: 2}.Apply(effects.NewContext(g, item))
-				}),
+				}), game.Purpose{Fires: game.FiresOpponentCast, CasterLosesLife: 2}),
 			effects.TransformAtUpkeepIfAPlayerCastTwoSpellsLastTurn("Tovolar's Magehunter"),
 		},
 	})

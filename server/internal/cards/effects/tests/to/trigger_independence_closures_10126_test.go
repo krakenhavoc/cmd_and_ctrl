@@ -119,6 +119,12 @@ func t10126Settle(t *testing.T, g *game.Game, reversed bool) (asked bool) {
 				err = g.ResolvePayUnless(ch.ID, ch.Chooser, true)
 			case game.PendingChoiceTriggerPrompt:
 				err = g.ResolveTriggerPrompt(ch.ID, ch.Chooser, true)
+			case game.PendingChoiceScry:
+				// Every card stays on top (Spined Megalodon, #10346).
+				err = g.ResolveScry(ch.ID, ch.Chooser, ch.ScryCards, nil)
+			case game.PendingChoiceChooseCards:
+				// A pick among cards (Six's land, #10346): the first.
+				err = g.ResolveChooseCards(ch.ID, ch.Chooser, ch.ChooseCards[:1])
 			case game.PendingChoiceSearchLibrary:
 				// A search that isn't a "you may" is begun already
 				// (Solemn Simulacrum's, whose "you may" was asked as it

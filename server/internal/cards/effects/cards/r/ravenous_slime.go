@@ -33,6 +33,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:     []game.EventKind{game.EventZoneMove},
 			AppliesTo:   effects.RfOpponentCreatureWouldDie,
+			DiesOnly:    true, // #10346: only a death
 			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents},
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				dying, ok := g.LookupCardForEffect(ev.CardID)

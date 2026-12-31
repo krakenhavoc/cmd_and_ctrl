@@ -1758,6 +1758,14 @@ type ReplacementEffect struct {
 	// Set by GraveyardBecomesExile, and by a card that builds its own.
 	// Read by the ability rows; never used to execute the replacement.
 	StopsDeaths DeathStop
+	// DiesOnly declares that the replacement applies only to a permanent
+	// that would be put into a graveyard from the battlefield (CR 700.4:
+	// Liesa, Forgotten Archangel's "if a creature an opponent controls
+	// would die, exile it instead", #10346). The trigger-order check sets
+	// it aside for a batch whose every leave is an exile
+	// (batchEntries.permanentDies). Leaving it unset is always safe.
+	// TestDiesOnlyReplacementsSeeOnlyDeaths holds every declaration to it.
+	DiesOnly bool
 	// TapsArtifacts is printed metadata for a clause that makes artifacts
 	// enter tapped, alone or among other permanents: whose (Kismet, Root
 	// Maze, #7871). Empty for every other replacement, and for a clause

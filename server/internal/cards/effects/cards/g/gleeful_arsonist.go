@@ -39,6 +39,8 @@ func init() {
 			Watches:   []game.EventKind{game.EventCast},
 			AppliesTo: effects.AnOpponentCast(effects.Noncreature()),
 			Key:       "Gleeful Arsonist — damage equal to its power to that player",
+			// #10362: its power to the caster, for the caster's price.
+			Purpose: game.Purpose{Fires: game.FiresOpponentCast, CasterHitAtPower: true, CastSpells: game.CastPayoffNoncreature},
 			// A declared step (#8680), so the row has a footprint.
 			Effect: effects.Do(effects.DamageTheCasterEqualToItsPower{}),
 		}},

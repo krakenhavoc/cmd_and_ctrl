@@ -230,6 +230,15 @@ type LeaveWatch struct {
 	// you control dies", #10216), the printed word before a text change.
 	// A batch whose every leaver is known not to have it never triggers it.
 	Subtype string
+	// DiesOnly: only a permanent put into a graveyard from the battlefield
+	// (CR 700.4: Meren of Clan Nel Toth's "whenever another creature you
+	// control dies", #10346). A batch whose every leave is an exile never
+	// triggers it: the exile steps (FootprintExileTargets, a delayed
+	// "exile it" body) send the permanent to exile, and a replacement can
+	// only send it on to another zone that isn't a graveyard (the command
+	// zone, CR 903.9a) or exile it anyway.
+	// TestLeaveWatchRowsMatchOnlyTheirFilter holds every declaration to it.
+	DiesOnly bool
 }
 
 // ZoneMoveWatch declares what a row that watches zone moves sees, so the
@@ -266,6 +275,15 @@ type DamageWatch struct {
 	// (trig151). The check sets such a row aside for a batch whose items
 	// have only other objects deal damage.
 	BySelf bool
+	// AtLeast: only damage of at least this much in one event ("whenever a
+	// source you control deals 5 or more damage to a player": Dragonborn
+	// Champion, #10346), whatever else the row asks. The check sets such a
+	// row aside for a batch whose every damage step deals a fixed amount
+	// below it, while no replacement or multiplier on the board can raise
+	// damage (damageAmountSetAsideLocked). Zero: no amount filter.
+	// TestDamageAtLeastRowsMatchOnlyTheirAmount holds every declaration
+	// to it.
+	AtLeast int
 }
 
 // CounterWatch declares what a row that watches counters sees, so the

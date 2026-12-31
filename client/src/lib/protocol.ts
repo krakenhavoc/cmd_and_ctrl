@@ -5753,6 +5753,11 @@ export interface PurposeView {
   // every other creature (Poisonbelly Ogre). Bot data.
   enterer_loses_life?: number;
   enterer_any_player?: boolean;
+  // #10362: an "opponent_cast" row takes this much life from the caster
+  // (Kambal, Consul of Allocation 2), or its source's power (Gleeful
+  // Arsonist). Bot data.
+  caster_loses_life?: number;
+  caster_hit_at_power?: boolean;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;

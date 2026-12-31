@@ -849,6 +849,14 @@ const (
 	// changes or moves it writes it), and a board read while a static on
 	// the board can change subtypes.
 	FootprintCondEnteredSubtype FootprintCond = "entered_subtype"
+	// FootprintCondEnteredPower: the power of the object the item's
+	// triggering event names is N or greater, read through the layers as
+	// the item resolves, or as it last existed once it has left (Tribute to
+	// the World Tree's "draw a card if its power is 3 or greater", #10346).
+	// A read of that object and its characteristics (charReads), so a step
+	// that changes or moves it conflicts, and so does a change a static on
+	// the board could carry to it.
+	FootprintCondEnteredPower FootprintCond = "entered_power"
 	// FootprintCondNoSpellsCast: the item's controller cast no spells
 	// this turn (Edgar). No step in the vocabulary casts a spell.
 	FootprintCondNoSpellsCast FootprintCond = "no_spells_cast"
@@ -1509,6 +1517,12 @@ type triggerAccess struct {
 	// for a reactor that sees only damage its own object deals
 	// (DamageWatch.BySelf, trig151).
 	damageDealers map[uuid.UUID]bool
+	// hitMax is the most damage one of the item's steps deals in one
+	// event, as far as hitNoted steps say; hitUnknown is set when a step
+	// deals damage of an amount it doesn't note (DamageWatch.AtLeast,
+	// #10346). hitNoted is set while a step that noted its amount emits.
+	hitMax               int
+	hitUnknown, hitNoted bool
 	// plusCountersOnly is set on an item whose every step puts +1/+1
 	// counters on permanents (plusCounterSteps) or counters on a player:
 	// the only change it makes to any object is +1/+1 counters
@@ -1809,6 +1823,10 @@ type triggerAccess struct {
 	// but one that says the permanent leaving isn't a creature, which
 	// sets leaverNotCreature while it emits (#8617).
 	creatureMayLeave, leaverNotCreature bool
+	// permanentMayDie is set when the item emits EventLTB from any step
+	// but one that exiles what leaves, which sets leaverExiled while it
+	// emits (LeaveWatch.DiesOnly, #10346).
+	permanentMayDie, leaverExiled bool
 	// leaversNamed is set while a step emits EventLTB that names every
 	// permanent it can take off the battlefield in stepLeavers (a
 	// sacrifice, CR 701.21a). Each such emit adds them to creatureLeavers;
@@ -2103,6 +2121,10 @@ type batchEntries struct {
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
 	creatureLeaves bool
+	// permanentDies is set when an item can put a permanent into a
+	// graveyard from the battlefield (triggerAccess.permanentMayDie,
+	// #10346), or when the batch is not read step by step.
+	permanentDies bool
 	// creatureLeaverUnknown is set when an item can make a creature leave
 	// that no step names, or when the batch is not read step by step;
 	// creatureLeavers are the permanents the steps name
@@ -2456,8 +2478,14 @@ func (a *triggerAccess) emit(kinds ...EventKind) {
 			a.permanentZoneMove = a.permanentZoneMove || !fromLibrary
 			a.graveyardSideMove = a.graveyardSideMove || !a.libraryExileStep
 		}
+		if k == EventDealDamage && !a.hitNoted {
+			a.hitUnknown = true
+		}
 		if k == EventDealDamage && !a.playerDamageStep {
 			a.permanentDamage = true
+		}
+		if k == EventLTB && !a.leaverExiled {
+			a.permanentMayDie = true
 		}
 		if k == EventLTB && !a.leaverNotCreature {
 			a.creatureMayLeave = true
@@ -2784,6 +2812,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 		entries.cardMoves = entries.cardMoves || a.graveyardSideMove
 		entries.creatureLeaves = entries.creatureLeaves || a.creatureMayLeave
+		entries.permanentDies = entries.permanentDies || a.permanentMayDie
 		entries.creatureLeaverUnknown = entries.creatureLeaverUnknown || a.creatureLeaverUnknown
 		entries.creatureLeavers = append(entries.creatureLeavers, a.creatureLeavers...)
 		entries.noncreatureTokenSacrificed = entries.noncreatureTokenSacrificed || a.tokenSacrificeMay
@@ -3579,6 +3608,20 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.reads[id] = true
 		a.ownReads = true
 		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
+	case FootprintCondEnteredPower:
+		id := uuid.Nil
+		if t.Trigger != nil {
+			id = t.Trigger.Event.CardID
+			if t.Trigger.Object != nil {
+				id = t.Trigger.Object.ID
+			}
+		}
+		if id == uuid.Nil || s.N <= 0 {
+			return false
+		}
+		a.reads[id] = true
+		a.ownReads = true
+		a.charReads = true
 	case FootprintCondInitiative:
 		// Nothing a footprinted step does moves the initiative.
 	case FootprintCondNotStartingPlayer:
@@ -4803,7 +4846,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.life[p.ID] |= lifeDown
 			a.lifeLoss[p.ID] += n
 		}
+		// A fixed amount, one event to each opponent (DamageWatch.AtLeast,
+		// #10346). An amount read off a creature's power or off devotion isn't noted.
+		plain := !s.AmountFromSourcePower && !s.AmountFromDepartedSourcePower && !s.SubjectDealsByPower && s.AmountFromDevotion == ""
+		a.hitNoted = plain
+		if plain && n > a.hitMax {
+			a.hitMax = n
+		}
 		a.emit(EventDealDamage, EventChangeLife)
+		a.hitNoted = false
 	case FootprintDamageController:
 		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
 			return false
@@ -5657,7 +5708,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.beyondDraw[you] = true
 		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
-	case FootprintDigToHand, FootprintDigRevealToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered:
+	case FootprintDigToHand, FootprintDigRevealToHand, FootprintMaySearchToHand, FootprintExileTopEachPlayer, FootprintMayDrawDiscardUnlessEntered, FootprintMillMayTakeToHand:
 		return g.addLibraryRowStepLocked(a, t, s)
 	case FootprintMaySearchBasicLandTapped:
 		return g.addSearchBasicLandTappedLocked(a, t)
@@ -7689,6 +7740,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if z == g.Battlefield && damageBySelfSetAside(t, c.InstanceID, emits, dealers) {
 						continue
 					}
+					if g.damageAmountSetAsideLocked(t, emits, dealers) {
+						continue
+					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
 						continue
 					}
@@ -7735,6 +7789,13 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				// permanent with umbra armor (footprintDestroyableLocked),
 				// so a batch read step by step destroys none (#9896).
 				if (r.UmbraArmor || r.GrantsUmbraArmor) && z == g.Battlefield && !entries.unknown {
+					continue
+				}
+				// A replacement that sees only a permanent dying does
+				// nothing to a batch that can put none into a graveyard
+				// from the battlefield (#10346: Liesa, Forgotten
+				// Archangel beside draws and token makers).
+				if z == g.Battlefield && r.DiesOnly && !entries.permanentDies {
 					continue
 				}
 				// A replacement that only scales the amount of each
@@ -8221,8 +8282,11 @@ func graveyardWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 // leaving the battlefield is the only kind it watches that the batch
 // causes, and every permanent the batch's items can take off the
 // battlefield is known not to be a creature.
+//
+// #10346: or it sees only a permanent dying (LeaveWatch.DiesOnly), and
+// every leave the batch's items make is an exile.
 func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
-	if !t.LeaveWatch.Creature || entries.creatureLeaves {
+	if (!t.LeaveWatch.Creature || entries.creatureLeaves) && (!t.LeaveWatch.DiesOnly || entries.permanentDies) {
 		return false
 	}
 	for _, k := range t.Watches {
@@ -8357,6 +8421,10 @@ type batchDealers struct {
 	// the object that deals it.
 	unknown bool
 	by      map[uuid.UUID]bool
+	// hitMax and hitUnknown are the items' triggerAccess.hitMax and
+	// hitUnknown taken together (#10346).
+	hitMax     int
+	hitUnknown bool
 }
 
 // dealsDamageFrom records that one of the item's steps has source deal
@@ -8373,6 +8441,8 @@ func (b *batchDealers) add(a *triggerAccess) {
 	if a.emits[EventDealDamage] && len(a.damageDealers) == 0 {
 		b.unknown = true
 	}
+	b.hitUnknown = b.hitUnknown || a.hitUnknown
+	b.hitMax = max(b.hitMax, a.hitMax)
 	for id := range a.damageDealers {
 		if b.by == nil {
 			b.by = map[uuid.UUID]bool{}

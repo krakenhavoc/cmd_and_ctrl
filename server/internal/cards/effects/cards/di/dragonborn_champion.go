@@ -22,6 +22,10 @@ import (
 // is three events, exactly as printed. Damage to a planeswalker or a
 // creature does not count.
 //
+// The row declares its amount (effects.WatchingDamageOfAtLeast, #10346):
+// beside Aurelia, the Law Above's 3 to each opponent the batch doesn't
+// ask.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -30,9 +34,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingDamageOfAtLeast(5, effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B34SourceYouControlDealtDamageToPlayerAtLeast(ev, source, g, 5)
-			}, "Dragonborn Champion — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Dragonborn Champion — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }
