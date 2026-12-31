@@ -12428,3 +12428,55 @@ adds to devotion (Altar of the Pantheon, registered through `game.RegisterDevoti
 both forced orders (`k8089Same`), and each fails on develop `de54fd58e`.
 
 **Back-out.** Putting the three closures back brings the prompts back.
+
+## Amendment 2026-12-31 (hundred and seventy-fourth) — Six's mill, Tribute to the World Tree's branch, Meren's deaths, Dragonborn Champion's amount and Liesa's replacement are declared (#10346) · Accepted · S75
+
+trig201's audit (#10346) found five more rows where the order can't matter and the batch asked. Each now says what it
+touches, as data the check reads:
+
+- **Six** (row 9, 201301 T7 and T10). "Mill three cards. You may put a land card from among them into your hand" was a
+  closure. It is now `effects.MillThenMayTakeOne`, which declares the new `FootprintMillMayTakeToHand`: the mill
+  (`FootprintMill`), and a pick among the public cards it moved that may put one into the hand. The pick is a decision
+  made as the item resolves (`picks`), the hand can grow, and a card can leave the graveyard, so the step is not one of
+  `graveyardOnlyGrows`. The tail that asks stays the card's own registered key.
+- **Tribute to the World Tree** (row 2, 201203 T8). "Draw a card if its power is 3 or greater. Otherwise, put two +1/+1
+  counters on it" is now an `IfElse` on the new `FootprintCondEnteredPower`: a read of the entered object and its
+  characteristics through the layers (`charReads`), so a counter on it, a pump of it or a static that could reach it
+  still conflicts. Both branches are declared, as every `IfElse` is.
+- **Meren of Clan Nel Toth** (row 10, 201301 T9 and T11). "Whenever another creature you control dies" now declares the
+  new `LeaveWatch.DiesOnly` (CR 700.4). The exile steps (`FootprintExileTargets`, which Whip of Erebos' delayed "exile
+  it" body declares) set `leaverExiled` while they emit, unless the exile could shrink another creature to death
+  (`shrinks`). A batch whose every leave is such an exile (`batchEntries.permanentDies` unset) sets the row aside. An
+  exile can be replaced only by another move that isn't to a graveyard (a commander to the command zone, CR 903.9a).
+- **Liesa, Forgotten Archangel** (row 7, 201200 T9 and 201205 T8). Her "if a creature an opponent controls would die,
+  exile it instead" was read as reacting to every zone move. The new `ReplacementEffect.DiesOnly` says it applies only to
+  a death, and the reactor rule sets it aside for a batch in which nothing can die, read as Meren's row is. Every
+  replacement built on `RfOpponentCreatureWouldDie` or `OpponentNontokenCreatureWouldDie` (fifteen cards) declares it.
+  `StopsDeaths` couldn't be used for this: it is an upper bound on whose deaths a static stops, and Leyline of the Void's
+  also catches milled and discarded cards.
+- **Dragonborn Champion** (row 12, 201107 T10). "Whenever a source you control deals 5 or more damage to a player" now
+  declares the new `DamageWatch.AtLeast`. A `FootprintDamageEachOpponent` step with a fixed amount notes it
+  (`hitMax`, `hitNoted`); any other damage step leaves it unknown (`hitUnknown`). The row is set aside when every hit is
+  known and below the amount, and nothing in play can make damage greater (`damageMayGrowLocked`): no catalog
+  replacement on a permanent or a command-zone source watches damage (Torbran, Thane of Red Fell; a prevention shield is
+  read the same way, which only costs a prompt), and no damage multiplier, addition or set is live.
+
+Row 11 (an opponent's Consecrated Sphinx watching Tatyova's draw beside Tireless Provisioner's Treasure) no longer
+asks on develop `c96eb9f1e`. Row 13 keeps asking on purpose: Yuriko's loss is sized by the mana value of a card no one
+has seen, so it can take the damaged player out of the game before Fallen Shinobi's exile resolves, and then the
+player who resolved Shinobi first had a window to cast what it exiled (CR 800.4a).
+
+### What still asks
+
+- Six beside a scry of the library it mills (Spined Megalodon).
+- Tribute to the World Tree beside a counter on the creature that entered (Cathars' Crusade).
+- Meren, and Meren under Liesa, beside an end-step sacrifice.
+- Aurelia's 3 damage beside Dragonborn Champion under Torbran, Thane of Red Fell.
+
+### Tests
+
+`trigger_independence_trig203_test.go` plays each "does not ask" position against both forced orders (`k8089Same`), and
+each fails on develop `c96eb9f1e`. `TestLeaveWatchRowsMatchOnlyTheirFilter` now fails a dies-only row that matches an
+exile; `TestDiesOnlyReplacementsSeeOnlyDeaths` probes every `DiesOnly` replacement with seven moves that aren't deaths
+and a damage event; `TestDamageAtLeastRowsMatchOnlyTheirAmount` probes every `AtLeast` row one below its amount. The
+footprint conformance probe has cases for `MillThenMayTakeOne` and both branches of the entered-power `IfElse`.

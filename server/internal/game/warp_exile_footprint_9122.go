@@ -112,7 +112,11 @@ func (g *Game) addExileTargetsLocked(a *triggerAccess, t *StackItem, cards []uui
 		}
 		a.writes[id] = true
 	}
+	// An exile: no permanent dies (LeaveWatch.DiesOnly, #10346), unless a
+	// static that counts permanents can kill another creature as it leaves.
+	a.leaverExiled = !a.shrinks
 	a.emit(EventZoneMove, EventLTB, EventUnattach)
+	a.leaverExiled = false
 	return true
 }
 

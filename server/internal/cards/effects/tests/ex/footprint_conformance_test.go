@@ -548,6 +548,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
 	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
 	"CounterOnTheEntered":     {step: effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 1}, subject: true},
+	// #10346: Tribute to the World Tree's "draw a card if its power is 3 or
+	// greater. Otherwise, put two +1/+1 counters on it", on the 2/3 subject
+	// (the counters) and at 2 (the draw).
+	"IfElse:entered-power": {step: effects.IfElse{Cond: effects.EnteredPowerAtLeast{N: 3},
+		Then: []effects.Applier{effects.DrawCards{N: 1}}, Else: []effects.Applier{effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 2}}}, subject: true},
+	"IfElse:entered-power-draws": {step: effects.IfElse{Cond: effects.EnteredPowerAtLeast{N: 2},
+		Then: []effects.Applier{effects.DrawCards{N: 1}}, Else: []effects.Applier{effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 2}}}, subject: true},
 	// #8579: Frontier Warmonger's menace, on the attacker its event names
 	// (with attacked, grants checks the attacking source).
 	"TheAttackerGainsUntilEOT": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, attacked: true, grants: true},
@@ -1065,6 +1072,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
 		Template: effects.TokenCard("5/5 black Demon with flying"), Mill: 2, Then: conformanceMillThenSacrifice,
 	}},
+	// #10346: Six's "mill three cards. You may put a land card from among
+	// them into your hand", with a Forest on top to take.
+	"MillThenMayTakeOne": {step: effects.MillThenMayTakeOne{N: 2, Then: conformanceMillThenTakeLand}, setup: conformanceForestOnTop},
 	// #8536: Persistent Constrictor's -1/-1 counter.
 	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
 	// #9070: Singer of Swift Rivers' shield counter.
@@ -2032,6 +2042,11 @@ var conformanceCopyThenEnergy = effects.AttackingCopyThenEnergy("footprint-confo
 // queues. The probe never lets it trigger.
 var conformanceReturnBody = game.DelayedBody("footprint-conformance/return-it", func(*game.Game, *game.StackItem, game.EffectParams) error {
 	return nil
+})
+
+// conformanceMillThenTakeLand is MillThenMayTakeOne's tail: Six's.
+var conformanceMillThenTakeLand = effects.CardTail("test/10346-conformance-mill-take", func(ctx *effects.Context, o game.TailOutcome) error {
+	return effects.MayTakeOneFromAmongThem(ctx, o.IDs, effects.Land(), "Footprint conformance — a land card")
 })
 
 // conformanceMillThenSacrifice is CreateTokenThenMillMaySacrificeThis's

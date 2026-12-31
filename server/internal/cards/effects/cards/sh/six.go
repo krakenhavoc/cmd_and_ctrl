@@ -65,21 +65,15 @@ func init() {
 		}},
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Six — mill three cards", sixAttackMill),
+			effects.WheneverThisAttacks("Six — mill three cards", effects.Do(effects.MillThenMayTakeOne{N: 3, Then: sixMilled})),
 		},
 	})
 }
 
-// sixAttackMill is the attack trigger: mill three, then offer a land
-// from among them.
-func sixAttackMill(g *game.Game, item *game.StackItem) error {
-	return effects.MillToZone{
-		N:        3,
-		ThenTail: effects.NewContext(g, item).ItemTail(sixMilled),
-	}.Apply(effects.NewContext(g, item))
-}
-
-// sixMilled is the clause after the mill (#4253 slice 9).
+// sixMilled is the clause after the mill (#4253 slice 9). The attack
+// trigger is effects.MillThenMayTakeOne, which declares its footprint
+// (#10346): beside Meren of Clan Nel Toth's experience counter the batch
+// doesn't ask.
 var sixMilled = effects.CardTail("six/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	milled := o.IDs
 

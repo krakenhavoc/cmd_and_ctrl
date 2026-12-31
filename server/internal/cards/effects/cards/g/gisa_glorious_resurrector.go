@@ -33,6 +33,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:         []game.EventKind{game.EventZoneMove},
 			AppliesTo:       effects.RfOpponentCreatureWouldDie,
+			DiesOnly:        true, // #10346: only a death
 			StopsDeaths:     game.DeathStop{Whose: game.DeathStopOpponents},
 			ActsOnItsSource: true, // each Gisa has its own exiled cards
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) error {

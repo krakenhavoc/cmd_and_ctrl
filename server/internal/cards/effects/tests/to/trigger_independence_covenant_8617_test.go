@@ -108,6 +108,9 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 						t.Errorf("%s row %d declares a creature-only leave watch but matches a %s (exiled %v)", key, i, typeLine, exile)
 					case got && r.LeaveWatch.Subtype != "" && !strings.Contains(typeLine, r.LeaveWatch.Subtype):
 						t.Errorf("%s row %d declares a %s-only leave watch but matches a %s (exiled %v)", key, i, r.LeaveWatch.Subtype, typeLine, exile)
+					case got && exile && r.LeaveWatch.DiesOnly:
+						// #10346: an exile is no death.
+						t.Errorf("%s row %d declares a dies-only leave watch but matches an exiled %s", key, i, typeLine)
 					case got && r.LeaveWatch.OpponentsOnly:
 						// #10216: the probe and the creature are both mine.
 						t.Errorf("%s row %d declares an opponents-only leave watch but matches its own controller's %s (exiled %v)", key, i, typeLine, exile)
