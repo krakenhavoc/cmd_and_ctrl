@@ -12481,7 +12481,7 @@ exile; `TestDiesOnlyReplacementsSeeOnlyDeaths` probes every `DiesOnly` replaceme
 and a damage event; `TestDamageAtLeastRowsMatchOnlyTheirAmount` probes every `AtLeast` row one below its amount. The
 footprint conformance probe has cases for `MillThenMayTakeOne` and both branches of the entered-power `IfElse`.
 
-## Amendment 2026-12-31 (hundred and seventy-fifth) — a static that adds only named subtypes, and Amulet of Vigor's untap read as an item of the batch (#10321) · Accepted · S75
+## Amendment 2026-12-31 (hundred and seventy-fifth) — a static that adds only named subtypes, Amulet of Vigor's untap read as an item of the batch, and evolve's entry filter (#10321) · Accepted · S75
 
 trig199's audit (#10321), replayed by trig204 on develop `698163f38` (roll-up 202), still asked in two of its "watchers
 read as reacting" rows where the order can't matter.
@@ -12509,16 +12509,25 @@ The permanent it untaps is new (CR 400.7), so no item of the batch names it. An 
 happens to that permanent except a tap, and no batch item can aim one at it. A second untap finds it untapped
 (CR 701.26b). Its `EventUntapCard` is read like any induced item's emits.
 
+**Evolve** (seed 199302, turns 8 to 10: Edgar Markov's Vampire beside Path of Ancestry's scry, "Pollywog Prodigy
+watches permanents entering the battlefield", for a Prodigy another player controlled). Evolve's keyword trigger
+declared no `EntryWatch`, so every evolver read as watching every entry. It sees only a creature its controller controls
+entering (CR 702.100a), and now declares `EntryWatch{Creature, YourControl}`. The comparison stays the trigger's own:
+the filter is wider than it, never narrower.
+
 ### What still asks
 
+- An evolver beside a creature entering under its controller, whatever the two creatures' sizes: the comparison
+  isn't read.
 - The Inklings beside Emeria Angel under Life and Limb, a static that does change card types.
 - The Inklings beside Sword of the Squeak under Earl of Squirrel, which makes them Squirrels.
 - Amulet beside a bounce land's return (#6966), unchanged.
 
 ### Tests
 
-`effects/tests/to/trigger_independence_adds_subtypes_10321_test.go` and
-`trigger_independence_amulet_induced_10321_test.go`. Each "does not ask" position fails on develop `698163f38`, and the
+`effects/tests/to/trigger_independence_adds_subtypes_10321_test.go`,
+`trigger_independence_amulet_induced_10321_test.go` and `trigger_independence_evolve_entry_watch_10321_test.go`. Each "does not ask" position fails on develop `698163f38`, and the
 played-out ones give the same game unasked as in both forced orders (`k8089Same`).
 
-**Back-out.** Removing the `AddsSubtypes` declarations and the `untapsTheEnteredOnly` exception brings the prompts back.
+**Back-out.** Removing the `AddsSubtypes` declarations, the `untapsTheEnteredOnly` exception and evolve's
+`EntryWatch` brings the prompts back.
