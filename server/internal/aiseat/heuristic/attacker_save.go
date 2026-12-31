@@ -29,7 +29,8 @@ import (
 // untapped creatures can block none of the attackers: a ground team
 // under fliers is no block, and removal there is the only answer
 // before damage. While a blocker could stop an attacker, the step is
-// still not read (the owner's call on #7089).
+// still not read (the owner's call on #7089), except for a big hit:
+// Config.AttackerRemovalBigHit (attacker_big_hit.go, #10348).
 
 // incomingCombatDamage is the combat damage coming at the bot from
 // attackers not blocked (or trampling over their blockers), leaving out
@@ -127,8 +128,12 @@ func takesFromCombat(e *protocol.TargetPurposeView) bool {
 // move's picks: shieldLethalSave when the combat damage coming at the bot
 // kills it and, with the attackers the picks remove gone, no longer does.
 func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, source *protocol.CardView) float64 {
-	if !p.cfg.CreditAttackerRemoval || !st.blocksKnown(p.cfg.EvasiveAttackSave) {
+	if !p.cfg.CreditAttackerRemoval {
 		return 0
+	}
+	if !st.blocksKnown(p.cfg.EvasiveAttackSave) {
+		// #10348 (attacker_big_hit.go): a big hit counts before blocks.
+		return p.attackerBigHitSave(st, targets, entryOf, source)
 	}
 	if p.attackerRemovalSkip(st, targets, entryOf, source) == nil {
 		return 0
@@ -140,6 +145,19 @@ func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf fun
 // remove from combat when that turns lethal combat damage into damage
 // the bot survives, and nil otherwise.
 func (p *Policy) attackerRemovalSkip(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, source *protocol.CardView) map[string]bool {
+	skip := p.removedAttackers(st, targets, entryOf, source)
+	if len(skip) == 0 {
+		return nil
+	}
+	if !st.combatKills(nil, 0) || st.combatKills(skip, 0) {
+		return nil
+	}
+	return skip
+}
+
+// removedAttackers is the set of attackers at the bot the picks kill or
+// take out of combat.
+func (p *Policy) removedAttackers(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, source *protocol.CardView) map[string]bool {
 	dead := map[string]bool{}
 	for _, t := range p.killedPicks(st, targets, entryOf, source) {
 		dead[t.ID] = true
@@ -156,12 +174,6 @@ func (p *Policy) attackerRemovalSkip(st *state, targets []targetRef, entryOf fun
 		if dead[t.ID] || takesFromCombat(entryOf(t)) {
 			skip[c.InstanceID] = true
 		}
-	}
-	if len(skip) == 0 {
-		return nil
-	}
-	if !st.combatKills(nil, 0) || st.combatKills(skip, 0) {
-		return nil
 	}
 	return skip
 }
