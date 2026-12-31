@@ -559,6 +559,11 @@ func (g *Game) autoTapTopUpPoolLocked(
 	if slices.ContainsFunc(plan, func(e plannedTap) bool { return e.Costed }) {
 		x = xValue
 	}
+	// tap130 (#10361): a permanent tapped for a smaller row of its own, where its
+	// fuller row pays a Treasure's share (autotap_fuller_row.go).
+	if alt := g.fullerRowForSacrificeLocked(controller, plan, short, x, excluded, wish); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
+		plan = alt
+	}
 	if alt := g.spawnForTreasureLocked(controller, plan, short, x, excluded, wish); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 		plan = alt
 	}
