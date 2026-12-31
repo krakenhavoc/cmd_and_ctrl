@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -159,5 +160,57 @@ func TestACopyOfAnyPermanentKeepsItsPrice(t *testing.T) {
 	want := chose(t, in, decide(t, copyLandFlat(), in))
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != want {
 		t.Errorf("copied %q, want %q as before", got, want)
+	}
+}
+
+// fiveColourCopyLand is seed 19711100's seq-672 window (#10419) cut down:
+// a hand that needs {R}, {U}{U} and {W}{W} over four red and three blue
+// sources, and four of an opponent's lands on offer that each tap for
+// all five colours, so every one sums five different fractions: 1, 1/4,
+// 1/5 and two 0.1s.
+func fiveColourCopyLand(t *testing.T) aiseat.Input {
+	t.Helper()
+	hand := []protocol.CardView{
+		spell(cardID(1), 0, "Lightning Bolt", "{R}"),
+		spell(cardID(2), 0, "Counterspell", "{U}{U}"),
+		spell(cardID(3), 0, "Wrath of God", "{2}{W}{W}"),
+	}
+	var board []protocol.CardView
+	for i := 0; i < 4; i++ {
+		board = append(board, manaLand(cardID(10+i), 0, "Mountain", "Basic Land — Mountain", "{R}"))
+	}
+	for i := 0; i < 3; i++ {
+		board = append(board, manaLand(cardID(20+i), 0, "Island", "Basic Land — Island", "{U}"))
+	}
+	board = append(board,
+		manaLand(cardID(30), 1, "Plains", "Basic Land — Plains", "{W|U|B|R|G}"),
+		manaLand(cardID(31), 1, "Brushland", "Land", "{W|U|B|R|G}"),
+		manaLand(cardID(32), 1, "Plains", "Basic Land — Plains", "{W|U|B|R|G}"),
+		manaLand(cardID(33), 1, "Forest", "Basic Land — Forest", "{W|U|B|R|G}"),
+	)
+	return copyLand(t, hand, board, 7, 8, 9, 10, 0, 4)
+}
+
+// TestCopyLandPricesTiedLandsTheSameEveryTime pins #10419: lands whose
+// colour fits tie, and two identical lands, get one price however Go
+// ranges over their colours, so the first one offered is copied on every
+// run. Before the fix the five fractions summed in map order, to 0.495 or
+// 0.49499999999999994, and the copy changed from run to run.
+func TestCopyLandPricesTiedLandsTheSameEveryTime(t *testing.T) {
+	in := fiveColourCopyLand(t)
+	for i := 0; i < 200; i++ {
+		ranked := heuristic.New().Rank(context.Background(), in)
+		vals := map[int]float64{}
+		for _, c := range ranked {
+			vals[c.Index] = c.Value
+		}
+		for j := 1; j < 4; j++ {
+			if vals[j] != vals[0] {
+				t.Fatalf("call %d: option %d priced %v, option 0 %v: tied lands must price the same", i, j, vals[j], vals[0])
+			}
+		}
+		if got := decide(t, heuristic.New(), in); got.Index != 0 {
+			t.Fatalf("call %d: copied option %d (%s), want the first offered Plains", i, got.Index, chose(t, in, got))
+		}
 	}
 }
