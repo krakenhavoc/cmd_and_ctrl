@@ -46,6 +46,11 @@ func (p *Policy) faceUpBodyValue(st *state, c *protocol.CardView) float64 {
 
 // faceUpBody is c as it would be turned face up: the printed card under
 // it, with the modifications the permanent already carries.
+//
+// #10386: only a face-down creature has CR 708.2a's 2/2 to take away. A
+// face-down permanent whose body is listed instead, like Yedora, Grave
+// Gardener's Forest land, keeps its own numbers (0/0 for a land), so its
+// counters and pumps are all modification.
 func faceUpBody(c *protocol.CardView) *protocol.CardView {
 	fu := c.FaceUp
 	up := *c
@@ -56,7 +61,11 @@ func faceUpBody(c *protocol.CardView) *protocol.CardView {
 	up.TypeLine = fu.TypeLine
 	up.Colors = fu.Colors
 	up.Abilities = fu.Abilities
-	up.Power = max(0, fu.Power+c.Power-faceDownPower)
-	up.Toughness = fu.Toughness + c.Toughness - faceDownToughness
+	basePower, baseToughness := 0, 0
+	if isCreature(c) {
+		basePower, baseToughness = faceDownPower, faceDownToughness
+	}
+	up.Power = max(0, fu.Power+c.Power-basePower)
+	up.Toughness = fu.Toughness + c.Toughness - baseToughness
 	return &up
 }
