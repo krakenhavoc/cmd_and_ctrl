@@ -67,6 +67,9 @@ type Policy struct {
 	unplannedMana unplannedManaMemo
 
 	mu sync.Mutex
+	// quietSeen is, per game and seat, the attacks the log has shown
+	// (Config.AttackQuietTable, attack_quiet_table.go).
+	quietSeen map[string]*quietMemo
 	// agg is the aggression rotation (threat.go).
 	agg aggression
 	// hopelessTurns counts consecutive turns the position has been
@@ -230,6 +233,7 @@ func (p *Policy) Reset() {
 	p.doomWitness = nil
 	p.counterSeen = nil
 	p.trickSeen = nil
+	p.quietSeen = nil
 	p.hits = nil
 	p.secondCasts = nil
 }
@@ -1241,6 +1245,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	p.noteTricks(st)
 	p.noteRemovals(st)
 	p.noteHits(st)
+	p.noteQuiet(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.

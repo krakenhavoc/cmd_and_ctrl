@@ -67,6 +67,8 @@ func (p *Policy) sharedDrawCastValue(st *state, c *protocol.CardView) float64 {
 		return 0
 	}
 	v := p.giftsValue(st, gifts, c) + p.ownPunisherDrain(st, cards) + p.sharedDrawPunisherValue(st, c, per)
+	// #10440 (shared_draw_clock.go): its own cards under the library clock.
+	v += p.sharedDrawClockCost(st, per)
 	if own > 0 {
 		// Its own punisher row, which isn't on the battlefield yet for
 		// ownPunisherDrain to read.

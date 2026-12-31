@@ -1697,6 +1697,10 @@ type triggerAccess struct {
 	// artifacts its controller controls and their mana values
 	// (FootprintCondArtifacts, #9883).
 	artifactValueReads bool
+	// greatestArtifactReads is set when what the item does depends on
+	// whether its controller controls the artifact with the greatest mana
+	// value on the battlefield (FootprintCondGreatestArtifact, #10049).
+	greatestArtifactReads bool
 	// handPick is set when the item's controller picks one of their cards
 	// or lands as it resolves (#8572): a card another item adds to that
 	// hand, or shows them, can change the pick.
@@ -3062,6 +3066,12 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.artifactValueReads && g.changesArtifactsOfLocked(a, b.controller, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	// b asks whether its controller controls the artifact with the
+	// greatest mana value, and a can change an artifact or add one that
+	// could top or tie it (#10049).
+	if b.greatestArtifactReads && g.changesGreatestArtifactLocked(a, b.controller, statics) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	// b counts the creatures of a type as it resolves, and a gives a
 	// permanent a type.
 	if a.grantsTypes && len(b.subtypeReads) > 0 {
@@ -3255,7 +3265,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
 		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.nameReads || b.readsOwnedSet() || b.graveyardReads || b.spellCountReads || b.graveyardGrowOnly || b.counterSetReads ||
-			b.landReads || b.artifactValueReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
+			b.landReads || b.artifactValueReads || b.greatestArtifactReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
 		if g.touchesObjectsOfLocked(b, p) {
@@ -3673,6 +3683,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.landReads = true
 	case FootprintCondArtifacts:
 		g.addArtifactReadLocked(a)
+	case FootprintCondGreatestArtifact:
+		a.greatestArtifactReads = true // #10049
 	case FootprintCondDevotion:
 		a.devotionReads = true
 	case FootprintCondControlsSubtype:
@@ -4242,9 +4254,9 @@ func footprintReveals(steps []FootprintStep) bool {
 			// (#8439, #8487, #8538), a destroyed target,
 			// or the source sacrificed (#8617): it reveals nothing.
 		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl, FootprintUntapUpToLands,
-			FootprintOpponentsSacrificeNontokenOrLose:
-			// All five act on permanents and life totals everyone sees
-			// (#8572, #10049, #10126).
+			FootprintOpponentsSacrificeNontokenOrLose, FootprintTapSubtypePumpAndHitAttacked:
+			// All six act on permanents and life totals everyone sees
+			// (#8572, #10049, #10126, #10321).
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
@@ -5717,6 +5729,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addSacrificeAnyDrawAndLoseLocked(a, t)
 	case FootprintUntapUpToLands:
 		return g.addUntapUpToLandsLocked(a, t)
+	case FootprintTapSubtypePumpAndHitAttacked:
+		return g.addTapSubtypePumpAndHitLocked(a, t, s)
 	case FootprintOpponentsSacrificeNontokenOrLose:
 		return g.addOpponentsSacrificeNontokenOrLoseLocked(a, t, s)
 	case FootprintReturnTargetByExperience:

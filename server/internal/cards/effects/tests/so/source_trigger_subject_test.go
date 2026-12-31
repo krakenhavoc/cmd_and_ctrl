@@ -173,8 +173,23 @@ func TestATriggerThatAsksAboutItsEventsObjectRecordsIt(t *testing.T) {
 
 // declares are the names a top-level declaration introduces. A method goes by
 // its own name.
+// primitiveMethods are the methods every primitive of a row declares.
+var primitiveMethods = map[string]bool{"Apply": true, "Footprint": true, "footprints": true}
+
 func declares(d ast.Decl) []string {
 	if fd, ok := d.(*ast.FuncDecl); ok {
+		// A primitive's Apply (and its Footprint) is reached through its
+		// type, named by the literal of the type in a row, not by its
+		// name, which every primitive shares (#10321).
+		if fd.Recv != nil && len(fd.Recv.List) == 1 && primitiveMethods[fd.Name.Name] {
+			typ := fd.Recv.List[0].Type
+			if star, ok := typ.(*ast.StarExpr); ok {
+				typ = star.X
+			}
+			if id, ok := typ.(*ast.Ident); ok {
+				return []string{id.Name}
+			}
+		}
 		return []string{fd.Name.Name}
 	}
 	var out []string
