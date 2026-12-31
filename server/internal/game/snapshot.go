@@ -4874,6 +4874,12 @@ func (s *GameSnapshot) restoreGame() *Game {
 	for i := range s.PendingTriggers {
 		g.rederiveTriggerClauseLocked(g.PendingTriggers[i], &s.PendingTriggers[i])
 	}
+	// So does the item of a resolution parked behind one of its own
+	// prompts (Diluvian Primordial's casts, eng21): the tail holds its
+	// own copy, outside StackMeta.
+	if g.pausedResolutionTail != nil {
+		g.rederiveTriggerClauseLocked(g.pausedResolutionTail.item, &s.PausedResolutionTail.Item)
+	}
 	g.ScopedEffects = deepCopyScopedEffects(s.ScopedEffects)
 	g.scopedEffectSeq = maxScopedEffectSeq(g.ScopedEffects)
 	// ADR 0109 §8: the entry-ordinal counter resumes past every
@@ -4918,9 +4924,13 @@ func (s *GameSnapshot) restoreGame() *Game {
 		if g.Turn.PhaseID == 0 {
 			g.Turn.PhaseID = templatePhaseID(g.Turn.Step)
 		}
-	} else if g.Turn.Step != "" {
+	} else if g.Turn.Step != "" && !s.MulligansOpen {
 		// A file from before the plan: no added phase can exist, so
-		// the template's tail is exactly the rest of its turn.
+		// the template's tail is exactly the rest of its turn. Not
+		// while the mulligan window is open: the live game has no plan
+		// there either, and its first pop builds one
+		// (ensureTurnPlanLocked), so a restore point taken in the
+		// window restores as it was written (eng21).
 		g.resetTurnPlanLocked()
 	}
 
