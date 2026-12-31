@@ -58,6 +58,9 @@ func (st *state) ownSalvagePending(c *protocol.CardView) bool {
 // dimir-ninjas cast Path to Exile at the Alexios it held, then Swords to
 // Plowshares at it above the Path; seed 16105025 turn 10, Reality Shift
 // then Infernal Grasp.
+//
+// data199 (passer_holder_doom.go): the same for whoever holds c, so an
+// opponent's removal at the Alexios it holds dooms it for the bot too.
 func (st *state) ownItemDooms(c *protocol.CardView) bool {
-	return st.doomReadsOwnPasser && st.passesAway(c)
+	return st.doomReadsOwnPasser && st.holderPasses(c)
 }

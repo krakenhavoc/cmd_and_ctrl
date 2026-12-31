@@ -24,7 +24,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // opposing permanent id.
 func (st *state) ownSpellTakes(cfg Config, id string) bool {
 	c := st.bf[id]
-	if !cfg.OwnSpellTakesPick || c == nil || c.Controller == st.me || st.savedOnStack(c) {
+	if !cfg.OwnSpellTakesPick || c == nil || (c.Controller == st.me && !st.ownItemDooms(c)) || st.savedOnStack(c) {
 		return false
 	}
 	return st.ownSpellAt(id)
