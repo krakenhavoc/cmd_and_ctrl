@@ -78,6 +78,13 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 	if !harms {
 		return 0, false
 	}
+	// data197: an opposing permanent whose ward the bot can't pay
+	// counters the copy (#6896, ward_targets.go), so it is no pick. The
+	// filter ran only after this price returned, so on 1 life a copy of
+	// Incinerate went at Valgavoth's "ward—pay 2 life".
+	if cfg.PriceUnpaidWard {
+		targets = st.dropUnpaidWard(targets, cfg.FaceDownWard)
+	}
 	if v, ok := st.copiedBiterValue(cfg, ch, src, targets); ok {
 		return v, true
 	}
