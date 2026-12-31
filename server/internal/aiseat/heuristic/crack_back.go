@@ -495,6 +495,8 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 		if ds, ok := p.crackSpreadDelta(out, without, st, home, atk); ok {
 			d = max(d, ds)
 		}
+		// #10432 (attack_quiet_table.go): eased on a quiet table.
+		d *= p.quietCrackFactor(st)
 		return max(d, p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
@@ -503,5 +505,5 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	killIn += p.answeredKillers(st, home)
 	killOut += p.answeredKillers(out, without)
 	// #7644: or the other jobs it does untapped (attack_home_jobs.go).
-	return max(p.crackCost(out, eqOut, killOut)-p.crackCost(st, eqIn, killIn), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
+	return max((p.crackCost(out, eqOut, killOut)-p.crackCost(st, eqIn, killIn))*p.quietCrackFactor(st), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 }
