@@ -11,6 +11,7 @@ import (
 // POST /draft takes build_untimed beside build_seconds (#5700). The
 // two are exclusive, and an absent pair is the 15-minute timer as ever.
 func TestCreateDraftBuildTimerChoice(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	for body, want := range map[string]int{
 		`{"set":"syn","build_untimed":true}`:                       http.StatusCreated,
@@ -46,6 +47,7 @@ func TestCreateDraftBuildTimerChoice(t *testing.T) {
 // An untimed draft over the socket: no deadline in the build, and the
 // rounds begin on the person's submit.
 func TestAnUntimedDraftBuildsOverTheSocket(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	out := s.create(t, "", `{"set":"syn","seats":2,"build_untimed":true,"pick_seconds":300}`)
 	id, tok := out.Draft.ID, out.Token

@@ -20,6 +20,7 @@ import (
 // sent, so at most one view is ever waiting for them: their own picks
 // cannot fill the send buffer, however slowly they read.
 func TestAPickRoundOverASlowDraftSocketIsOneViewAPick(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	_, out := s.call(t, http.MethodPost, "/draft", "", `{"set":"syn"}`)
 	id := out.Draft.ID
@@ -65,6 +66,7 @@ func TestAPickRoundOverASlowDraftSocketIsOneViewAPick(t *testing.T) {
 // one not yet written instead of queueing all of them: the socket
 // stays up, and reading it reaches the end of the picks.
 func TestABurstOfDraftViewsDoesNotDropTheDrafter(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	_, out := s.call(t, http.MethodPost, "/draft", "", `{"set":"syn"}`)
 	id := out.Draft.ID
@@ -101,6 +103,7 @@ func TestABurstOfDraftViewsDoesNotDropTheDrafter(t *testing.T) {
 // the pick timer's: a seat is away once it has had no socket for
 // draft.AwayGrace.
 func TestABriefDisconnectDoesNotAbandonADraft(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	s.withRealBots(t)
 	room, seat := s.draftForTheRounds(t, 0)
@@ -120,6 +123,7 @@ func TestABriefDisconnectDoesNotAbandonADraft(t *testing.T) {
 // Past the grace, the person has walked away: a stalled match closes
 // the draft, as it does for a person who never opened the page.
 func TestADisconnectPastTheGraceAbandonsADraft(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	s.withRealBots(t)
 	room, _ := s.draftForTheRounds(t, draft.AwayGrace)

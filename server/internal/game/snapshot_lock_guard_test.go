@@ -68,6 +68,7 @@ var snapshotBodies = map[string]bool{
 var snapshotLockAllowlist = map[string]string{}
 
 func TestNoLockTakingAccessorInsideASnapshotBody(t *testing.T) {
+	t.Parallel()
 	accessors := lockTakingGameAccessors(t)
 	if len(accessors) < 20 {
 		t.Fatalf("derived only %d locking accessors from this package — the derivation is broken, "+

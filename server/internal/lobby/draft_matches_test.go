@@ -156,6 +156,7 @@ func (s *draftStack) roundOf(room *draft.Room, seat uuid.UUID) (round int, phase
 // deck its draft seat built. The other six bots' matches are tossed
 // for and never get a table.
 func TestOnePersonAndSevenBotsPlayThreeRounds(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	bots := s.withRealBots(t)
 	lim := capacity.Limits{MaxLoad: 100, TableWeight: 2, HumanSeatWeight: 1, BotSeatWeight: 2}
@@ -346,6 +347,7 @@ func TestOnePersonAndSevenBotsPlayThreeRounds(t *testing.T) {
 // Each match a draft opens counts as a table against the load cap (ADR
 // 0148, ADR 0222 §9), and the draft itself as one table until then.
 func TestADraftsMatchesCountAsTablesAgainstTheCap(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	s.withRealBots(t)
 	lim := capacity.Limits{MaxLoad: 100, TableWeight: 2, HumanSeatWeight: 1, BotSeatWeight: 2}
@@ -399,6 +401,7 @@ func TestADraftsMatchesCountAsTablesAgainstTheCap(t *testing.T) {
 // match they were in the middle of is conceded, and the draft ends when
 // every person has left.
 func TestLeavingADraftDuringItsRounds(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	s.withRealBots(t)
 	hostTok, _ := s.signIn(t, "Ian")
@@ -458,6 +461,7 @@ func TestLeavingADraftDuringItsRounds(t *testing.T) {
 // picks, deck and results, readable by them alone; nothing of a guest;
 // and nothing at all once the person deletes their account.
 func TestADraftsHistoryIsKeptForItsSignedInPeopleOnly(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	d, err := db.Open(context.Background(), t.TempDir())
 	if err != nil {
@@ -587,6 +591,7 @@ func TestADraftsHistoryIsKeptForItsSignedInPeopleOnly(t *testing.T) {
 // A guest's draft is kept only while it runs: a visitor drafts, builds
 // and plays with a recorder wired, and no row is ever written.
 func TestAGuestsDraftLeavesNothingBehind(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	s.withRealBots(t)
 	d, err := db.Open(context.Background(), t.TempDir())
@@ -629,6 +634,7 @@ func TestAGuestsDraftLeavesNothingBehind(t *testing.T) {
 // Limited is a draft's format: nobody makes a limited table by hand,
 // and a Commander table beside a draft is what it always was.
 func TestALimitedTableIsOnlyOpenedByADraft(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	hostTok, _ := s.signIn(t, "Ian")
 	req, _ := http.NewRequest(http.MethodPost, s.srv.URL+"/games", strings.NewReader(`{"name":"Sneaky","format":"limited"}`))
@@ -663,6 +669,7 @@ func TestALimitedTableIsOnlyOpenedByADraft(t *testing.T) {
 // recorded as a draw and closed, and the draft moves on, as long as a
 // person is still on the draft's page.
 func TestAStalledDraftMatchIsADraw(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	s.withRealBots(t)
 	_, out := s.call(t, http.MethodPost, "/draft", "", `{"set":"syn","seats":2}`)
@@ -704,6 +711,7 @@ func TestAStalledDraftMatchIsADraw(t *testing.T) {
 // everyone has walked away: the draft is closed, not played on by its
 // bots, and what a signed-in person drafted is saved first.
 func TestAnAbandonedDraftClosesWhenItsMatchStalls(t *testing.T) {
+	t.Parallel()
 	s := newDraftStack(t)
 	bots := s.withRealBots(t)
 	d, err := db.Open(context.Background(), t.TempDir())

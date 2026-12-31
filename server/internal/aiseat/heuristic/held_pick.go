@@ -230,7 +230,12 @@ func (p *Policy) attackerSaved(st *state, id string) (float64, bool) {
 	life := st.myEval.Life
 	saved := st.w.LifeCostValue(life, through) - st.w.LifeCostValue(life, through-power)
 	if through >= life {
-		// The attack is lethal as it stands: answer it.
+		// The attack is lethal as it stands: answer it, unless the bot's
+		// blocks can't keep it alive without this attacker either
+		// (held_pick_doomed.go): then the pick saves nothing here.
+		if st.lethalPastBlocks(id, life) {
+			return 0, true
+		}
 		return 0, false
 	}
 	return max(saved, p.commanderSavedAny(st, atk, power)), true
@@ -346,6 +351,11 @@ func (p *Policy) atBestPick(st *state, moves []legal.Move, d aiseat.Decision, pl
 		return d, plan
 	}
 	j, ok := p.bestPickOf(st, moves[d.Index], st.generalVals[d.Index])
+	if !ok {
+		// #10382 (held_attacker_pick.go): onto a held attacker that stops
+		// as much of the combat's damage.
+		j, ok = p.heldAttackerPick(st, moves, d.Index)
+	}
 	if ok && p.untapHexproofLosesWindow(st, moves[d.Index]) && !p.heldPickKillsAlone(st, moves[j]) {
 		// #10007 (hold_untap_hexproof.go): the pick can be targeted only
 		// now; the held picks can be answered on the turn they wait for.

@@ -87,6 +87,7 @@ func (s *deckStack) deck(t *testing.T, id string) decklibrary.Deck {
 // --- preview ---
 
 func TestUpdatePreviewFromAPastedListShowsTheDiffAndWritesNothing(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -130,6 +131,7 @@ func TestUpdatePreviewFromAPastedListShowsTheDiffAndWritesNothing(t *testing.T) 
 }
 
 func TestUpdatePreviewReportsACommanderChangeAndViolations(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -150,6 +152,7 @@ func TestUpdatePreviewReportsACommanderChangeAndViolations(t *testing.T) {
 }
 
 func TestUpdatePreviewRelinkBypassesTheCacheAndSeesTheNewList(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	code, saved, raw := s.save(t, tok, map[string]string{"url": cleanDeckURL})
@@ -189,6 +192,7 @@ func TestUpdatePreviewRelinkBypassesTheCacheAndSeesTheNewList(t *testing.T) {
 }
 
 func TestUpdateRelinkNeedsALink(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok) // a pasted deck: no link
@@ -200,6 +204,7 @@ func TestUpdateRelinkNeedsALink(t *testing.T) {
 }
 
 func TestUpdateRejectsBadInput(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -255,6 +260,7 @@ func TestUpdateRejectsBadInput(t *testing.T) {
 }
 
 func TestUpdateIsOwnerOnly(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	alice, _ := s.person(t, "111", "Alice")
 	bob, _ := s.person(t, "222", "Bob")
@@ -299,6 +305,7 @@ func TestUpdateIsOwnerOnly(t *testing.T) {
 // --- confirm ---
 
 func TestUpdateConfirmCommitsThePreviewedListAndKeepsTheDeckIdentity(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, owner := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -360,6 +367,7 @@ func TestUpdateConfirmCommitsThePreviewedListAndKeepsTheDeckIdentity(t *testing.
 }
 
 func TestUpdateConfirmCommitsWhatWasPreviewedNotAFreshFetch(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	code, saved, raw := s.save(t, tok, map[string]string{"url": cleanDeckURL})
@@ -388,6 +396,7 @@ func TestUpdateConfirmCommitsWhatWasPreviewedNotAFreshFetch(t *testing.T) {
 }
 
 func TestUpdateConfirmRefusesAPreviewOfAnOlderList(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -407,6 +416,7 @@ func TestUpdateConfirmRefusesAPreviewOfAnOlderList(t *testing.T) {
 }
 
 func TestUpdateExpiredPreviewIsGone(t *testing.T) {
+	t.Parallel()
 	var d *deckCheck
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
@@ -459,6 +469,7 @@ func TestUpdatePreviewsAreBoundedAndOnePerDeck(t *testing.T) {
 }
 
 func TestUpdateFromANewLinkReplacesTheLinkAndAPastedListClearsIt(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	code, saved, raw := s.save(t, tok, map[string]string{"url": needyDeckURL, "name": "Linked"})
@@ -491,6 +502,7 @@ func TestUpdateFromANewLinkReplacesTheLinkAndAPastedListClearsIt(t *testing.T) {
 }
 
 func TestUpdateKeepsThePrintingChoicesOfUnchangedCards(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, owner := s.person(t, "111", "Alice")
 	// A deck whose Forests and commander carry chosen printings.
@@ -700,6 +712,7 @@ func (s *deckStack) requestSaved(t *testing.T, tok, deckID string) deckRequestRe
 // An update that adds one missing card to a deck whose missing cards were
 // already requested extends that request with only the new card.
 func TestUpdateRequestExtendsTheOpenIssueWithOnlyTheNewCards(t *testing.T) {
+	t.Parallel()
 	// A long id, so a random UUID in the comment cannot contain it by chance.
 	const requesterID = "730041873200418732"
 	s := newUpdateStack(t, nil)
@@ -766,6 +779,7 @@ func TestUpdateRequestExtendsTheOpenIssueWithOnlyTheNewCards(t *testing.T) {
 // A link deck keeps its deck key through a re-pull, so the same issue
 // is extended in place.
 func TestUpdateRelinkRequestJoinsTheSameIssue(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	code, saved, raw := s.save(t, tok, map[string]string{"url": needyDeckURL})
@@ -801,6 +815,7 @@ func TestUpdateRelinkRequestJoinsTheSameIssue(t *testing.T) {
 // With no earlier request, or one that was closed, a fresh issue lists
 // the cards that are new to it.
 func TestUpdateRequestFilesANewIssueWhenNothingIsOpen(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -829,6 +844,7 @@ func TestUpdateRequestFilesANewIssueWhenNothingIsOpen(t *testing.T) {
 // The earlier issue is closed (its cards landed); the deck then gains one
 // more missing card. A new issue is filed, with only that card.
 func TestUpdateRequestAfterAClosedIssueFilesOnlyTheNewCard(t *testing.T) {
+	t.Parallel()
 	var idx *cards.Index
 	s := newUpdateStack(t, func(c *Config) { idx = c.Cards })
 	idx.Put(cards.Card{ID: uuid.New(), OracleID: uuid.New(), Name: "Testing Third Engine", TypeLine: "Artifact",
@@ -858,6 +874,7 @@ func TestUpdateRequestAfterAClosedIssueFilesOnlyTheNewCard(t *testing.T) {
 }
 
 func TestUpdateRequestIsOptInAndNeverBlocksTheUpdate(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -890,6 +907,7 @@ func TestUpdateRequestIsOptInAndNeverBlocksTheUpdate(t *testing.T) {
 }
 
 func TestUpdateRequestWithoutAFilerSaysSoAndStillUpdates(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, func(c *Config) { c.DeckRequestFiler = nil })
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
@@ -907,6 +925,7 @@ func TestUpdateRequestWithoutAFilerSaysSoAndStillUpdates(t *testing.T) {
 }
 
 func TestUpdateRequestNeedsADiscordIdentity(t *testing.T) {
+	t.Parallel()
 	s := newUpdateStack(t, nil)
 	// A person with a users row and no Discord identity.
 	other := mustLibraryUser(t, s.dbase, "Nobody")

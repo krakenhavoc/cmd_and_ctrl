@@ -281,6 +281,7 @@ func fairGames(t *testing.T) (n int, fresh bool) {
 }
 
 func TestShuffleFairness(t *testing.T) {
+	t.Parallel()
 	games, fresh := fairGames(t)
 	keyFor := func(i int) *rand.Rand {
 		if fresh {

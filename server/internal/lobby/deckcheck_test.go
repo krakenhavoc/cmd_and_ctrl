@@ -150,9 +150,6 @@ type deckStack struct {
 // test but the limiter ones wants. configure may adjust the Config.
 func newDeckStack(t *testing.T, relax bool, configure func(*Config)) *deckStack {
 	t.Helper()
-	if relax {
-		t.Setenv("CMDCTRL_DEV_RELAX_RATE_LIMITS", "1")
-	}
 	idx, tc := deckcoverage.TestingIndex(t)
 	d := openTestDB(t, t.TempDir())
 	s := &deckStack{
@@ -195,6 +192,9 @@ func newDeckStack(t *testing.T, relax bool, configure func(*Config)) *deckStack 
 		DeckLibrary:      s.lib,
 		FetchDeck:        s.source.fetch,
 		Log:              quietLogger(),
+		// Config, not t.Setenv, so the tests on this stack can run in
+		// parallel (#10342).
+		RelaxRateLimits: relax,
 	}
 	if configure != nil {
 		configure(&cfg)
@@ -247,6 +247,7 @@ func (s *deckStack) request(t *testing.T, tok string, body any) (int, deckReques
 // --- POST /deck-coverage ---
 
 func TestDeckCoverageIsPublic(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	code, raw := s.post(t, "/deck-coverage", "", map[string]string{"url": needyDeckURL + "/some-slug?x=1"})
 	if code != http.StatusOK {
@@ -277,6 +278,7 @@ func TestDeckCoverageIsPublic(t *testing.T) {
 }
 
 func TestDeckCoverageText(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	list := fmt.Sprintf("1 %s *CMDR*\n1 %s\n98 %s\n", s.tc.Commander, s.tc.Manual, s.tc.Basic)
 	code, raw := s.post(t, "/deck-coverage", "", map[string]string{"text": list})
@@ -311,6 +313,7 @@ func TestDeckCoverageText(t *testing.T) {
 // fetch error for a Moxfield link says to paste the list instead, and
 // keeps its own status and code.
 func TestDeckCoverageMoxfieldHint(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	blocked := "https://moxfield.com/decks/walled"
 	s.source.errs[blocked] = fmt.Errorf("%w: moxfield", deck.ErrUpstreamBlocked)
@@ -359,6 +362,7 @@ func TestDeckCoverageMoxfieldHint(t *testing.T) {
 }
 
 func TestDeckCoverageCachesByDeckKey(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	for _, u := range []string{needyDeckURL, "https://www.moxfield.com/decks/needy01/slug", needyDeckURL + "?tab=x"} {
 		if code, raw := s.post(t, "/deck-coverage", "", map[string]string{"url": u}); code != http.StatusOK {
@@ -388,6 +392,7 @@ func TestDeckCoverageIsRateLimitedPerIP(t *testing.T) {
 }
 
 func TestDeckCoverageErrors(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	private := "https://moxfield.com/decks/secret"
 	s.source.errs[private] = fmt.Errorf("%w: moxfield", deck.ErrDeckPrivate)
@@ -428,6 +433,7 @@ func TestDeckCoverageErrors(t *testing.T) {
 // --- POST /deck-requests ---
 
 func TestDeckRequestFilesAnIssue(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok := s.discordUser(t, "111111111111111111", "Alice")
 
@@ -486,6 +492,7 @@ func oracleOf(t *testing.T, r *deckcoverage.Report, name string) string {
 }
 
 func TestDeckRequestJoinsTheOpenIssueOnce(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	alice := s.discordUser(t, "111", "Alice")
 	bob := s.discordUser(t, "222", "Bob")
@@ -519,6 +526,7 @@ func TestDeckRequestJoinsTheOpenIssueOnce(t *testing.T) {
 }
 
 func TestDeckRequestRefilesAClosedIssue(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	alice := s.discordUser(t, "111", "Alice")
 	if code, _, raw := s.request(t, alice, map[string]string{"url": needyDeckURL}); code != http.StatusCreated {
@@ -548,6 +556,7 @@ func TestDeckRequestRefilesAClosedIssue(t *testing.T) {
 }
 
 func TestDeckRequestIsRateLimitedPerRequester(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok := s.discordUser(t, "333", "Carol")
 	now := time.Now().UTC()
@@ -779,6 +788,7 @@ func TestDeckRequestFromTheBotExemptsOnlyAnAdminMember(t *testing.T) {
 }
 
 func TestDeckRequestNothingToAdd(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok := s.discordUser(t, "111", "Alice")
 	code, out, raw := s.request(t, tok, map[string]string{"url": cleanDeckURL})
@@ -798,6 +808,7 @@ func TestDeckRequestNothingToAdd(t *testing.T) {
 }
 
 func TestDeckRequestFromTheBot(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	admin := s.adminToken(t)
 
@@ -832,6 +843,7 @@ func TestDeckRequestFromTheBot(t *testing.T) {
 }
 
 func TestDeckRequestWhoMayAsk(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	body := map[string]string{"url": needyDeckURL}
 
@@ -861,6 +873,7 @@ func TestDeckRequestWhoMayAsk(t *testing.T) {
 }
 
 func TestDeckRequestBodyShape(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	tok := s.discordUser(t, "111", "Alice")
 	for _, bad := range []map[string]string{
@@ -896,6 +909,7 @@ func pastedNeedyList(tc deckcoverage.TestingCards, flat bool) string {
 // files under its list key, and the same deck pasted in another format
 // joins that issue.
 func TestDeckRequestFromAPastedList(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	alice := s.discordUser(t, "111", "Alice")
 
@@ -964,6 +978,7 @@ func TestDeckRequestFromAPastedList(t *testing.T) {
 // exactly as it does for a link: a requester at the limit is refused
 // without a comment, and one under it joins.
 func TestDeckRequestPastedListLimitBeforeJoin(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	alice := s.discordUser(t, "111", "Alice")
 	if code, _, raw := s.request(t, alice, map[string]string{"text": pastedNeedyList(s.tc, false)}); code != http.StatusCreated {
@@ -995,6 +1010,7 @@ func TestDeckRequestPastedListLimitBeforeJoin(t *testing.T) {
 }
 
 func TestDeckRequestOffWithoutAToken(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, func(c *Config) { c.DeckRequestFiler = nil })
 	tok := s.discordUser(t, "111", "Alice")
 	code, _, raw := s.request(t, tok, map[string]string{"url": needyDeckURL})
@@ -1008,6 +1024,7 @@ func TestDeckRequestOffWithoutAToken(t *testing.T) {
 }
 
 func TestDeckRequestOffWithoutADatabase(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, func(c *Config) { c.DeckRequests = nil })
 	code, _, raw := s.request(t, s.adminToken(t), map[string]any{
 		"url": needyDeckURL, "requester": map[string]string{"discord_id": "1", "display_name": "x"},
@@ -1018,6 +1035,7 @@ func TestDeckRequestOffWithoutADatabase(t *testing.T) {
 }
 
 func TestDeckRequestLabelRejectionStillFiles(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	s.filer.rejectLabels = true
 	tok := s.discordUser(t, "111", "Alice")
@@ -1034,6 +1052,7 @@ func TestDeckRequestLabelRejectionStillFiles(t *testing.T) {
 // ADR 0017's redaction applies to anything this route publishes: the
 // deck name and the requester's name came from outside.
 func TestDeckRequestRedacts(t *testing.T) {
+	t.Parallel()
 	s := newDeckStack(t, true, nil)
 	leaky := "https://moxfield.com/decks/leaky"
 	s.source.decks[leaky] = fakeDeck{name: "Spicy ?token=supersecretvalue", entries: s.source.decks[needyDeckURL].entries}

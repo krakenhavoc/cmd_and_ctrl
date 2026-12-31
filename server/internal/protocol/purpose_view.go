@@ -194,6 +194,10 @@ type PurposeView struct {
 	// or a spell that does and declares more than a fog (#7169, Take the
 	// Bait).
 	ShieldsController bool `json:"shields_controller,omitempty"`
+	// GrowsFromPreventedDamage: beside ShieldsController, the creature
+	// puts a +1/+1 counter on itself for each point of damage to its
+	// controller a prevention stops (#10373, Selfless Squire).
+	GrowsFromPreventedDamage bool `json:"grows_from_prevented_damage,omitempty"`
 	// StripsProtection: an activated row that takes hexproof,
 	// indestructible or shroud from the opponents' permanents until end
 	// of turn (#7112, Shadowspear).
@@ -1338,7 +1342,7 @@ func (p *PurposeView) Priced() bool {
 	// A strip of the opponents' protection only opens the way (#7112).
 	q.StripsProtection = false
 	// Nor does a shield on a creature price its body (#7116).
-	q.ShieldsController = false
+	q.ShieldsController, q.GrowsFromPreventedDamage = false, false
 	// And the damage a spell deals its own controller (#7056).
 	q.DamagesController = 0
 	// And an enters trigger's removal (#7040, enter_removal.go).
@@ -2342,6 +2346,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SelfMillsCounted:            string(p.SelfMillsCounted),
 		DiscoverCounted:             string(p.DiscoverCounted),
 		ShieldsController:           p.ShieldsController,
+		GrowsFromPreventedDamage:    p.GrowsFromPreventedDamage, // #10373
 		StripsProtection:            p.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController,

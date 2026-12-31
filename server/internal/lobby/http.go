@@ -89,6 +89,11 @@ type Config struct {
 	// Register, for tests that must not race the refill (#5888). Nil
 	// (production) means time.Now.
 	LimiterClock func() time.Time
+	// RelaxRateLimits makes every limiter built in Register effectively
+	// unlimited, as CMDCTRL_DEV_RELAX_RATE_LIMITS does, for tests that
+	// run in parallel and so cannot set the variable (#10342). Either
+	// one relaxes them. Never set in production.
+	RelaxRateLimits bool
 	// DraftSets is the draftable-set list a draft's set is checked
 	// against and its packs are drawn from (ADR 0222 §4, §5): the same
 	// Lister GET /draft/sets serves. Nil refuses every set.
@@ -574,7 +579,7 @@ func Handler(c Config) http.Handler {
 	// test suites can hammer join/login without outwaiting the refill.
 	// Same family as CMDCTRL_DEV_SKIP_DECK_VALIDATION; main.go warns
 	// at startup when it's active. NEVER set this in production.
-	relaxed := envflag.Truthy(os.Getenv("CMDCTRL_DEV_RELAX_RATE_LIMITS"))
+	relaxed := c.RelaxRateLimits || envflag.Truthy(os.Getenv("CMDCTRL_DEV_RELAX_RATE_LIMITS"))
 	newLimiter := func(rate, burst float64) *ratelimit.Limiter {
 		if relaxed {
 			return ratelimit.New(1<<20, 1<<20)
