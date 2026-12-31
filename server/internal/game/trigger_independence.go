@@ -2184,7 +2184,7 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 		if w.Land && e.nonland && !tc.cardTypes {
 			continue
 		}
-		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, tc.any()) {
+		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, tc.mayGive(w.Subtypes)) {
 			continue
 		}
 		if w.Creature && !e.mayBeCreature(tc.cardTypes) {
@@ -2264,7 +2264,7 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 		if b.attackingSetReads && e.attacking && e.mayBeCreature(changes().cardTypes) {
 			return true
 		}
-		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes().cardTypes) && e.mayHaveSubtype(b.subtypeReads, changes().any()) {
+		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes().cardTypes) && e.mayHaveSubtype(b.subtypeReads, changes().mayGive(b.subtypeReads)) {
 			return true
 		}
 	}
@@ -8750,14 +8750,40 @@ func (g *Game) boardChangesTypesLocked() bool {
 // subtype is still the land, creature or neither it was printed as.
 type boardTypeChange struct {
 	cardTypes, subtypes bool
+	// openSubtypes is set when a static that could give a subtype doesn't
+	// say which (SubtypesOnly); adds is what the AddsSubtypes statics
+	// list, when every subtype-giving static on the board declares one
+	// (#10321).
+	openSubtypes bool
+	adds         []string
 }
 
 // any reports whether the token's type line could change at all.
 func (tc boardTypeChange) any() bool { return tc.cardTypes || tc.subtypes }
 
+// mayGive reports whether a static on the board could give an entering
+// token one of these subtypes: any static that changes card types, or
+// one that adds subtypes without naming them, could; an AddsSubtypes
+// static only gives the ones it lists (#10321). Gourmand's Talent's Food
+// is no Rat for Sword of the Squeak.
+func (tc boardTypeChange) mayGive(subtypes []string) bool {
+	if tc.cardTypes || tc.openSubtypes {
+		return true
+	}
+	for _, s := range tc.adds {
+		for _, w := range subtypes {
+			if strings.EqualFold(s, w) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // boardTypeChangesLocked is boardChangesTypesLocked split by what the
 // statics change: a SubtypesOnly static (Dryad of the Ilysian Grove's
-// basic land types, #8530) sets subtypes and never cardTypes.
+// basic land types, #8530) or an AddsSubtypes one (Gourmand's Talent's
+// Foods, #10321) sets subtypes and never cardTypes.
 //
 // Caller must hold g.mu.
 func (g *Game) boardTypeChangesLocked() boardTypeChange {
@@ -8795,7 +8821,10 @@ func (g *Game) boardTypeChangesLocked() boardTypeChange {
 				}
 				switch {
 				case st.Layer == Layer4Type && st.SubtypesOnly:
+					tc.subtypes, tc.openSubtypes = true, true
+				case st.Layer == Layer4Type && len(st.AddsSubtypes) > 0:
 					tc.subtypes = true
+					tc.adds = append(tc.adds, st.AddsSubtypes...)
 				case st.Layer == Layer4Type || st.Layer == Layer1Copy:
 					tc.cardTypes = true
 					return tc
