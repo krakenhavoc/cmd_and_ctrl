@@ -76,9 +76,9 @@ func init() {
 		// #6724: the drain, so the bot counts the kill it makes.
 		Purpose: game.Purpose{DevotionDrain: "B"},
 		Triggered: []game.TriggeredAbility{
-			WhenThisEnters("Gray Merchant of Asphodel — drain for your devotion to black", func(g *game.Game, item *game.StackItem) error {
-				return B21DrainEachOpponentAndGainTheTotal(g, item, DevotionTo(g, item.Controller, NewContext(g, item).TextColor("B")))
-			}),
+			// #9897: a declared step, so the trigger-order check can
+			// compare the drain.
+			WhenThisEnters("Gray Merchant of Asphodel — drain for your devotion to black", Do(DrainEachOpponentForDevotion{Color: "B"})),
 		},
 	})
 }

@@ -1157,10 +1157,12 @@ type FootprintStep struct {
 	// (#10216). Nothing in the batch can change it. With none above zero
 	// the step does nothing (footprintDepartedSubjectPowerLocked).
 	AmountFromDepartedSubjectPower bool
-	// AmountFromDevotion marks a FootprintDamageEachOpponent step whose
-	// amount is the item's controller's devotion to this colour letter as
-	// it resolves (Fanatic of Mogis: "damage to each opponent equal to your
-	// devotion to red", CR 700.5; #10346). N is unused. The check reads
+	// AmountFromDevotion marks a FootprintDamageEachOpponent or
+	// FootprintLoseLifeEachOpponent step whose amount is the item's
+	// controller's devotion to this colour letter as it resolves (Fanatic
+	// of Mogis: "damage to each opponent equal to your devotion to red",
+	// CR 700.5, #10346; Gray Merchant of Asphodel's drain, #9897). N is
+	// unused. The check reads
 	// what FootprintCondDevotion reads (footprintDevotionLocked).
 	AmountFromDevotion string
 	// Cond is the state a FootprintCondition step reads, with N its
@@ -5020,6 +5022,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		n := s.N
 		if s.AmountFromItem {
 			n = t.Params.Amount
+		}
+		if s.AmountFromDevotion != "" {
+			// Gray Merchant's drain (#9897): the count Fanatic of Mogis's
+			// damage reads, refused where that is.
+			var ok bool
+			if n, ok = g.footprintDevotionLocked(a, t, s.AmountFromDevotion); !ok {
+				return false
+			}
 		}
 		for _, p := range g.Seats {
 			if p == nil || p.Eliminated || p.ID == you {
