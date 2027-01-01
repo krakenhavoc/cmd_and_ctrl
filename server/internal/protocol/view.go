@@ -5467,6 +5467,15 @@ type CardView struct {
 	// on it; the client shows the chip. Public; battlefield only.
 	CantHaveCounters bool `json:"cant_have_counters,omitempty"`
 
+	// ShutsOpponentsInstants is true for a card whose static says "Each
+	// opponent can cast spells only any time they could cast a sorcery"
+	// (Teferi, Time Raveler; CR 307.1), stamped in every zone: on the
+	// battlefield it is why an opponent's instant is off the menu, and on
+	// the stack it says what resolving the spell will shut (#10268). A
+	// catalog read (game.ShutsOpponentsInstantsOf), public like the
+	// card's text.
+	ShutsOpponentsInstants bool `json:"shuts_opponents_instants,omitempty"`
+
 	// AttackTargetRestrictions are this creature's CR 508.1c
 	// restrictions on WHOM it may attack (ADR 0106 §2, #1794), with
 	// the player each names already resolved: Xantcha's "can't attack
@@ -16474,6 +16483,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.SpecialActions = nil
 	out.Restrictions = nil
 	out.AttackTargetRestrictions = nil
+	// #10268: Teferi, Time Raveler's static names the card.
+	out.ShutsOpponentsInstants = false
 	out.ExilePlay = nil
 	// The hand / command / graveyard stamps are only meaningful to a
 	// player who can read the card, and each one quotes it: a mode
@@ -16887,6 +16898,8 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Restrictions:  game.RestrictionNames(eff.Restrictions, eff.ExtraRestrictions),
 		// #4692: only a battlefield static writes it.
 		CantHaveCounters: eff.CantHaveCounters,
+		// #10268: the card's "each opponent casts at sorcery speed".
+		ShutsOpponentsInstants: game.ShutsOpponentsInstantsOf(c),
 		// ADR 0106 §2 (#1794): the owner chip's data, resolved here.
 		AttackTargetRestrictions: viewOfAttackTargetRestrictions(c, eff),
 		// #781. Straight off the card, with no zone gate and no

@@ -439,6 +439,9 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		Restrictions: []string{"cant_block"},
 		// #4692: public, see redactedCardKeys.
 		CantHaveCounters: true,
+		// #10268: a catalog read like the card's text, so an unknown card
+		// must not carry it.
+		ShutsOpponentsInstants: true,
 		// ADR 0106 §2: redacted with Restrictions.
 		AttackTargetRestrictions: []AttackTargetRestrictionView{{Player: "p-owner", Planeswalkers: true, Source: "Xantcha, Sleeper Agent"}},
 		// ADR 0083. Public on a token the viewer can see, and a token

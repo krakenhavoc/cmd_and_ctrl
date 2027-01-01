@@ -179,6 +179,11 @@ func (p *Policy) takeSpendsHeld(st *state, moves []legal.Move, take int, takeVal
 	if !p.cfg.InstantKeepsHeldMana || st.sorcerySpeed || st.beforeMyUntap || take < 0 {
 		return false
 	}
+	if p.takeShieldsLethal(st, moves[take]) {
+		// #10383 (shield_lethal_take.go): a fog the bot dies without this
+		// combat keeps no mana for a later window.
+		return false
+	}
 	cost, ok := p.moveCost(st, moves[take])
 	if !ok && p.anyHeldAnswersLethalCommander(st, moves, held) {
 		// #10293 (host_attack_pump.go): a ninjutsu from hand is priced
