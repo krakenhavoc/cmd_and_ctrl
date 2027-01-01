@@ -692,3 +692,34 @@ func (g *Game) castTimingAfterSplitSecondLocked(playerID uuid.UUID, card Card, z
 	}
 	return g.SorcerySpeedOpenLocked(playerID)
 }
+
+// CatalogShutsOpponentsInstants reports whether the card under catalog
+// key declares, with no condition, "Each opponent can cast spells only
+// any time they could cast a sorcery" (CR 307.1): Teferi, Time Raveler's
+// and Teferi, Mage of Zhalfir's static. While such a permanent is on the
+// battlefield, no opponent of its controller has an instant-speed window,
+// so a player who holds an instant for one is holding it for nothing
+// (#10268). The view stamps it on the card in every zone, so a spell on
+// the stack says what its resolution will shut. A pure catalog read: a
+// permanent that has lost its abilities is read by its caller's key.
+func CatalogShutsOpponentsInstants(key string) bool {
+	if key == "" || CatalogCastTimings == nil {
+		return false
+	}
+	for _, t := range CatalogCastTimings(key) {
+		t.Label = ""
+		if t == (CastTimingRule{Timing: TimingSorcery, Affects: TimingAffectsEachOpponent}) {
+			return true
+		}
+	}
+	return false
+}
+
+// ShutsOpponentsInstantsOf is CatalogShutsOpponentsInstants for a card:
+// its printed row first, which is cheap and false for nearly every card,
+// then the key of the abilities it still has (CR 613.1f), so a Teferi
+// that has lost its abilities says nothing.
+func ShutsOpponentsInstantsOf(c *Card) bool {
+	return c != nil && CatalogShutsOpponentsInstants(catalogKeyOf(c)) &&
+		CatalogShutsOpponentsInstants(catalogAbilityKeyOf(c))
+}

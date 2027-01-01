@@ -56,7 +56,7 @@ func (p *Policy) flashShield(card *protocol.CardView) bool {
 // flashShieldSaves reports whether cast m is a flash shield and the
 // combat damage coming at the bot kills it.
 func (p *Policy) flashShieldSaves(st *state, m legal.Move) bool {
-	if !p.cfg.HoldCommanderShields || m.Kind != legal.KindCast || !st.blocksKnown(false) {
+	if !p.cfg.HoldCommanderShields || !p.cfg.FlashShieldPricesBigHits || m.Kind != legal.KindCast || !st.blocksKnown(false) {
 		return false
 	}
 	cp := decode[castParams](m.Params)
@@ -83,7 +83,7 @@ func (p *Policy) flashShieldValue(st *state, m legal.Move) float64 {
 // table, round 8, seq 1480). Cast after blocks, the Squire keeps the 10
 // life and, by its second ability, becomes an 11/11.
 //
-// So under the same switch, once blocks are known and the combat damage
+// So under Config.FlashShieldPricesBigHits, once blocks are known and the combat damage
 // coming at the bot (combatDamageComing) is at least the shield's mana
 // value, the cast is credited with the life it keeps, at the life curve
 // (Weights.LifeCostValue), and, for a creature that declares
@@ -93,7 +93,7 @@ func (p *Policy) flashShieldValue(st *state, m legal.Move) float64 {
 // turn. Zero when the hit kills (flashShieldSaves prices that) or the bot
 // can't lose life.
 func (p *Policy) flashShieldPrevents(st *state, m legal.Move) float64 {
-	if !p.cfg.HoldCommanderShields || m.Kind != legal.KindCast || !st.blocksKnown(false) || st.myEval.CantLoseLife {
+	if !p.cfg.HoldCommanderShields || !p.cfg.FlashShieldPricesBigHits || m.Kind != legal.KindCast || !st.blocksKnown(false) || st.myEval.CantLoseLife {
 		return 0
 	}
 	card := st.castCard(decode[castParams](m.Params))

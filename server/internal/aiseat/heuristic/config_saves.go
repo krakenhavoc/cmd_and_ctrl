@@ -29,6 +29,13 @@ type SaveConfig struct {
 	// #9987). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ShieldReadsStackDamage`.
 	ShieldReadsStackDamage bool
+	// FogReadsStackDamage lets ShieldReadsStackDamage credit a fog spell
+	// of all damage to the bot from sources it doesn't control
+	// (Comeuppance, Channel Harm: ShieldsController, not combat-only, no
+	// combat_grant) with the stack's damage before blockers, at
+	// shieldLethalSave when that and the attack kill it (stack_pain.go,
+	// #9987). On in DefaultConfig; off in BaselineConfig.
+	FogReadsStackDamage bool
 	// ShieldPricesStackLife extends ShieldReadsStackDamage to a shield
 	// whose every prevention is of damage to the bot and not combat-only
 	// (Riot Control, not Holy Day), and prices it short of lethal by the
@@ -161,6 +168,12 @@ type SaveConfig struct {
 	// (commander_shield.go, #7116). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-shieldlifeonly`.
 	HoldCommanderShields bool
+	// FlashShieldPricesBigHits credits a flash shield cast after blocks
+	// against combat damage that doesn't kill but is at least its mana
+	// value, with the life it keeps and the body it grows into, and lets
+	// its hold go (commander_shield.go, #10373). Needs
+	// HoldCommanderShields. On in DefaultConfig; off in BaselineConfig.
+	FlashShieldPricesBigHits bool
 	// ShieldCommanderAfterCombat lets a shield Equipment (Lightning
 	// Greaves, Swiftfoot Boots) move in the second main phase onto the
 	// bot's commander, by what the shield is worth there
@@ -353,6 +366,15 @@ type SaveConfig struct {
 	// (attack_shield_hold.go, #8197). Needs PriceShieldSaves. Off (the
 	// baseline) the mana is spent before blockers.
 	AttackKeepsShield bool
+	// AttackTakeKeepsShield narrows AttackKeepsShield's exemption of a
+	// take at an attacker to one that can matter for the kill: when the
+	// attack at the bot is lethal after its best blocks and stays lethal
+	// without the take's attackers, the take is held for the fog like any
+	// other. With blocks known, a shield spell is not waited for held
+	// mana while the combat damage coming kills the bot
+	// (shield_lethal_take.go, #10383). Needs AttackKeepsShield. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackTakeKeepsShield bool
 	// MazeAimsAtMe declines a Maze of Ith row's pick of an opponent's
 	// attacker aimed at another player or at a permanent the bot doesn't
 	// control (maze_pick.go, #8255): the shield stops that player's damage
@@ -495,6 +517,8 @@ func saveDefaults(c *SaveConfig) {
 	c.WardCostReadsRow = true
 	// #8197: a fog's mana waits for the blockers step.
 	c.AttackKeepsShield = true
+	// #10383: and from a take at an attacker that leaves the attack lethal.
+	c.AttackTakeKeepsShield = true
 	// #8255: a Maze only at an attacker aimed at the bot.
 	c.MazeAimsAtMe = true
 	c.CastReadsWard = true
@@ -514,6 +538,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldKeepsFromOneRemoval = true
 	// #9987: and before blockers, by the stack's damage and the attack.
 	c.ShieldReadsStackDamage = true
+	// #9987: and a fog of all damage to the bot (Comeuppance).
+	c.FogReadsStackDamage = true
 	// #10231: and a shield of damage to the bot, by the life it saves.
 	c.ShieldPricesStackLife = true
 	// #8204: and by the creatures combat would kill.
@@ -547,6 +573,8 @@ func saveDefaults(c *SaveConfig) {
 	// #7116: a shield is held against commander damage, and may be a flash
 	// creature.
 	c.HoldCommanderShields = true
+	// #10373: and against a big hit that doesn't kill.
+	c.FlashShieldPricesBigHits = true
 	c.ShieldCommanderAfterCombat = true
 	// judged115: and before combat, when the haste buys no attack.
 	c.ShieldCommanderBeforeCombat = true
@@ -595,6 +623,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ProtectionReadsCombat = false
 	c.WardCostReadsRow = false
 	c.AttackKeepsShield = false
+	c.AttackTakeKeepsShield = false
 	c.MazeAimsAtMe = false
 	c.CastReadsWard = false
 	c.ActivateReadsWard = false
@@ -606,6 +635,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldOptionValue = false
 	c.ShieldKeepsFromOneRemoval = false
 	c.ShieldReadsStackDamage = false
+	c.FogReadsStackDamage = false
 	c.ShieldPricesStackLife = false
 	c.ShieldSavesCombatDeaths = false
 	c.SaveRowsSaveCombatDeaths = false
@@ -623,6 +653,7 @@ func saveBaseline(c *SaveConfig) {
 	c.FogHoldSkipsAttackers = false
 	c.ShieldSpendTieBreak = false
 	c.HoldCommanderShields = false
+	c.FlashShieldPricesBigHits = false
 	c.ShieldCommanderAfterCombat = false
 	c.ShieldCommanderBeforeCombat = false
 	c.ShieldHostsLastTheTurn = false
