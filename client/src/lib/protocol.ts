@@ -7159,6 +7159,11 @@ export interface CardView extends CastSurfaceView {
   // (Blossombind). The server refuses every placement; the card shows a
   // chip. Public; battlefield only.
   cant_have_counters?: boolean;
+  // #10268 (CR 307.1): this card's static says "Each opponent can cast
+  // spells only any time they could cast a sorcery" (Teferi, Time
+  // Raveler). Stamped in every zone, so a spell on the stack says what
+  // its resolution shuts. Public.
+  shuts_opponents_instants?: boolean;
   // ADR 0187 §4 (CR 510.1a): this creature assigns no combat damage this
   // turn (Carrion Rats, Carrion Wurm). Public; battlefield only.
   assigns_no_combat_damage?: boolean;

@@ -537,8 +537,14 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 		out = append(out, h)
 	}
 	// Casts on offer now: a draw instant, held removal, a shield.
+	// #10268 (timing_lock_hold.go): none while an opponent's Teferi, Time
+	// Raveler shuts the instant-speed windows they are held for.
+	shut := p.instantWindowsShut(st)
 	for i := range moves {
 		m := moves[i]
+		if shut && m.Kind == legal.KindCast {
+			continue
+		}
 		if m.Kind != legal.KindCast || !planEligible(m) && !p.sideCostHold(st, m, vals[i]) {
 			continue
 		}

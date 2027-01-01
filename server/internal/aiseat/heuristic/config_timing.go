@@ -121,6 +121,15 @@ type TimingConfig struct {
 	// Dispersal held for an opponent's turn). Off (BaselineConfig and
 	// `heuristic-without:TurnGrantsSkipHolds`) they hold it as before.
 	TurnGrantsSkipHolds bool
+	// TimingLockSkipsHolds keeps held removal and the held flash card off
+	// an instant-speed cast, and HoldUpMana from keeping mana for one,
+	// when an opponent's "each opponent can cast spells only any time
+	// they could cast a sorcery" (Teferi, Time Raveler; the view's
+	// `shuts_opponents_instants`) is on the stack or the battlefield
+	// (timing_lock_hold.go, #10268). The window the hold waits for never
+	// comes. Off (BaselineConfig and
+	// `heuristic-without:TimingLockSkipsHolds`) they hold it as before.
+	TimingLockSkipsHolds bool
 	// UntapHexproofReleasesHold keeps held removal off a pick that is
 	// tapped on the bot's own turn and has hexproof as long as it's
 	// untapped, when its controller takes the next turn
@@ -709,6 +718,8 @@ func timingDefaults(c *TimingConfig) {
 	c.WheelFreesHandCard = true
 	// #8253: nor one whose grant ends this turn, on the bot's own turn.
 	c.TurnGrantsSkipHolds = true
+	// #10268: nor one an opponent's Teferi, Time Raveler shuts out.
+	c.TimingLockSkipsHolds = true
 	// #10007: nor one whose pick's hexproof returns at its untap.
 	c.UntapHexproofReleasesHold = true
 	// #10160: unless the card's held pick kills the bot alone.
@@ -876,6 +887,7 @@ func timingBaseline(c *TimingConfig) {
 	c.OnceOfferedCastsSkipHolds = false
 	c.WheelFreesHandCard = false
 	c.TurnGrantsSkipHolds = false
+	c.TimingLockSkipsHolds = false
 	c.UntapHexproofReleasesHold = false
 	c.LethalPickOverHexproof = false
 	c.HoldThroughEquip = false
