@@ -4063,7 +4063,14 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	// what the footprint describes: the effect is still the row's
 	// declared one, and the item carries nothing beyond the fields the
 	// engine stamps and the footprint reads.
-	if row.Build != nil && !builtItemIsPlain(t, row) {
+	plain := t
+	if readsItemPayload(footprint) {
+		// The Payload a Build froze is what the step reads (#9881).
+		cp := *t
+		cp.Payload = nil
+		plain = &cp
+	}
+	if row.Build != nil && !builtItemIsPlain(plain, row) {
 		return triggerAccess{}, false
 	}
 	params := t.Params
@@ -4077,7 +4084,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	// An X the engine stamped from its own cast record (XFromCast) is a
 	// constant of the item, fixed before the batch exists (#3033).
-	if !reflect.ValueOf(params).IsZero() || len(t.Payload) > 0 || (t.XValue != 0 && !row.XFromCast) || len(t.Distribution) > 0 {
+	if !reflect.ValueOf(params).IsZero() || len(plain.Payload) > 0 || (t.XValue != 0 && !row.XFromCast) || len(t.Distribution) > 0 {
 		return triggerAccess{}, false
 	}
 	a := newTriggerAccess(t.Controller)
@@ -5254,6 +5261,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addFootprintStepLocked(a, t, s, []uuid.UUID{t.SourceCardID})
 	case FootprintLoot:
 		return g.addLootLocked(a, t, s)
+	case FootprintPayloadExiledToGraveyardDamageEachOpponent:
+		return g.addPayloadExiledToGraveyardLocked(a, t)
 	case FootprintExileDiscardedCard:
 		// The discarded card, from the triggering discard. No discard,
 		// or one that names no card: refused. It is exiled only from a
@@ -8464,6 +8473,7 @@ var playerDamageSteps = map[FootprintKind]bool{
 	FootprintDamageEachOpponent: true, FootprintDamageController: true, FootprintDamageAttackedPlayer: true,
 	FootprintDamageDrawer: true, FootprintDamageCaster: true, FootprintDamageTargetPlayer: true,
 	FootprintEventAttackerDamagesController: true, FootprintDamageSubjectController: true,
+	FootprintPayloadExiledToGraveyardDamageEachOpponent: true,
 }
 
 // damageWatchSetAside reports whether the trigger row t, which watches

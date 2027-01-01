@@ -12634,3 +12634,42 @@ checks its \"if\" again as it resolves"; `TestInterveningIfRowsDeclareTheirCondi
 conformance case `If:greatestArtifact`.
 
 **Back-out.** Returning the Battlesphere's row to its closure, or Padeem's to a `CondBoard`, brings each prompt back.
+
+## Amendment 2027-01-01 (hundred and seventy-eighth) — Valakut Exploration's sweep reads its Payload, and Charming Scoundrel's bullets are declared (#9881, #10049) · Accepted · S75
+
+**Valakut Exploration's end step** (#9881; judged125's audit, 12500204 turn 10, beside the monarch's draw). "Put them
+into their owner's graveyard, then this enchantment deals that much damage to each opponent" was a closure, and its
+Build freezes the cards exiled with the enchantment on the item's `Payload`, which the check refused outright. The row is
+now `Do(effects.PayloadExiledToGraveyardThenDamageEachOpponent{…})`, with its keyed damage tail unchanged
+(`then/valakut-exploration-damage`), declared as the new step `FootprintPayloadExiledToGraveyardDamageEachOpponent`:
+
+- Every Payload card is read. Each one still in exile is written, its owner's graveyard is touched (`cards`, not
+  `beyondDraw`: no library is), and the item feeds a graveyard from outside the battlefield and emits a zone move.
+- Then each opponent takes that many damage from the source, read as `FootprintDamageEachOpponent` with N the count
+  still in exile.
+- A Payload naming anything but cards is refused. An item whose footprint reads its Payload is no longer refused for
+  having one (`readsItemPayload`): the Payload was frozen as the trigger was put on the stack, a constant of the item,
+  like an X from its cast.
+
+**Charming Scoundrel's modal entry** (#10049; trig154's audit, 154002 turn 5, beside Purphoros's and Weftstalker
+Ardent's pings). The row is now an empty `Do`, as Charming Prince's is, so the forty-sixth amendment's bullet reading
+applies. The rummage is `effects.CharmingScoundrelRummage`, a `FootprintLoot` of one (the loot step already reads
+"draw, then discard" and the other way round alike), and the Treasure bullet is a plain `CreateToken`. The Wicked Role
+bullet stays undescribed.
+
+### What still asks
+
+- Valakut's sweep of a creature card beside Syr Konrad, the Grim, who sees it put into a graveyard (the reactor rule),
+  and beside any item that moves one of the Payload cards, mills or otherwise adds to the same graveyard.
+- Charming Scoundrel's Wicked Role bullet, always: a Role entering pumps its host and can put that player's older Role on
+  it into the graveyard.
+
+### Tests
+
+`effects/tests/to/trigger_independence_valakut_sweep_9881_test.go` (the monarch batch fails on develop `1b352166f`
+with "can't yet compare Valakut Exploration's trigger"; on the branch it settles with the card in the graveyard, each
+opponent down 1 and the draw taken), `effects/tests/to/trigger_independence_charming_scoundrel_10049_test.go` (the
+Treasure and rummage batches fail on develop with "can't yet compare Charming Scoundrel's trigger"), and the
+conformance cases `PayloadExiledToGraveyardThenDamageEachOpponent` and `CharmingScoundrelRummage`.
+
+**Back-out.** Returning either row to its closure brings its prompt back.
