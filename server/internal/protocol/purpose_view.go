@@ -511,6 +511,11 @@ type PurposeView struct {
 	// creature card is put into a graveyard from anywhere other than the
 	// battlefield (#7566): Syr Konrad. Entomb's pick reads it.
 	DeathPayoffCreatureCards bool `json:"death_payoff_creature_cards,omitempty"`
+	// TokenDeathLoseLifeEachOpponent is the life each opponent loses on
+	// one firing of a death_payoff row that only a token pays (#10411):
+	// Nadier's Nightblade 1, Mirkwood Bats 1. A nontoken's death pays it
+	// nothing, so it is not lose_life_each_opponent.
+	TokenDeathLoseLifeEachOpponent int `json:"token_death_lose_life_each_opponent,omitempty"`
 	// GraveyardLeavePayoff is present on a triggered row that hurts each
 	// opponent whenever cards leave its controller's graveyard (#6767:
 	// Syr Konrad, the Grim).
@@ -2573,6 +2578,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		// #8238 (enter_reanimate.go).
 		EntersReanimatesAnyGraveyard: p.EntersReanimatesAnyGraveyard,
 	}
+	// #10411: what a token-only death payoff's firing drains.
+	v.TokenDeathLoseLifeEachOpponent = p.TokenDeathLoseLifeEachOpponent
 	// #7896: what a next spell costs less.
 	v.NextSpellReduces, v.NextSpellReducesPer, v.NextSpellReducesInstantSorcery = p.NextSpellReduces, p.NextSpellReducesPer, p.NextSpellReducesInstantSorcery
 	if r := p.GraveyardReturn; r != nil {

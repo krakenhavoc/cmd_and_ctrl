@@ -123,3 +123,67 @@ func TestADeparturePingSkipsASeatTheBatchDrainsKill(t *testing.T) {
 		t.Errorf("switch off: it scored %.2f against %.2f; the old pick was the seat on 3", l, h)
 	}
 }
+
+// Seed 19711100, round 11 (#10411): a Faerie Rogue token sacrificed to
+// Carrion Feeder put two Nadier's Nightblade drains ("each opponent
+// loses 1"), two Vindictive Vampire pings ("1 damage to each opponent")
+// and two Falkenrath Noble drains in one batch. Nightblade's row
+// declared no amount, so the bot counted 2 of the 4 points, and both
+// Noble drains went at the seat on 4 that the four killed. Its row now
+// declares the amount a token's leaving drains.
+func TestADrainBatchCountsATokenOnlyEachOpponentDrain(t *testing.T) {
+	me := uuid.NewString()
+	low, high := uuid.NewString(), uuid.NewString()
+	noble := protocol.CardView{InstanceID: uuid.NewString(), Name: "Falkenrath Noble", TypeLine: "Creature — Vampire",
+		Controller: me, Owner: me,
+		AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Purpose: &protocol.PurposeView{
+			DeathPayoff: true, DeathPayoffAnyCreature: true, LifeGain: 1, Targets: &[]protocol.TargetPurposeView{{Slot: 0, LifeLoss: 1}}}}}}
+	nightblade := func(tokenOnly int) protocol.CardView {
+		return protocol.CardView{InstanceID: "nightblade", Name: "Nadier's Nightblade", TypeLine: "Creature — Elf Warrior",
+			Controller: me, Owner: me,
+			AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Purpose: &protocol.PurposeView{
+				DeathPayoff: true, TokenDeathLoseLifeEachOpponent: tokenOnly}}}}
+	}
+	vampire := protocol.CardView{InstanceID: uuid.NewString(), Name: "Vindictive Vampire", TypeLine: "Creature — Vampire",
+		Controller: me, Owner: me,
+		AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Purpose: &protocol.PurposeView{
+			DeathPayoff: true, DeathPayoffOthersOnly: true, DamageEachOpponent: 1, LifeGain: 1}}}}
+	item := func(src, label string) protocol.StackItemView {
+		return protocol.StackItemView{ID: uuid.NewString(), Kind: "triggered", Controller: me, SourceCardID: src, Label: label}
+	}
+	ch := &protocol.PendingChoiceView{Kind: "pick_target", Chooser: me, Source: noble.InstanceID}
+	pick := func(cfg Config, tokenOnly int) (lowV, highV float64) {
+		v := protocol.GameView{State: "active", Turn: protocol.TurnView{Number: 41, Step: "precombat_main"},
+			Seats:       []protocol.PlayerView{{ID: me, Seat: 0, Life: 30}, {ID: low, Seat: 1, Life: 4}, {ID: high, Seat: 2, Life: 15}},
+			Battlefield: protocol.ZoneView{Kind: "battlefield", Count: 3, Cards: []protocol.CardView{noble, nightblade(tokenOnly), vampire}}}
+		for range 2 {
+			v.PendingTriggers = append(v.PendingTriggers,
+				item("nightblade", "Nadier's Nightblade — each opponent loses 1, you gain 1"),
+				item(vampire.InstanceID, "Vindictive Vampire — 1 damage to each opponent, you gain 1"),
+				item(noble.InstanceID, "Falkenrath Noble — target player loses 1 life, you gain 1"))
+		}
+		st := NewWithConfig(cfg).newState(aiseat.Input{View: v, Seat: uuid.MustParse(me)})
+		lowV, _ = st.drainTargetValue(cfg, ch, []targetRef{{Kind: "player", ID: low}})
+		highV, _ = st.drainTargetValue(cfg, ch, []targetRef{{Kind: "player", ID: high}})
+		return lowV, highV
+	}
+	cfg := DefaultConfig()
+	if l, h := pick(cfg, 1); l >= h {
+		t.Errorf("two Nightblade and two Vampire items beside it at the seat on 4: it scored %.2f against %.2f; the drain is countered", l, h)
+	}
+	// Undeclared, the row counts nothing: the old pick.
+	if l, h := pick(cfg, 0); l <= h {
+		t.Errorf("an undeclared Nightblade row: it scored %.2f against %.2f; the old pick was the seat on 4", l, h)
+	}
+	off := cfg
+	off.DrainTargetCountsEach = false
+	if l, h := pick(off, 1); l <= h {
+		t.Errorf("switch off: it scored %.2f against %.2f; the old pick was the seat on 4", l, h)
+	}
+	// A token-only amount is not a death drain: the death counts don't
+	// charge it for a nontoken's death.
+	nb := nightblade(1)
+	if rows := deathDrainRows(&nb); len(rows) != 0 {
+		t.Errorf("deathDrainRows(Nightblade) = %+v, want none", rows)
+	}
+}
