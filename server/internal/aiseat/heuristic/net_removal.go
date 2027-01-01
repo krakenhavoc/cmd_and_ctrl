@@ -177,7 +177,8 @@ func targetsID(it *protocol.StackItemView, id string) bool {
 // ownRemovalReturnValue replaces the generic own-target bonus with the
 // return minus the permanent lost. Reporting a priced target also removes
 // the spell's mana-value proxy, so spending a card must buy a real gain.
-func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.TargetPurposeView) (float64, bool) {
+// self is the card being cast (nil when unknown).
+func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.TargetPurposeView, self *protocol.CardView) (float64, bool) {
 	if !p.cfg.NetRemoval || t.Kind == "player" || e == nil || e.Returns == nil {
 		return 0, false
 	}
@@ -197,6 +198,9 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 			// data86 (salvage_doom_return.go): less what the removal
 			// that takes it would have given back.
 			v -= p.doomReturnValue(st, c)
+			// #10452 (salvage_doom_return.go): and the tokens its own
+			// death makes, which an exile salvage forfeits.
+			v -= p.forfeitedDiesTokens(st, c, self, e)
 		}
 		return v, true
 	}

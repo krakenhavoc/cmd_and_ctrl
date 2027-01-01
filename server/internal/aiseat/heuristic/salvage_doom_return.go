@@ -109,3 +109,59 @@ func (p *Policy) abilityDoomReturn(st *state, it *protocol.StackItemView, c *pro
 	}
 	return best
 }
+
+// forfeitedDiesTokens is #10452: what the creature tokens c's own self_dies
+// rows make (selfDiesTokens, #6917) are worth to the bot when a spell on
+// the stack kills c and the salvage `self` (its pick's entry e) exiles it
+// first. Zero when the salvage kills c too, when no dooming spell kills it,
+// and when c would be exiled if it died.
+//
+// data204's seed 20400502, round 11, seq 689: Swift End at the bot's
+// attacking Ancient Stone Idol, whose death makes a 6/12 Construct. The
+// bot answered with Unexplained Absence at its own Idol (+1.70): the Idol
+// was exiled instead of dying, and a face-down 2/2 replaced the Construct
+// for a card. A salvage that destroys (Pongify) lets the Construct come
+// either way, and a doom that exiles (Anguished Unmaking) makes none, so
+// both keep their price.
+func (p *Policy) forfeitedDiesTokens(st *state, c, self *protocol.CardView, e *protocol.TargetPurposeView) float64 {
+	if c == nil || self == nil || !isCreature(c) || len(c.ExiledIfItDies) > 0 || pickKills(self, e, c) {
+		return 0
+	}
+	tokens := st.selfDiesTokens(c)
+	if tokens <= 0 || !p.stackSpellKills(st, c) {
+		return 0
+	}
+	return tokens
+}
+
+// pickKills reports whether card's pick with entry e kills creature c, as
+// killedPicks reads a death: entryKills, less a pick the card exiles
+// (notExiled, removes_by_exile) that no declared damage kills first.
+func pickKills(card *protocol.CardView, e *protocol.TargetPurposeView, c *protocol.CardView) bool {
+	if !entryKills(e, c, card) {
+		return false
+	}
+	return card.Purpose == nil || !card.Purpose.RemovesByExile || e != nil && e.Damage > 0
+}
+
+// stackSpellKills reports whether a spell on the stack that an opponent of
+// c's controller controls targets c and kills it (pickKills).
+func (p *Policy) stackSpellKills(st *state, c *protocol.CardView) bool {
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.Controller == c.Controller || it.Kind != "spell" {
+			continue
+		}
+		card := st.stack[it.SourceCardID]
+		if card == nil {
+			continue
+		}
+		cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
+		for _, ref := range it.Targets {
+			if ref.ID == c.InstanceID && pickKills(card, castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode}), c) {
+				return true
+			}
+		}
+	}
+	return false
+}

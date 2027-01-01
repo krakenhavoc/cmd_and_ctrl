@@ -293,7 +293,7 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 					continue
 				}
 			}
-			if v, ok := p.ownRemovalReturnValue(st, t, e); ok {
+			if v, ok := p.ownRemovalReturnValue(st, t, e, self); ok {
 				cards += v
 				priced = true
 				continue
