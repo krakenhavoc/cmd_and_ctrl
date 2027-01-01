@@ -4,7 +4,8 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 )
 
-// shield_lethal_take.go is #10383: Config.AttackKeepsShield's hold
+// shield_lethal_take.go is #10383, Config.AttackTakeKeepsShield:
+// Config.AttackKeepsShield's hold
 // (attack_shield_hold.go, #8197) covers a take at an attacker when the
 // attack at the bot is lethal and stays lethal without that attacker.
 //
@@ -39,7 +40,7 @@ import (
 // takeLeavesLethal reports whether m's removal of the attackers it targets
 // leaves the attack at the bot lethal after the bot's best blocks.
 func (p *Policy) takeLeavesLethal(st *state, m legal.Move) bool {
-	if !p.cfg.AttackKeepsShield || !st.attackedAtMe() || st.myEval == nil || st.myEval.CantLoseLife {
+	if !p.cfg.AttackKeepsShield || !p.cfg.AttackTakeKeepsShield || !st.attackedAtMe() || st.myEval == nil || st.myEval.CantLoseLife {
 		return false
 	}
 	skip := map[string]bool{}
@@ -61,7 +62,7 @@ func (p *Policy) takeLeavesLethal(st *state, m legal.Move) bool {
 // takeShieldsLethal reports whether m casts a shield spell while the
 // combat damage coming at the bot, with blocks known, kills it.
 func (p *Policy) takeShieldsLethal(st *state, m legal.Move) bool {
-	if !p.cfg.AttackKeepsShield || !p.cfg.PriceShieldSaves || m.Kind != legal.KindCast {
+	if !p.cfg.AttackKeepsShield || !p.cfg.AttackTakeKeepsShield || !p.cfg.PriceShieldSaves || m.Kind != legal.KindCast {
 		return false
 	}
 	cp := decode[castParams](m.Params)

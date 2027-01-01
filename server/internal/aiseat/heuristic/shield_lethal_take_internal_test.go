@@ -20,7 +20,7 @@ const utterAtMikaeus = "Cast Utter End targeting Mikaeus, the Lunarch"
 
 func shieldKeepOff() Config {
 	c := DefaultConfig()
-	c.AttackKeepsShield = false
+	c.AttackTakeKeepsShield = false
 	return c
 }
 
@@ -29,7 +29,7 @@ func shieldKeepOff() Config {
 func TestUtterEndWaitsForTeferisProtection(t *testing.T) {
 	in := loadWindow(t, "look49-utter-end-strands-tp")
 	if got := decideLabel(t, shieldKeepOff(), in); got != utterAtMikaeus {
-		t.Fatalf("AttackKeepsShield off: chose %q, want %q as develop did; the test no longer shows the difference", got, utterAtMikaeus)
+		t.Fatalf("AttackTakeKeepsShield off: chose %q, want %q as develop did; the test no longer shows the difference", got, utterAtMikaeus)
 	}
 	got := decideLabel(t, DefaultConfig(), in)
 	t.Logf("chose %q", got)
@@ -89,7 +89,7 @@ func TestTakeLeavesLethalOnTheWindow(t *testing.T) {
 func TestTeferisProtectionAfterBlocks(t *testing.T) {
 	in := loadWindow(t, "look49-tp-after-blocks")
 	if got := decideLabel(t, shieldKeepOff(), in); got != "Pass priority" {
-		t.Fatalf("AttackKeepsShield off: chose %q, want the pass the log has; the test no longer shows the difference", got)
+		t.Fatalf("AttackTakeKeepsShield off: chose %q, want the pass the log has; the test no longer shows the difference", got)
 	}
 	if got := decideLabel(t, DefaultConfig(), in); got != "Cast Teferi's Protection" {
 		t.Errorf("chose %q, want Teferi's Protection", got)
@@ -102,8 +102,8 @@ func TestTeferisProtectionAfterBlocks(t *testing.T) {
 // Bait in hand prevents it, so Labyrinth of Skophos's {4} waits.
 func TestLabyrinthWaitsForTakeTheBait(t *testing.T) {
 	in, _ := activatedRemovalWindow(t, afterSnare, remove(protocol.PurposeView{RemovesByExile: true}))
-	if got := windowPick(t, in, func(c *Config) { c.AttackKeepsShield = false }); !strings.HasSuffix(got, "targeting Vampire") {
-		t.Fatalf("AttackKeepsShield off: chose %q, want the Labyrinth at the Vampire; the test no longer shows the difference", got)
+	if got := windowPick(t, in, func(c *Config) { c.AttackTakeKeepsShield = false }); !strings.HasSuffix(got, "targeting Vampire") {
+		t.Fatalf("AttackTakeKeepsShield off: chose %q, want the Labyrinth at the Vampire; the test no longer shows the difference", got)
 	}
 	if got := windowPick(t, in, nil); strings.HasPrefix(got, "Labyrinth of Skophos") {
 		t.Errorf("chose %q: the Labyrinth's mana is Take the Bait's", got)

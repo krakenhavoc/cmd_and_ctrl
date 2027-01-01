@@ -353,6 +353,15 @@ type SaveConfig struct {
 	// (attack_shield_hold.go, #8197). Needs PriceShieldSaves. Off (the
 	// baseline) the mana is spent before blockers.
 	AttackKeepsShield bool
+	// AttackTakeKeepsShield narrows AttackKeepsShield's exemption of a
+	// take at an attacker to one that can matter for the kill: when the
+	// attack at the bot is lethal after its best blocks and stays lethal
+	// without the take's attackers, the take is held for the fog like any
+	// other. With blocks known, a shield spell is not waited for held
+	// mana while the combat damage coming kills the bot
+	// (shield_lethal_take.go, #10383). Needs AttackKeepsShield. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackTakeKeepsShield bool
 	// MazeAimsAtMe declines a Maze of Ith row's pick of an opponent's
 	// attacker aimed at another player or at a permanent the bot doesn't
 	// control (maze_pick.go, #8255): the shield stops that player's damage
@@ -495,6 +504,8 @@ func saveDefaults(c *SaveConfig) {
 	c.WardCostReadsRow = true
 	// #8197: a fog's mana waits for the blockers step.
 	c.AttackKeepsShield = true
+	// #10383: and from a take at an attacker that leaves the attack lethal.
+	c.AttackTakeKeepsShield = true
 	// #8255: a Maze only at an attacker aimed at the bot.
 	c.MazeAimsAtMe = true
 	c.CastReadsWard = true
@@ -595,6 +606,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ProtectionReadsCombat = false
 	c.WardCostReadsRow = false
 	c.AttackKeepsShield = false
+	c.AttackTakeKeepsShield = false
 	c.MazeAimsAtMe = false
 	c.CastReadsWard = false
 	c.ActivateReadsWard = false
