@@ -16483,6 +16483,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.SpecialActions = nil
 	out.Restrictions = nil
 	out.AttackTargetRestrictions = nil
+	// #10268: Teferi, Time Raveler's static names the card.
+	out.ShutsOpponentsInstants = false
 	out.ExilePlay = nil
 	// The hand / command / graveyard stamps are only meaningful to a
 	// player who can read the card, and each one quotes it: a mode
