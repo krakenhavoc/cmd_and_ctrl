@@ -29,6 +29,13 @@ type SaveConfig struct {
 	// #9987). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ShieldReadsStackDamage`.
 	ShieldReadsStackDamage bool
+	// FogReadsStackDamage lets ShieldReadsStackDamage credit a fog spell
+	// of all damage to the bot from sources it doesn't control
+	// (Comeuppance, Channel Harm: ShieldsController, not combat-only, no
+	// combat_grant) with the stack's damage before blockers, at
+	// shieldLethalSave when that and the attack kill it (stack_pain.go,
+	// #9987). On in DefaultConfig; off in BaselineConfig.
+	FogReadsStackDamage bool
 	// ShieldPricesStackLife extends ShieldReadsStackDamage to a shield
 	// whose every prevention is of damage to the bot and not combat-only
 	// (Riot Control, not Holy Day), and prices it short of lethal by the
@@ -531,6 +538,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldKeepsFromOneRemoval = true
 	// #9987: and before blockers, by the stack's damage and the attack.
 	c.ShieldReadsStackDamage = true
+	// #9987: and a fog of all damage to the bot (Comeuppance).
+	c.FogReadsStackDamage = true
 	// #10231: and a shield of damage to the bot, by the life it saves.
 	c.ShieldPricesStackLife = true
 	// #8204: and by the creatures combat would kill.
@@ -626,6 +635,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldOptionValue = false
 	c.ShieldKeepsFromOneRemoval = false
 	c.ShieldReadsStackDamage = false
+	c.FogReadsStackDamage = false
 	c.ShieldPricesStackLife = false
 	c.ShieldSavesCombatDeaths = false
 	c.SaveRowsSaveCombatDeaths = false
