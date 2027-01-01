@@ -12673,3 +12673,28 @@ Treasure and rummage batches fail on develop with "can't yet compare Charming Sc
 conformance cases `PayloadExiledToGraveyardThenDamageEachOpponent` and `CharmingScoundrelRummage`.
 
 **Back-out.** Returning either row to its closure brings its prompt back.
+
+## Amendment 2027-01-01 (hundred and seventy-ninth) — Gray Merchant of Asphodel's drain counts devotion as Fanatic of Mogis's damage does (#9897) · Accepted · S75
+
+**Gray Merchant of Asphodel** (#9897; trig132's audit). "Each opponent loses X life, where X is your devotion to black.
+You gain life equal to the life lost this way" was a closure. trig172 left it because the count had to include Altar of
+the Pantheon's bonus, an effects-side table; the hundred and seventy-third amendment's `footprintDevotionLocked`
+(Fanatic of Mogis, #10346) now counts devotion game-side and refuses the step while a devotion bonus is under the
+controller. The row is now `Do(effects.DrainEachOpponentForDevotion{Color: "B"})`, whose footprint is
+`DrainEachOpponentGainTheTotal`'s shape with the loss sized by `AmountFromDevotion`:
+`FootprintLoseLifeEachOpponent` reads that count (and sets `devotionReads`) exactly as `FootprintDamageEachOpponent` does,
+then `FootprintGainLife`.
+
+### What still asks
+
+- Beside Altar of the Pantheon, or anything else registered as a devotion bonus.
+- Beside an item that puts a permanent with a mana cost onto the battlefield under the controller, takes one off, or
+  changes one (`upkeepRowConflictLocked`'s devotion read), and where an opponent could reach 0 (the elimination rule).
+
+### Tests
+
+`effects/tests/to/trigger_independence_gray_merchant_9897_test.go` (the row declares the two steps; beside Purphoros
+the unasked game matches both forced orders; beside Altar of the Pantheon it asks, naming Gray Merchant) and the
+conformance case `DrainEachOpponentForDevotion`.
+
+**Back-out.** Returning the row to its closure brings the prompt back.
