@@ -1016,6 +1016,14 @@ type Purpose struct {
 	// creature card into its controller's graveyard (Entomb) pays it.
 	// Refused without DeathPayoff.
 	DeathPayoffCreatureCards bool
+	// TokenDeathLoseLifeEachOpponent is the life each opponent loses on
+	// one firing of a DeathPayoff row that only a token pays (#10411):
+	// Nadier's Nightblade's "whenever a token you control leaves the
+	// battlefield, each opponent loses 1 life", Mirkwood Bats' "whenever
+	// you create or sacrifice a token". It is not LoseLifeEachOpponent,
+	// which a reader counts for every creature's death: a nontoken's
+	// death pays such a row nothing. Refused without DeathPayoff.
+	TokenDeathLoseLifeEachOpponent int
 	// GraveyardLeavePayoff is set on a TRIGGERED row that hurts each
 	// opponent whenever cards leave its controller's graveyard (#6767):
 	// Syr Konrad, the Grim's "or a creature card leaves your graveyard",
@@ -4547,6 +4555,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.FiresIf = o.FiresIf
 	}
 	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
+	out.TokenDeathLoseLifeEachOpponent = p.TokenDeathLoseLifeEachOpponent + o.TokenDeathLoseLifeEachOpponent
 	out.TargetCounters = p.TargetCounters + o.TargetCounters
 	out.OwnReturnDraws = p.OwnReturnDraws + o.OwnReturnDraws
 	out.Manifests = p.Manifests + o.Manifests
