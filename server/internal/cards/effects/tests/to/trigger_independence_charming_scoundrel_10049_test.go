@@ -85,7 +85,8 @@ func TestCharmingScoundrelRummageBesidePurphorosDoesNotAsk10049(t *testing.T) {
 func TestCharmingScoundrelWickedRoleBesidePurphorosStillAsks10049(t *testing.T) {
 	g, _, _ := t207ScoundrelEnters(t, 2, 0)
 	effectstest.AnswerFirstPickTarget(t, g)
-	if ch := effectstest.TriggerOrderPrompt(g); ch == nil {
+	ch := effectstest.TriggerOrderPrompt(g)
+	if ch == nil {
 		t.Fatal("the Wicked Role bullet didn't ask for an order")
 	}
 }

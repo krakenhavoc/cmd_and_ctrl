@@ -33,7 +33,7 @@ func init() {
 	// trigger-order check reads the chosen bullet's steps (#8381).
 	scoundrel := WhenThisEnters("Charming Scoundrel — choose one", Do())
 	scoundrel.Modes = ChooseOne(
-		ModeSteps("Discard a card, then draw a card.", nil, charmingScoundrelRummage{}),
+		ModeSteps("Discard a card, then draw a card.", nil, CharmingScoundrelRummage{}),
 		ModeSteps("Create a Treasure token.", nil, CreateToken{Template: TreasureToken(), N: 1}),
 		ModeDoing("Create a Wicked Role token attached to target creature you control.",
 			TargetCreature("target creature you control", YouControl()),
@@ -54,13 +54,13 @@ func init() {
 	})
 }
 
-// charmingScoundrelRummage is the first bullet: discard a card, then
+// CharmingScoundrelRummage is the first bullet: discard a card, then
 // draw a card, the draw keyed (CharmingScoundrelDraw). Its footprint is
 // a loot of one (#10049): the hand is read and picked from as it
 // resolves, one card drawn and one discarded.
-type charmingScoundrelRummage struct{}
+type CharmingScoundrelRummage struct{}
 
-func (charmingScoundrelRummage) Apply(ctx *Context) error {
+func (CharmingScoundrelRummage) Apply(ctx *Context) error {
 	return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
 		Player: ctx.Controller(),
 		Source: ctx.Item.SourceCardID,
@@ -68,7 +68,7 @@ func (charmingScoundrelRummage) Apply(ctx *Context) error {
 	}, CharmingScoundrelDraw, nil)
 }
 
-func (charmingScoundrelRummage) Footprint() (game.FootprintStep, bool) {
+func (CharmingScoundrelRummage) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintLoot, N: 1}, true
 }
 
