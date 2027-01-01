@@ -161,6 +161,12 @@ type SaveConfig struct {
 	// (commander_shield.go, #7116). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-shieldlifeonly`.
 	HoldCommanderShields bool
+	// FlashShieldPricesBigHits credits a flash shield cast after blocks
+	// against combat damage that doesn't kill but is at least its mana
+	// value, with the life it keeps and the body it grows into, and lets
+	// its hold go (commander_shield.go, #10373). Needs
+	// HoldCommanderShields. On in DefaultConfig; off in BaselineConfig.
+	FlashShieldPricesBigHits bool
 	// ShieldCommanderAfterCombat lets a shield Equipment (Lightning
 	// Greaves, Swiftfoot Boots) move in the second main phase onto the
 	// bot's commander, by what the shield is worth there
@@ -558,6 +564,8 @@ func saveDefaults(c *SaveConfig) {
 	// #7116: a shield is held against commander damage, and may be a flash
 	// creature.
 	c.HoldCommanderShields = true
+	// #10373: and against a big hit that doesn't kill.
+	c.FlashShieldPricesBigHits = true
 	c.ShieldCommanderAfterCombat = true
 	// judged115: and before combat, when the haste buys no attack.
 	c.ShieldCommanderBeforeCombat = true
@@ -635,6 +643,7 @@ func saveBaseline(c *SaveConfig) {
 	c.FogHoldSkipsAttackers = false
 	c.ShieldSpendTieBreak = false
 	c.HoldCommanderShields = false
+	c.FlashShieldPricesBigHits = false
 	c.ShieldCommanderAfterCombat = false
 	c.ShieldCommanderBeforeCombat = false
 	c.ShieldHostsLastTheTurn = false
