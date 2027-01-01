@@ -3150,6 +3150,7 @@ func (e *enumerator) legalStepSetsWith(src game.TargetSource, steps []game.Annou
 				queues[qi] = append(queues[qi], combined)
 			}
 		}
+		emptyAfterFirstPick(queues, out, budget)
 		take := roundRobin(queues, budget)
 		next := make([][]game.TargetRef, 0, budget)
 		for qi, n := range take {
@@ -3684,6 +3685,34 @@ func (e *enumerator) tapCreaturesPayment(n int) []uuid.UUID {
 		return e.g.TeamworkPowerForEffect(pool[i]) < e.g.TeamworkPowerForEffect(pool[j])
 	})
 	return pool[:n]
+}
+
+// emptyAfterFirstPick is #10451: when the budget will cut a later "up to"
+// clause, each prefix's first extension is the clause's first real pick,
+// and its empty pick (the prefix alone) comes second.
+//
+// legalTargetSetsFrom puts an "up to" clause's empty pick first, so
+// round-robin's first round gave every prefix that empty pick. Unexplained
+// Absence's first clause (the caster's own permanents) yields the whole
+// budget of prefixes on a board of a dozen, so the first round spent it and
+// no move ever named another player's permanent. Under the budget nothing
+// changes: every prefix keeps every extension, in the same order.
+func emptyAfterFirstPick(queues [][][]game.TargetRef, prefixes [][]game.TargetRef, budget int) {
+	if len(queues) < 2 {
+		return
+	}
+	total := 0
+	for _, q := range queues {
+		total += len(q)
+	}
+	if total <= budget {
+		return
+	}
+	for qi, q := range queues {
+		if len(q) > 1 && len(q[0]) == len(prefixes[qi]) && len(q[1]) > len(prefixes[qi]) {
+			q[0], q[1] = q[1], q[0]
+		}
+	}
 }
 
 // roundRobin is how many of each queue's entries a budget offers when
