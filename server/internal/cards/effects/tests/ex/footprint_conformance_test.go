@@ -395,6 +395,16 @@ var footprintConformanceCases = map[string]conformanceCase{
 				}
 			}
 		}},
+	// #9897: Gray Merchant of Asphodel's drain for my devotion to black,
+	// off a source that costs {B}{B}.
+	"DrainEachOpponentForDevotion": {step: effects.DrainEachOpponentForDevotion{Color: "B"},
+		setup: func(_ *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			for i := range g.Battlefield.Cards {
+				if g.Battlefield.Cards[i].InstanceID == src {
+					g.Battlefield.Cards[i].ManaCost = "{B}{B}"
+				}
+			}
+		}},
 	// #10346: Bloodghast's return of its own card from my graveyard.
 	"ReturnThisCardToTheBattlefield": {step: effects.ReturnThisCardToTheBattlefield{}, fromGraveyard: true},
 	// #8659: Giggling Skitterspike's damage equal to its power.
