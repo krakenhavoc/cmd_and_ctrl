@@ -18,21 +18,23 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // the draw happens even from an empty hand (nothing in "then" is
 // conditional on the discard).
 //
+// The first two bullets are declared steps (#10049), so the
+// trigger-order check can compare the trigger when either is chosen:
+// the rummage is a loot (FootprintLoot reads "draw, then discard" and
+// the other way round alike), the Treasure an ordinary token. The
+// Wicked Role bullet has no declared step (a Role entering attached
+// pumps its host and can put that player's older Role on it into the
+// graveyard, which drains), so a batch whose Scoundrel chose it still
+// asks.
+//
 // No simplifications.
 func init() {
-	scoundrel := WhenThisEnters("Charming Scoundrel — choose one",
-		func(*game.Game, *game.StackItem) error { return nil })
+	// The row does nothing but its bullets: an empty Do, so the
+	// trigger-order check reads the chosen bullet's steps (#8381).
+	scoundrel := WhenThisEnters("Charming Scoundrel — choose one", Do())
 	scoundrel.Modes = ChooseOne(
-		ModeDoing("Discard a card, then draw a card.", nil, func(item *game.StackItem, ctx *Context, _ int) error {
-			return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
-				Player: item.Controller,
-				Source: item.SourceCardID,
-				N:      1,
-			}, CharmingScoundrelDraw, nil)
-		}),
-		ModeDoing("Create a Treasure token.", nil, func(item *game.StackItem, ctx *Context, _ int) error {
-			return CreateToken{Controller: item.Controller, Template: TreasureToken(), N: 1}.Apply(ctx)
-		}),
+		ModeSteps("Discard a card, then draw a card.", nil, charmingScoundrelRummage{}),
+		ModeSteps("Create a Treasure token.", nil, CreateToken{Template: TreasureToken(), N: 1}),
 		ModeDoing("Create a Wicked Role token attached to target creature you control.",
 			TargetCreature("target creature you control", YouControl()),
 			func(item *game.StackItem, ctx *Context, occ int) error {
@@ -50,6 +52,24 @@ func init() {
 		PrintedKeywords: []string{"haste"},
 		Triggered:       []game.TriggeredAbility{scoundrel},
 	})
+}
+
+// charmingScoundrelRummage is the first bullet: discard a card, then
+// draw a card, the draw keyed (CharmingScoundrelDraw). Its footprint is
+// a loot of one (#10049): the hand is read and picked from as it
+// resolves, one card drawn and one discarded.
+type charmingScoundrelRummage struct{}
+
+func (charmingScoundrelRummage) Apply(ctx *Context) error {
+	return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
+		Player: ctx.Controller(),
+		Source: ctx.Item.SourceCardID,
+		N:      1,
+	}, CharmingScoundrelDraw, nil)
+}
+
+func (charmingScoundrelRummage) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintLoot, N: 1}, true
 }
 
 // charmingScoundrelDraw is the rummage's "then draw a card", keyed
