@@ -730,6 +730,23 @@ var footprintConformanceCases = map[string]conformanceCase{
 				me.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Spell", TypeLine: "Instant", Owner: me.ID, Controller: me.ID})
 			}
 		}},
+	// #10321: Myr Battlesphere's attack, two untapped Myr of mine and a
+	// tapped one; the probe's answerer taps the first offered.
+	"MyrBattlesphereAttack": {step: effects.MyrBattlesphereAttack{}, attacked: true,
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Myr A", "Artifact Creature — Myr", "", 1, 1)
+			effectstest.B21Push(g, me.ID, "Conformance Myr B", "Artifact Creature — Myr", "", 1, 1)
+			effectstest.B21Push(g, me.ID, "Conformance Myr C", "Artifact Creature — Myr", "", 1, 1)
+		},
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
+			for _, c := range g.Battlefield.Cards {
+				if c.Name == "Conformance Myr C" {
+					if err := g.TapTargetForEffect(c.InstanceID); err != nil {
+						t.Fatalf("tapping %s: %v", c.Name, err)
+					}
+				}
+			}
+		}},
 	// #10049: Peregrine Drake's "untap up to five lands", an opponent's
 	// land among the tapped ones offered.
 	"UntapUpToLands": {step: effects.UntapUpToLands{N: 5, Question: "probe untap"},
@@ -974,6 +991,25 @@ var footprintConformanceCases = map[string]conformanceCase{
 		return effects.B04LandNamesControlled(ctx.Game, ctx.Controller()) >= 1
 	}}, effects.EachOpponentLosesLife{N: 2}, func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
 		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
+	}),
+	// #10049: Padeem's "if you control the artifact with the greatest mana
+	// value", on an artifact of mine above an opponent's.
+	"If:greatestArtifact": ifCase(effects.CondGreatestArtifact{Name: "the artifact with the greatest mana value", Test: func(ctx *effects.Context) bool {
+		best, mine := -1, false
+		for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+			if !c.IsArtifact() {
+				continue
+			}
+			if mv := c.ManaValue(); mv > best {
+				best, mine = mv, c.Controller == ctx.Controller()
+			} else if mv == best && c.Controller == ctx.Controller() {
+				mine = true
+			}
+		}
+		return mine
+	}}, effects.EachOpponentLosesLife{N: 2}, func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Idol", TypeLine: "Artifact", ManaCost: "{3}", Owner: me.ID, Controller: me.ID})
+		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Rock", TypeLine: "Artifact", ManaCost: "{1}", Owner: g.Seats[1].ID, Controller: g.Seats[1].ID})
 	}),
 	// #8708: Scute Swarm's "if you control N or more lands, a copy
 	// instead", each branch run once.

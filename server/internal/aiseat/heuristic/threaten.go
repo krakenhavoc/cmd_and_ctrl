@@ -45,7 +45,10 @@ func (p *Policy) threatenValue(st *state, t targetRef, e *protocol.TargetPurpose
 	if c == nil {
 		return 0, false
 	}
-	mine := c.Controller == st.me
+	// #10435: at a table that shares its turns (Two-Headed Giant) a
+	// teammate's creature attacks this turn without the steal, so it is
+	// priced as the bot's own (own_steal.go's team half, #10091).
+	mine := c.Controller == st.me || (p.cfg.StealOwnDeclined && st.shareTeam(c.Controller, st.me))
 	taken := *c
 	taken.Controller = st.me
 	taken.Tapped, taken.SummoningSick, taken.AttackingTarget, taken.BlockingTarget = false, false, "", ""

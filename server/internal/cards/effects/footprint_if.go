@@ -377,6 +377,25 @@ func (c CondBoard) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondBoard, 0), c.Test != nil
 }
 
+// CondGreatestArtifact is an intervening "if" about which player controls
+// the artifact with the greatest mana value among every artifact on the
+// battlefield (Padeem, Consul of Innovation's upkeep draw, #10049): Test
+// may read only the artifacts on the battlefield, any player's, their mana
+// values and controllers, through the layers. A CondBoard that narrow
+// says so, so a token whose mana value can't top or tie the greatest one
+// doesn't conflict with it.
+type CondGreatestArtifact struct {
+	// Name says what it checks, for a reader of the card file.
+	Name string
+	Test func(ctx *Context) bool
+}
+
+func (c CondGreatestArtifact) Holds(ctx *Context) bool { return c.Test != nil && c.Test(ctx) }
+
+func (c CondGreatestArtifact) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondGreatestArtifact, 0), c.Test != nil
+}
+
 // CondLands is an intervening "if" about the lands the item's controller
 // controls and nothing else (Field of the Dead's seven names): Test may
 // read only those lands, through the layers. A CondBoard that narrow says

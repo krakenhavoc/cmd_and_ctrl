@@ -634,6 +634,15 @@ func (st *state) drainTargetValue(cfg Config, ch *protocol.PendingChoiceView, ta
 	if life <= 0 {
 		return -50, true
 	}
+	// #10399 (star_drain_ally.go): an ally of convenience's chip goes
+	// below every enemy at a Star table.
+	amount := 0
+	for _, r := range deathDrainRows(src) {
+		amount = max(amount, r.target)
+	}
+	if v, ok := st.starAllyDrainValue(cfg, t.ID, life, amount); ok {
+		return v, true
+	}
 	return 100 - float64(life), true
 }
 
