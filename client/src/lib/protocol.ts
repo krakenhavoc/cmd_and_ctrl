@@ -5860,6 +5860,9 @@ export interface PurposeView {
   // #7566: the death_payoff row also fires on a creature card put into a
   // graveyard from anywhere but the battlefield (Syr Konrad).
   death_payoff_creature_cards?: boolean;
+  // #10411: the life each opponent loses on one firing of a death_payoff
+  // row that only a token pays (Nadier's Nightblade, Mirkwood Bats).
+  token_death_lose_life_each_opponent?: number;
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;

@@ -5813,6 +5813,23 @@ and the heuristic prices the latter below passing so a Monolith is not
 untapped in a loop (#2500). The client does not read it. Public with the
 row.
 
+## What a token-only death payoff drains (#10411, 2027-01-01)
+
+One additive field. A client that ignores it behaves exactly as it did.
+
+- **`PurposeView.token_death_lose_life_each_opponent`** (int, omitted when
+  zero) is the life each opponent loses on one firing of a `death_payoff`
+  row that only a token pays: Nadier's Nightblade ("whenever a token you
+  control leaves the battlefield, each opponent loses 1 life") and Mirkwood
+  Bats ("whenever you create or sacrifice a token") declare 1. It is not
+  `lose_life_each_opponent`, which a reader counts for every creature's
+  death; a nontoken's death pays such a row nothing.
+
+The heuristic bot reads it when it counts the each-opponent drains already
+in its trigger batch or on the stack (`Config.DrainTargetCountsEach`,
+`aiseat/heuristic/drain_each_pending.go`). Computed on every view, never
+stored, so no snapshot change.
+
 ## Schema evolution rules
 
 - **Breaking changes** bump `v` and require updating both server and client

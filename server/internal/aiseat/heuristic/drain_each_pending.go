@@ -28,7 +28,8 @@ import (
 // pendingEachDrains is the life the bot's own untargeted each-opponent
 // drain items take from every opponent: each triggered item on the
 // stack or in the pending trigger batch with no player target, whose
-// source declares an each-opponent death drain, at that row's amount.
+// source declares an each-opponent death drain, at that row's amount
+// (or its token-only amount, tokenDeathEach).
 func (st *state) pendingEachDrains(cfg Config) int {
 	if !cfg.DrainTargetCountsEach {
 		return 0
@@ -57,7 +58,30 @@ func (st *state) pendingEachDrains(cfg Config) int {
 				amt = max(amt, r.each)
 			}
 		}
-		n += amt
+		n += max(amt, tokenDeathEach(src))
+	}
+	return n
+}
+
+// tokenDeathEach is the most life each opponent loses on one firing of
+// a death_payoff row of c that only a token pays, as declared
+// (TokenDeathLoseLifeEachOpponent, #10411). deathDrainRows leaves such a
+// row out, so the death counts don't charge it for a nontoken's death;
+// a fired item of one is a token's, and it drains every opponent.
+//
+// Seed 19711100, round 11: two Nadier's Nightblade and two Vindictive
+// Vampire items beside two Falkenrath Noble drains counted 2 of their 4
+// points, and both drains went at the seat on 4 that the four killed.
+func tokenDeathEach(c *protocol.CardView) int {
+	if c == nil || c.Unimplemented {
+		return 0
+	}
+	n := 0
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		if pp := r.Purpose; r.Kind == "triggered" && pp != nil && pp.DeathPayoff {
+			n = max(n, pp.TokenDeathLoseLifeEachOpponent)
+		}
 	}
 	return n
 }

@@ -55,9 +55,38 @@ func (st *state) retargetValue(cfg Config, ch *protocol.PendingChoiceView, targe
 			return 0, "", false
 		}
 		cur := item.Targets[ch.RetargetSlot]
+		if st.retargetTargetGone(ch, cur) {
+			// #10449: the target has left; the item does nothing to it.
+			return 0, "retarget: leave it (its target is gone)", true
+		}
 		return st.targetsValue(cfg, []targetRef{{Kind: cur.Kind, ID: cur.ID}}), "retarget: leave it", true
 	}
 	return st.targetsValue(cfg, targets), "retarget: turn it on an opponent", true
+}
+
+// retargetTargetGone is #10449 (data203, seed 20310102, seq 1489): the
+// item's current target is a card that has left the battlefield and the
+// stack, while every card the prompt offers as a new target is on the
+// battlefield, so the slot wants a permanent and the one it names is gone.
+// A Reality Shift had exiled the Butcher of Malakir an opponent's Beast
+// Within was aimed at; the card keeps its id in exile, so "leave it" was
+// priced as a pick of an exiled card (cardTargetValue's #3259 read, +4.98)
+// over turning Beast Within on an opponent's permanent, and Beast Within
+// was countered for no legal target. A prompt that offers a card in a
+// graveyard or exile is left alone: its slot may want such a card.
+func (st *state) retargetTargetGone(ch *protocol.PendingChoiceView, cur protocol.TargetRefView) bool {
+	if cur.Kind != "card" || st.bf[cur.ID] != nil || st.stack[cur.ID] != nil || st.stackItem(cur.ID) != nil {
+		return false
+	}
+	if ch.PickTarget == nil || len(ch.PickTarget.Cards) == 0 {
+		return false
+	}
+	for _, id := range ch.PickTarget.Cards {
+		if st.bf[id] == nil {
+			return false
+		}
+	}
+	return true
 }
 
 // tapOrUntapQuestion is the question of a tap-or-untap option pick
