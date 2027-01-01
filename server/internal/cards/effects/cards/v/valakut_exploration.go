@@ -1,8 +1,6 @@
 package cardsv
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -145,42 +143,18 @@ func valakutExplorationRecordExiled(_ game.Event, source *game.Card, _ game.Char
 }
 
 // valakutExplorationSweep is the end-step half: every card the item's
-// Payload names that is
-// still sitting in exile goes to its owner's graveyard, and the
-// controller's opponents each take one damage per card that actually
-// landed there.
+// Payload names that is still sitting in exile goes to its owner's
+// graveyard, and the controller's opponents each take one damage per card
+// that actually landed there. A Do step, so the row declares its footprint
+// (#9881).
 //
 // The damage total is read from the continuation's `landed` list, not
 // counted before the move — PutCardsIntoGraveyardKeyedForEffect's own
 // doc explains why: a leg can pause mid-move (CR 903.9), and reading
 // a pre-move tally would pay out for a move the window has not
 // answered yet (#1218, ADR 0013 §5t).
-func valakutExplorationSweep(g *game.Game, item *game.StackItem) error {
-	var stillExiled []uuid.UUID
-	for _, id := range effects.NewContext(g, item).PayloadCards() {
-		if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneExile {
-			stillExiled = append(stillExiled, id)
-		}
-	}
-	if len(stillExiled) == 0 {
-		return nil
-	}
-	return g.PutCardsIntoGraveyardKeyedForEffect(stillExiled, effects.NewContext(g, item).ItemTail(valakutExplorationDamage))
-}
+var valakutExplorationSweep = effects.Do(effects.PayloadExiledToGraveyardThenDamageEachOpponent{Tail: valakutExplorationDamage})
 
 // valakutExplorationDamage deals each opponent damage equal to the number
 // of cards put into the graveyard this way, keyed (#4253 slice 10a).
-var valakutExplorationDamage = effects.CardTail("then/valakut-exploration-damage", func(ctx *effects.Context, o game.TailOutcome) error {
-	landed := len(o.IDs)
-	if landed == 0 {
-		return nil
-	}
-	return ctx.Game.DamageInstanceForEffect(func() error {
-		for _, opp := range ctx.Opponents() {
-			if err := ctx.Game.DealDamageToPlayerForEffect(ctx.Source(), opp, landed); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
-})
+var valakutExplorationDamage = effects.PayloadLandedDamagesEachOpponent("then/valakut-exploration-damage")
