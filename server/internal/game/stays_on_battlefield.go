@@ -322,7 +322,7 @@ func (g *Game) finalityCounterAtRiskLocked(entries batchEntries) *Card {
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Counters[CounterFinality] > 0 && !g.staysOnBattlefieldLocked(c, entries) {
+		if c.Counters[CounterFinality] > 0 && !entries.finalityExiled[c.InstanceID] && !g.staysOnBattlefieldLocked(c, entries) {
 			return c
 		}
 	}

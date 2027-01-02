@@ -12699,10 +12699,10 @@ conformance case `DrainEachOpponentForDevotion`.
 
 **Back-out.** Returning the row to its closure brings the prompt back.
 
-## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, Echoing Assault's attacking copy (#10406), and a "creature you control dies" watcher's items (#10346) · Accepted · S75
+## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, Echoing Assault's attacking copy (#10406), a "creature you control dies" watcher's items (#10346), and a sacrificed finality permanent (#10216) · Accepted · S75
 
-Three of the batches that still asked in seed 204000 T14–T15 (trig204's audit, trig205's note on #10406), and #10346's
-row 6.
+Three of the batches that still asked in seed 204000 T14–T15 (trig204's audit, trig205's note on #10406), #10346's
+row 6, and #10216's Necromancy batch.
 
 **Skycat Sovereign's offspring.** The copy Zinnia, Valley's Voice's offspring makes carries Skycat's "+1/+1 for each
 other creature you control with flying", and `addTokenCopyLocked` refused any static a copy brings but a keyword or
@@ -12738,8 +12738,18 @@ rules; the row must watch only leaving, with no "you may", target, mode, Build, 
 row's permanent; and its item must not touch the creature that died or move anything. `leaversSetAsideLocked` also sets
 aside a `YourControlOnly` row when every leaver is another player's.
 
+**Necromancy's sacrifice of a finality creature** (#10216, 176206 T12). The creature Necromancy returned had a finality
+counter, and `finalityCounterAtRiskLocked` (#10120) asked. The sacrifice is the step that moves it, so the step now says
+where it goes (`finality_sacrifice_10216.go`): `FootprintSacrificeTargets` and `FootprintSacrificeSource` read a
+nontoken, noncommander permanent with a finality counter as exiled (CR 122.1h). It adds no card to its owner's graveyard;
+when every permanent the step names is such a one the leave is an exile (`leaverExiled`), which a `DiesOnly` row excludes;
+it is still sacrificed and still leaves the battlefield. `batchEntries.finalityExiled` then takes it off the finality
+counter's risk list. Another item that moves it writes it too, an object tie.
+
 ### What still asks
 
+- A commander with a finality counter (its owner may choose the command zone, CR 903.9a), a token with one, and any
+  finality permanent a step other than a sacrifice can move.
 - Blood Artist and any other death watcher with a target, or one whose filter doesn't say whose creatures it sees.
 - The offspring copy under a static that lowers toughness (Elesh Norn, Grand Cenobite's -2/-2), or beside an item that
   reads power, the board or the creatures.
@@ -12760,7 +12770,10 @@ the same player; beside Wingmate Roc it asks for Roc's count), the conformance c
 `OneOneCopyOfTargetAttackingThatPlayer`, and `effects/tests/to/trigger_independence_induced_deaths_10346_test.go`
 (Bastion beside an evoked Mulldrifter fails on develop with "Bastion of Remembrance watches permanents leaving the
 battlefield"; on the branch the unasked game matches both forced orders, with the drain resolved; beside Blood Artist it
-still asks).
+still asks), and `effects/tests/to/trigger_independence_necromancy_finality_10216_test.go` (beside Overseer of the
+Damned it fails on develop with "Gravecrawler has a finality counter…"; on the branch the Gravecrawler is exiled and the
+opponent's Bear gives one Zombie; beside Pitiless Plunderer no Treasure is made; a commander still asks).
 
 **Back-out.** Removing the two declarations on Skycat's static, the two step kinds from `ownReadsOnlyCharSteps`, returning
-Echoing Assault's row to its closure, or Bastion's row to `WatchingCreaturesLeave`, brings each prompt back.
+Echoing Assault's row to its closure, Bastion's row to `WatchingCreaturesLeave`, or dropping
+`sacrificeExilesForFinalityLocked` brings each prompt back.

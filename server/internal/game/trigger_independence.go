@@ -1856,6 +1856,11 @@ type triggerAccess struct {
 	stepLeavers           []uuid.UUID
 	creatureLeavers       []uuid.UUID
 	creatureLeaverUnknown bool
+	// finalityExiled are the permanents with a finality counter a
+	// sacrifice step names: CR 122.1h's replacement sends each to exile
+	// instead of a graveyard, which the step describes
+	// (finality_sacrifice_10216.go).
+	finalityExiled []uuid.UUID
 	// tokenSacrificeMay is set when the item emits EventSacrifice from any
 	// step but one that says each permanent it sacrifices is a creature or
 	// a nontoken, which sets sacrificedNotNoncreatureToken while it emits
@@ -2165,6 +2170,9 @@ type batchEntries struct {
 	// (triggerAccess.leaversNamed, #10216).
 	creatureLeaverUnknown bool
 	creatureLeavers       []uuid.UUID
+	// finalityExiled are the finality permanents a sacrifice step names
+	// and describes as exiled (triggerAccess.finalityExiled, #10216).
+	finalityExiled map[uuid.UUID]bool
 	// noncreatureTokenSacrificed is set when an item can sacrifice a
 	// noncreature token (triggerAccess.tokenSacrificeMay, #9896), or when
 	// the batch is not read step by step.
@@ -2886,6 +2894,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.permanentDies = entries.permanentDies || a.permanentMayDie
 		entries.creatureLeaverUnknown = entries.creatureLeaverUnknown || a.creatureLeaverUnknown
 		entries.creatureLeavers = append(entries.creatureLeavers, a.creatureLeavers...)
+		for _, id := range a.finalityExiled {
+			if entries.finalityExiled == nil {
+				entries.finalityExiled = map[uuid.UUID]bool{}
+			}
+			entries.finalityExiled[id] = true
+		}
 		entries.noncreatureTokenSacrificed = entries.noncreatureTokenSacrificed || a.tokenSacrificeMay
 	}
 	// Who might leave the game while the batch resolves (CR 104.3b and
@@ -5591,17 +5605,18 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 			a.writes[id] = true
 			leavers = append(leavers, id)
-			if !c.IsToken() {
+			if !c.IsToken() && !g.sacrificeExilesForFinalityLocked(a, &c) {
 				a.cards[c.Owner] = true
-			} else if !c.IsCreature() {
+			} else if c.IsToken() && !c.IsCreature() {
 				notNoncreatureToken = false
 			}
 		}
 		a.sacrificedNotNoncreatureToken = notNoncreatureToken && !g.boardTypeChangesLocked().cardTypes
 		// Only these are sacrificed (#10216).
 		a.leaversNamed, a.stepLeavers = true, leavers
+		a.leaverExiled = allFinalityExiled(a, leavers)
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
-		a.sacrificedNotNoncreatureToken, a.leaversNamed, a.stepLeavers = false, false, nil
+		a.sacrificedNotNoncreatureToken, a.leaversNamed, a.stepLeavers, a.leaverExiled = false, false, nil, false
 	case FootprintSacrificeSource:
 		// CR 701.21a: only a permanent its controller controls. Its
 		// events are FootprintSacrificeTargets'. A source that is no
@@ -5617,13 +5632,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			break
 		}
 		a.writes[t.SourceCardID] = true
-		if !c.IsToken() {
+		if !c.IsToken() && !g.sacrificeExilesForFinalityLocked(a, &c) {
 			a.cards[c.Owner] = true
 		}
 		a.leaverNotCreature = !c.IsCreature() && !g.boardTypeChangesLocked().cardTypes
 		a.leaversNamed, a.stepLeavers = true, []uuid.UUID{t.SourceCardID}
+		a.leaverExiled = allFinalityExiled(a, a.stepLeavers)
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
-		a.leaverNotCreature, a.leaversNamed, a.stepLeavers = false, false, nil
+		a.leaverNotCreature, a.leaversNamed, a.stepLeavers, a.leaverExiled = false, false, nil, false
 	case FootprintReturnToHandTargets:
 		// The bodies skip a card in any other zone, and Zara's skips one
 		// that is no longer the same object, so the step may describe
