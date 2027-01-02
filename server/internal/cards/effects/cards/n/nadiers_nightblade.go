@@ -30,6 +30,8 @@ import (
 // LoseLifeEachOpponent: the death counts read that for every creature's
 // death, and a nontoken's pays nothing here. A fired trigger in the
 // batch is a token's, so the drain-target pick counts it (#10411).
+// The row says DeathPayoffTokensOnly, so the bot's death-payoff counts
+// leave it out of a nontoken's death (#9480).
 //
 // No simplification.
 func init() {
@@ -41,7 +43,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.IsToken(c) && effects.LeftUnderControlOf(ev, c) == source.Controller
-			}, "Nadier's Nightblade — each opponent loses 1, you gain 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, TokenDeathLoseLifeEachOpponent: 1}),
+			}, "Nadier's Nightblade — each opponent loses 1, you gain 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, DeathPayoffTokensOnly: true, TokenDeathLoseLifeEachOpponent: 1}),
 		},
 	})
 }
