@@ -239,6 +239,14 @@ type LeaveWatch struct {
 	// zone, CR 903.9a) or exile it anyway.
 	// TestLeaveWatchRowsMatchOnlyTheirFilter holds every declaration to it.
 	DiesOnly bool
+	// YourControlOnly: only a permanent the row's controller controlled as
+	// it last existed on the battlefield (Bastion of Remembrance's
+	// "whenever a creature you control dies", #10346). A batch whose every
+	// leaver is known to be another player's never triggers it, and the
+	// row's items for the ones it sees are read as items of the batch
+	// (inducedDeathItemsLocked). TestLeaveWatchRowsMatchOnlyTheirFilter
+	// holds every declaration to it.
+	YourControlOnly bool
 }
 
 // ZoneMoveWatch declares what a row that watches zone moves sees, so the

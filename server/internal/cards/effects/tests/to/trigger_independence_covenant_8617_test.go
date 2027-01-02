@@ -119,6 +119,27 @@ func TestLeaveWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 					}
 				}
 			}
+			if r.LeaveWatch.YourControlOnly {
+				// #10346: an opponent's creature dying, with the probe
+				// and the row's permanent both mine.
+				g := effectstest.NewCatalogGame(t)
+				me, opp := g.Seats[0], g.Seats[1]
+				effectstest.PushCatalogPermanent(g, me.ID, "Leave Probe", "Enchantment", leaveProbe8617, false)
+				id := effectstest.B12Creature(g, opp.ID, "Probe", "Creature — Bear", 2, 2)
+				saw, got = false, false
+				g.WithWriteLock(func() {
+					if err := g.DestroyPermanentForEffect(id); err != nil {
+						t.Fatal(err)
+					}
+				})
+				effectstest.PassPriorityAroundTable(t, g)
+				switch {
+				case !saw:
+					t.Errorf("%s row %d: the probe never saw the opponent's creature die", key, i)
+				case got:
+					t.Errorf("%s row %d declares a your-creatures-only leave watch but matches an opponent's creature", key, i)
+				}
+			}
 		}
 	}
 	t.Logf("%d rows declare a creature leave watch, %d matched a creature leaving", seen, matched)

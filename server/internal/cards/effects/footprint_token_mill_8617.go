@@ -57,6 +57,16 @@ func WatchingCreaturesDie(t game.TriggeredAbility) game.TriggeredAbility {
 	return t
 }
 
+// WatchingYourCreaturesDie is WatchingCreaturesDie for a row that sees
+// only creatures its controller controlled as they last existed
+// (game.LeaveWatch.YourControlOnly, #10346): Bastion of Remembrance's
+// "whenever a creature you control dies". TestLeaveWatchRowsMatchOnlyTheirFilter
+// holds it to that too.
+func WatchingYourCreaturesDie(t game.TriggeredAbility) game.TriggeredAbility {
+	t.LeaveWatch.Creature, t.LeaveWatch.DiesOnly, t.LeaveWatch.YourControlOnly = true, true, true
+	return t
+}
+
 // WatchingOpponentsCreaturesLeave is WatchingCreaturesLeave for a row that
 // sees only creatures an opponent controlled as they last existed
 // (game.LeaveWatch.OpponentsOnly, #10216): Overseer of the Damned.

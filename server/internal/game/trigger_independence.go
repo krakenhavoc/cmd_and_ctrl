@@ -1258,6 +1258,14 @@ type FootprintStep struct {
 	// tokens join the attacking creatures. They were not declared as
 	// attackers, so no attack trigger sees them (CR 508.4).
 	TokenAttackingEachOpponent bool
+	// TokenAttackingThatPlayer marks a FootprintCreateTokenCopyOfTarget
+	// step whose copy enters tapped and attacking the player the item's
+	// triggering attack is at, not what its controller chooses (Echoing
+	// Assault's "The token enters tapped and attacking that player",
+	// #10406). Read only from an attack at a player still in the game, and
+	// never with TokenAttacking. No attack pick is made, and the copy joins
+	// the attacking creatures.
+	TokenAttackingThatPlayer bool
 	// TokenForEachPlayer marks a FootprintCreateToken step in which each
 	// player still in the game creates the N tokens, each under their own
 	// control (Rendmaw, Creaking Nest's "each player creates a tapped 2/2
@@ -1848,6 +1856,11 @@ type triggerAccess struct {
 	stepLeavers           []uuid.UUID
 	creatureLeavers       []uuid.UUID
 	creatureLeaverUnknown bool
+	// finalityExiled are the permanents with a finality counter a
+	// sacrifice step names: CR 122.1h's replacement sends each to exile
+	// instead of a graveyard, which the step describes
+	// (finality_sacrifice_10216.go).
+	finalityExiled []uuid.UUID
 	// tokenSacrificeMay is set when the item emits EventSacrifice from any
 	// step but one that says each permanent it sacrifices is a creature or
 	// a nontoken, which sets sacrificedNotNoncreatureToken while it emits
@@ -1862,6 +1875,18 @@ type triggerAccess struct {
 	// survives its entry (CR 704.5f) depends on what is in the graveyards
 	// by then (graveyardMayChange).
 	graveyardCDA bool
+	// growingCopy is set when the item creates a token copy of its source
+	// that carries a power and toughness static of its own, one that
+	// applies to nothing but the copy and grows only with the permanents
+	// on the battlefield (SelfOnly and GrowsWithPermanents: Skycat
+	// Sovereign's "+1/+1 for each other creature you control with flying"
+	// on an offspring copy, #10406). The static reads the battlefield for
+	// as long as the copy is there, so what the copy is afterwards doesn't
+	// depend on the order. It can while another item reads a
+	// characteristic or the board as it resolves, or while a static on the
+	// board could lower the copy's toughness as it enters
+	// (growingCopyOrderShowsLocked).
+	growingCopy bool
 	// steps is the footprint the item was described by, and optional is
 	// set when it is the "yes" of a CR 603.5 "you may" decided as the
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
@@ -2145,6 +2170,9 @@ type batchEntries struct {
 	// (triggerAccess.leaversNamed, #10216).
 	creatureLeaverUnknown bool
 	creatureLeavers       []uuid.UUID
+	// finalityExiled are the finality permanents a sacrifice step names
+	// and describes as exiled (triggerAccess.finalityExiled, #10216).
+	finalityExiled map[uuid.UUID]bool
 	// noncreatureTokenSacrificed is set when an item can sacrifice a
 	// noncreature token (triggerAccess.tokenSacrificeMay, #9896), or when
 	// the batch is not read step by step.
@@ -2182,7 +2210,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 	if b.unknown {
 		return true
 	}
+	all := tc
 	for _, e := range b.entries {
+		tc := all.forEntry(e)
 		if w.Nontoken && e.token {
 			continue
 		}
@@ -2729,6 +2759,20 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		items = append(items[:len(items):len(items)], deathItems...)
 		accs = append(accs, deathAccs...)
 	}
+	// A described "whenever a creature you control dies" row adds one
+	// item per creature the batch names as leaving that its filter may
+	// see (#10346). Read the same way.
+	leaveItems, leaveAccs, leaveRows := g.inducedDeathItemsLocked(accs)
+	if len(leaveItems) > 0 {
+		items = append(items[:len(items):len(items)], leaveItems...)
+		accs = append(accs, leaveAccs...)
+	}
+	for r := range leaveRows {
+		if deathRows == nil {
+			deathRows = map[inducedRow]bool{}
+		}
+		deathRows[r] = true
+	}
 	// A described "whenever a creature enters" row on the board adds one
 	// item per permanent the batch puts onto the battlefield that its
 	// filter may see, above the items still waiting (#9791). Read the
@@ -2852,6 +2896,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.permanentDies = entries.permanentDies || a.permanentMayDie
 		entries.creatureLeaverUnknown = entries.creatureLeaverUnknown || a.creatureLeaverUnknown
 		entries.creatureLeavers = append(entries.creatureLeavers, a.creatureLeavers...)
+		for _, id := range a.finalityExiled {
+			if entries.finalityExiled == nil {
+				entries.finalityExiled = map[uuid.UUID]bool{}
+			}
+			entries.finalityExiled[id] = true
+		}
 		entries.noncreatureTokenSacrificed = entries.noncreatureTokenSacrificed || a.tokenSacrificeMay
 	}
 	// Who might leave the game while the batch resolves (CR 104.3b and
@@ -3038,6 +3088,12 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.graveyardCDA && graveyardMayChange(a) {
 		if card, ok := g.enteringToughnessStaticLocked(); ok {
 			return triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: card, token: true}
+		}
+	}
+	// b makes a token copy whose size grows with the permanents (#10406).
+	if b.growingCopy {
+		if why, ok := g.growingCopyOrderShowsLocked(a, b); ok {
+			return why
 		}
 	}
 	// b's controller picks a land as b resolves (#8572): from their hand,
@@ -3759,16 +3815,25 @@ func accessLifeDirection(a *triggerAccess) lifeDirection {
 // b.reads), a P/T static that declares SelfOnly and whose source is
 // neither creature is left out: it changes only its own source's power
 // and toughness, which the comparison doesn't read (Zinnia, Valley's
-// Voice's +X/+0 beside two evolve triggers). Every other item gets the
-// board's statics.
+// Voice's +X/+0 beside two evolve triggers). The same holds for "double
+// this creature's power" (FootprintDoubleSourcePower, #10406), whose one
+// characteristic read is its source's power: Zinnia's bonus beside Devilish
+// Valet's doubling. Every other item gets the board's statics.
 //
 // Caller must hold g.mu.
+// ownReadsOnlyCharSteps are the steps whose characteristic reads are
+// only of objects the step puts in the item's reads (staticsReadByLocked).
+// A step kind that sets charReads for any other object stays off it.
+var ownReadsOnlyCharSteps = map[FootprintKind]bool{
+	FootprintEvolve: true, FootprintDoubleSourcePower: true, FootprintPumpSource: true,
+}
+
 func (g *Game) staticsReadByLocked(b *triggerAccess, statics func() layerStatics) func() layerStatics {
 	if !b.charReads || len(b.steps) == 0 {
 		return statics
 	}
 	for _, s := range b.steps {
-		if s.Kind != FootprintEvolve {
+		if !ownReadsOnlyCharSteps[s.Kind] {
 			return statics
 		}
 	}
@@ -5542,17 +5607,18 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 			a.writes[id] = true
 			leavers = append(leavers, id)
-			if !c.IsToken() {
+			if !c.IsToken() && !g.sacrificeExilesForFinalityLocked(a, &c) {
 				a.cards[c.Owner] = true
-			} else if !c.IsCreature() {
+			} else if c.IsToken() && !c.IsCreature() {
 				notNoncreatureToken = false
 			}
 		}
 		a.sacrificedNotNoncreatureToken = notNoncreatureToken && !g.boardTypeChangesLocked().cardTypes
 		// Only these are sacrificed (#10216).
 		a.leaversNamed, a.stepLeavers = true, leavers
+		a.leaverExiled = allFinalityExiled(a, leavers)
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
-		a.sacrificedNotNoncreatureToken, a.leaversNamed, a.stepLeavers = false, false, nil
+		a.sacrificedNotNoncreatureToken, a.leaversNamed, a.stepLeavers, a.leaverExiled = false, false, nil, false
 	case FootprintSacrificeSource:
 		// CR 701.21a: only a permanent its controller controls. Its
 		// events are FootprintSacrificeTargets'. A source that is no
@@ -5568,13 +5634,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			break
 		}
 		a.writes[t.SourceCardID] = true
-		if !c.IsToken() {
+		if !c.IsToken() && !g.sacrificeExilesForFinalityLocked(a, &c) {
 			a.cards[c.Owner] = true
 		}
 		a.leaverNotCreature = !c.IsCreature() && !g.boardTypeChangesLocked().cardTypes
 		a.leaversNamed, a.stepLeavers = true, []uuid.UUID{t.SourceCardID}
+		a.leaverExiled = allFinalityExiled(a, a.stepLeavers)
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
-		a.leaverNotCreature, a.leaversNamed, a.stepLeavers = false, false, nil
+		a.leaverNotCreature, a.leaversNamed, a.stepLeavers, a.leaverExiled = false, false, nil, false
 	case FootprintReturnToHandTargets:
 		// The bodies skip a card in any other zone, and Zara's skips one
 		// that is no longer the same object, so the step may describe
@@ -6017,6 +6084,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintCreateTokenCopyOfEntered:
 		return g.addTokenCopyOfEnteredLocked(a, t, s)
 	case FootprintCreateTokenCopyOfTarget:
+		if s.TokenAttackingThatPlayer {
+			// From an attack at a player still in the game only (#10406).
+			if s.TokenAttacking || s.Subtype != "" || t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
+				return false
+			}
+			if p := g.playerByIDLocked(t.Trigger.Event.Target); p == nil || p.Eliminated {
+				return false
+			}
+		}
 		if len(targets) == 0 {
 			break
 		}
@@ -6045,7 +6121,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		for i := 0; i < copies; i++ {
-			if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking) {
+			if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking || s.TokenAttackingThatPlayer) {
 				return false
 			}
 		}
@@ -8399,6 +8475,8 @@ func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries ba
 // (batchEntries.creatureLeavers), and each is excluded:
 //   - LeaveWatch.OpponentsOnly: it is controlled by a player who is not an
 //     opponent of c's controller (Overseer of the Damned);
+//   - LeaveWatch.YourControlOnly: it is controlled by another player than
+//     c's controller (Bastion of Remembrance, #10346);
 //   - LeaveWatch.Subtype: it doesn't have that creature type, with no
 //     static on the board that could change types, and the row's word not
 //     changed by a text change (Plague Belcher's "another Zombie").
@@ -8409,7 +8487,7 @@ func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries ba
 // Caller must hold g.mu.
 func (g *Game) leaversSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries) bool {
 	w := t.LeaveWatch
-	if !w.Creature || !w.OpponentsOnly && w.Subtype == "" || entries.creatureLeaverUnknown {
+	if !w.Creature || !w.OpponentsOnly && !w.YourControlOnly && w.Subtype == "" || entries.creatureLeaverUnknown {
 		return false
 	}
 	for _, k := range t.Watches {
@@ -8426,6 +8504,7 @@ func (g *Game) leaversSetAsideLocked(t TriggeredAbility, c *Card, emits map[Even
 			return false
 		}
 		excluded := w.OpponentsOnly && !g.IsOpponent(c.Controller, l.Controller) ||
+			w.YourControlOnly && l.Controller != c.Controller ||
 			w.Subtype != "" && !l.HasSubtype(w.Subtype)
 		if !excluded {
 			return false
@@ -8859,6 +8938,20 @@ type boardTypeChange struct {
 	// (#10321).
 	openSubtypes bool
 	adds         []string
+	// zeroManaValue is the same reading without the statics that reach
+	// only objects of a mana value above 0 (StaticAbility.MinManaValue,
+	// #10321), for an entering token known to have no mana cost. Nil when
+	// the board has none.
+	zeroManaValue *boardTypeChange
+}
+
+// forEntry is tc for the entering permanent e: without the statics that
+// can't reach it when it is known to have no mana cost (#10321).
+func (tc boardTypeChange) forEntry(e footprintEntry) boardTypeChange {
+	if e.noManaCost && e.token && tc.zeroManaValue != nil {
+		return *tc.zeroManaValue
+	}
+	return tc
 }
 
 // any reports whether the token's type line could change at all.
@@ -8890,7 +8983,22 @@ func (tc boardTypeChange) mayGive(subtypes []string) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) boardTypeChangesLocked() boardTypeChange {
+	tc, skipped := g.boardTypeChangesSkippingLocked(false)
+	if skipped {
+		zero, _ := g.boardTypeChangesSkippingLocked(true)
+		tc.zeroManaValue = &zero
+	}
+	return tc
+}
+
+// boardTypeChangesSkippingLocked is boardTypeChangesLocked's reading, with
+// zeroManaValue leaving out the statics that declare a MinManaValue. It
+// reports whether the board has any such static that changes types.
+//
+// Caller must hold g.mu.
+func (g *Game) boardTypeChangesSkippingLocked(zeroManaValue bool) (boardTypeChange, bool) {
 	var tc boardTypeChange
+	skipped := false
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p != nil {
@@ -8922,6 +9030,13 @@ func (g *Game) boardTypeChangesLocked() boardTypeChange {
 				if st.OnlyWithCounter != "" && !g.boardMayAddEntryCounterLocked(st.OnlyWithCounter) {
 					continue
 				}
+				if st.MinManaValue > 0 && (st.Layer == Layer4Type || st.Layer == Layer1Copy) {
+					// It reaches no object of mana value 0 (#10321).
+					skipped = true
+					if zeroManaValue {
+						continue
+					}
+				}
 				switch {
 				case st.Layer == Layer4Type && st.SubtypesOnly:
 					tc.subtypes, tc.openSubtypes = true, true
@@ -8930,12 +9045,17 @@ func (g *Game) boardTypeChangesLocked() boardTypeChange {
 					tc.adds = append(tc.adds, st.AddsSubtypes...)
 				case st.Layer == Layer4Type || st.Layer == Layer1Copy:
 					tc.cardTypes = true
-					return tc
+					if skipped || zeroManaValue {
+						// Keep reading: a MinManaValue static seen
+						// later still has to be reported.
+						continue
+					}
+					return tc, skipped
 				}
 			}
 		}
 	}
-	return tc
+	return tc, skipped
 }
 
 // boardMayAddEntryCounterLocked reports whether a replacement on the
@@ -9431,6 +9551,10 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 		if len(rest.Static) > 0 && allStaticsGrantOnlyActivated(rest.Static) {
 			rest.Static = nil
 			a.pumpRules = true
+		}
+		if tokenOfSource && len(rest.Static) > 0 && allSelfGrowingWithPermanents(rest.Static) {
+			rest.Static = nil
+			a.growingCopy = true
 		}
 		if global, own := defBearsRules(&rest); global || own {
 			return nil, false

@@ -337,6 +337,17 @@ type StaticAbility struct {
 	// every declaration to it.
 	AddsSubtypes []string
 
+	// MinManaValue declares that AppliesTo matches no object whose mana
+	// value is less than this: Bello, Bard of the Brambles' "each
+	// non-Equipment artifact and non-Aura enchantment you control with
+	// mana value 4 or greater" (#10321). A token with no mana cost has
+	// mana value 0 (CR 202.3a), so the trigger-order check knows such a
+	// static can't retype one as it enters (boardTypeChangesLocked). Zero
+	// declares nothing. Leaving it unset is always safe and costs a prompt.
+	// TestMinManaValueStaticsReachNothingBelowIt (cards/effects) holds
+	// every declaration to it.
+	MinManaValue int
+
 	// OnlyWithCounter declares that the static applies only to an object
 	// with at least one counter of this kind on it: Omo, Queen of
 	// Vesuva's and Bagel Valley's "each land with an everything counter on

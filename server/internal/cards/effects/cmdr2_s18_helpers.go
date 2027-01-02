@@ -117,6 +117,9 @@ func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 			AppliesTo: cmdr2S18BelloAppliesTo,
 			// #7833: "During your turn".
 			OnlyDuringControllersTurn: true,
+			// #10321: "with mana value 4 or greater", so never a token
+			// with no mana cost as it enters.
+			MinManaValue: 4,
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				if !EotHasType(c.Types, "Creature") {
 					c.Types = append(append([]string(nil), c.Types...), "Creature")
@@ -130,6 +133,7 @@ func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 			Label:                 "Bello — each such permanent has indestructible and haste",
 			Layer:                 game.Layer6Ability,
 			AppliesTo:             cmdr2S18BelloAppliesTo,
+			MinManaValue:          4,
 			ContinuesAfterRemoval: true,
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Abilities = game.AppendKeywordAbility(c.Abilities, "indestructible")
@@ -142,6 +146,7 @@ func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 			Layer:                 game.Layer7PT,
 			SubLayer:              game.SubLayer7B_Set,
 			AppliesTo:             cmdr2S18BelloAppliesTo,
+			MinManaValue:          4,
 			ContinuesAfterRemoval: true,
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Power = 4

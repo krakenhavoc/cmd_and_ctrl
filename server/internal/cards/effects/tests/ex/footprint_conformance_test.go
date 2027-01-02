@@ -1121,6 +1121,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 		}},
 	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Name: "Footprint conformance",
 		Then: conformanceCopyThenEnergy}, target: true, attacked: true},
+	// #10406: Echoing Assault's 1/1 copy of a target, tapped and attacking
+	// the attacked player, with the delayed sacrifice its tail schedules.
+	"OneOneCopyOfTargetAttackingThatPlayer": {step: effects.OneOneCopyOfTargetAttackingThatPlayer{Then: conformanceOneOneCopySacrifice},
+		target: true, attacked: true},
 	// #9069: the counter on each chosen target (Vineshaper Mystic).
 	"CountersOnEachChosenTarget": {step: effects.CountersOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
@@ -2099,6 +2103,15 @@ var conformanceEnergyPaid = effects.EnergyPaidSteps("footprint-conformance/energ
 
 // conformanceCopyThenEnergy is the rest of AttackingCopyOfTargetAndEnergy's
 // case, whose delayed trigger never fires here.
+// conformanceOneOneCopySacrifice is OneOneCopyOfTargetAttackingThatPlayer's
+// tail in its case: the delayed sacrifice of the token, never triggered.
+var conformanceOneOneCopySacrifice = effects.CardTail("footprint-conformance/one-one-copy-sacrifice", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
+		return nil
+	}
+	return effects.ScheduleDelayedTrigger{Label: "Footprint conformance — sacrifice the token", Cards: o.IDs, Body: conformanceReturnBody}.Apply(ctx)
+})
+
 var conformanceCopyThenEnergy = effects.AttackingCopyThenEnergy("footprint-conformance/copy-then-energy",
 	"Footprint conformance — sacrifice it", conformanceReturnBody)
 
