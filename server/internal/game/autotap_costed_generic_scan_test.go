@@ -115,7 +115,7 @@ func TestCostedGenericBooksAsScan(t *testing.T) {
 			if r.IntN(5) == 0 {
 				src.Pain = 1
 			}
-			used := !s.taken[id] && r.IntN(3) == 0
+			used := !s.isTaken(id) && r.IntN(3) == 0
 			s.add(costedSrc{tapSource: src, pos: posOrdinary, ord: -1}, false)
 			if used {
 				s.use(len(s.srcs) - 1)
@@ -149,8 +149,8 @@ func TestCostedGenericBooksAsScan(t *testing.T) {
 			st.Owner = append(st.Owner, append([]int(nil), s.owner[i]...))
 			st.Color = append(st.Color, append([]string(nil), s.color[i]...))
 		}
-		for id, v := range s.taken {
-			if v {
+		for id := range s.cardIdx {
+			if s.isTaken(id) {
 				st.Taken[id] = true
 			}
 		}

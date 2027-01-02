@@ -356,7 +356,10 @@ func (p *Policy) atBestPick(st *state, moves []legal.Move, d aiseat.Decision, pl
 		// as much of the combat's damage.
 		j, ok = p.heldAttackerPick(st, moves, d.Index)
 	}
-	if ok && p.untapHexproofLosesWindow(st, moves[d.Index]) && !p.heldPickKillsAlone(st, moves[j]) {
+	if ok && p.untapHexproofLosesWindow(st, moves[d.Index]) && !p.heldPickKillsAlone(st, moves[j]) &&
+		// #10457 (hexproof_pick_ratio.go): unless the held pick is worth
+		// more than three times as much.
+		!p.heldPickOutweighsWindow(st, moves[d.Index], st.generalVals[d.Index]) {
 		// #10007 (hold_untap_hexproof.go): the pick can be targeted only
 		// now; the held picks can be answered on the turn they wait for.
 		return d, plan

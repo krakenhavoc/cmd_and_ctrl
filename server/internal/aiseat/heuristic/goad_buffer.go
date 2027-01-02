@@ -130,7 +130,7 @@ func (p *Policy) bufferSafeMoves(st *state, moves []legal.Move) (kept []legal.Mo
 			continue
 		}
 		if moves[i].Kind == legal.KindAttack {
-			if ap := decode[attackParams](moves[i].Params); chips[ap.Target] && p.attackTriggerValue(st, st.bf[ap.Attacker], ap.Target) <= 0 {
+			if ap := decode[attackParams](moves[i].Params); chips[ap.Target] && !p.starChipForTrigger(st, moves, i, chips, kings, buffers) {
 				continue
 			}
 		}

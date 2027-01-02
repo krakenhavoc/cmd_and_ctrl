@@ -344,6 +344,14 @@ type ManaConfig struct {
 	// (#9907, seed 14711702). On in DefaultConfig; off in BaselineConfig
 	// and `heuristic-without:KeepReserveNoSpill`.
 	KeepReserveNoSpill bool
+	// KeepGenericFitsNeed makes a mana keep's generic picks (keep_mana.go)
+	// take, between two sources as flexible, one that makes no more than
+	// the mana still needed: Sol Ring's {C}{C} booked for Pawn of Ulamog's
+	// one generic left Plaguecrafter's {2}{B} unpayable beside it, so the
+	// turn plan's keep reserved nothing and Pawn was stranded (data205,
+	// seed 20505000). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:KeepGenericFitsNeed`.
+	KeepGenericFitsNeed bool
 	// KeepCountsFilters has a mana keep (keep_mana.go) count a filter, a
 	// Signet, among its sources, fed by another source its reserve takes
 	// beside it (keep_mana_filter.go, #9941): Mirrormade's {1}{U}{U} was
@@ -775,6 +783,8 @@ func manaDefaults(c *ManaConfig) {
 	c.ReserveTakesCreature = true
 	// #9907: a reserve takes no mana its cost does not need.
 	c.KeepReserveNoSpill = true
+	// data205: a generic pick takes a source that fits the mana still needed.
+	c.KeepGenericFitsNeed = true
 	// #9941: a reserve counts a Signet beside the source that feeds it.
 	c.KeepCountsFilters = true
 	// #10278: a held card's alternative mana cost is kept when the printed one can't be.
@@ -917,6 +927,7 @@ func manaBaseline(c *ManaConfig) {
 	c.PlanCastFloatsNext = false
 	c.ReserveTakesCreature = false
 	c.KeepReserveNoSpill = false
+	c.KeepGenericFitsNeed = false
 	c.KeepCountsFilters = false
 	c.KeepHeldAltCost = false
 	c.ReserveKeepsHeldCard = false
