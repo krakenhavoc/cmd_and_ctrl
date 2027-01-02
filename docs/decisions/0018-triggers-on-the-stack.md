@@ -12699,10 +12699,10 @@ conformance case `DrainEachOpponentForDevotion`.
 
 **Back-out.** Returning the row to its closure brings the prompt back.
 
-## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, Echoing Assault's attacking copy (#10406), a "creature you control dies" watcher's items (#10346), and a sacrificed finality permanent (#10216) · Accepted · S75
+## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, Echoing Assault's attacking copy (#10406), a "creature you control dies" watcher's items (#10346), a sacrificed finality permanent (#10216), and a static that reaches only mana value 4 or more (#10321) · Accepted · S75
 
 Three of the batches that still asked in seed 204000 T14–T15 (trig204's audit, trig205's note on #10406), #10346's
-row 6, and #10216's Necromancy batch.
+row 6, #10216's Necromancy batch, and #10321's 199202 T9 board.
 
 **Skycat Sovereign's offspring.** The copy Zinnia, Valley's Voice's offspring makes carries Skycat's "+1/+1 for each
 other creature you control with flying", and `addTokenCopyLocked` refused any static a copy brings but a keyword or
@@ -12746,8 +12746,18 @@ when every permanent the step names is such a one the leave is an exile (`leaver
 it is still sacrificed and still leaves the battlefield. `batchEntries.finalityExiled` then takes it off the finality
 counter's risk list. Another item that moves it writes it too, an object tie.
 
+**Sword of the Squeak under Bello, Bard of the Brambles** (#10321, 199202 T9). Combat Calligrapher's Inklings for an
+attacking player with Sword of the Squeak asked "Sword of the Squeak watches permanents entering the battlefield": an
+Inkling is no Hamster, Mouse, Rat or Squirrel, but Bello's "each … artifact and … enchantment you control with mana
+value 4 or greater is a 4/4 Elemental creature" read as a static that could retype any entering token.
+`StaticAbility.MinManaValue` (new, held by `TestMinManaValueStaticsReachNothingBelowIt`) declares that `AppliesTo`
+reaches no object of a lower mana value; Bello's type, keyword and P/T statics declare 4. `boardTypeChangesLocked` also
+reads the board without such statics (`boardTypeChange.zeroManaValue`), and the entry filter (`batchEntries.mayMatch`)
+uses that reading for a token known to have no mana cost (mana value 0, CR 202.3a).
+
 ### What still asks
 
+- The Inklings under Earl of Squirrel, whose Squirrels the Sword sees.
 - A commander with a finality counter (its owner may choose the command zone, CR 903.9a), a token with one, and any
   finality permanent a step other than a sacrifice can move.
 - Blood Artist and any other death watcher with a target, or one whose filter doesn't say whose creatures it sees.
@@ -12772,8 +12782,10 @@ the same player; beside Wingmate Roc it asks for Roc's count), the conformance c
 battlefield"; on the branch the unasked game matches both forced orders, with the drain resolved; beside Blood Artist it
 still asks), and `effects/tests/to/trigger_independence_necromancy_finality_10216_test.go` (beside Overseer of the
 Damned it fails on develop with "Gravecrawler has a finality counter…"; on the branch the Gravecrawler is exiled and the
-opponent's Bear gives one Zombie; beside Pitiless Plunderer no Treasure is made; a commander still asks).
+opponent's Bear gives one Zombie; beside Pitiless Plunderer no Treasure is made; a commander still asks), and
+`effects/tests/to/trigger_independence_min_mana_value_10321_test.go` (the Inklings under Bello fail on develop with
+"Sword of the Squeak watches permanents entering the battlefield"; under Earl of Squirrel they still ask).
 
 **Back-out.** Removing the two declarations on Skycat's static, the two step kinds from `ownReadsOnlyCharSteps`, returning
-Echoing Assault's row to its closure, Bastion's row to `WatchingCreaturesLeave`, or dropping
-`sacrificeExilesForFinalityLocked` brings each prompt back.
+Echoing Assault's row to its closure, Bastion's row to `WatchingCreaturesLeave`, dropping
+`sacrificeExilesForFinalityLocked`, or Bello's `MinManaValue`, brings each prompt back.

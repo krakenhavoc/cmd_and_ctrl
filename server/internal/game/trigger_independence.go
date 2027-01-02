@@ -2210,7 +2210,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 	if b.unknown {
 		return true
 	}
+	all := tc
 	for _, e := range b.entries {
+		tc := all.forEntry(e)
 		if w.Nontoken && e.token {
 			continue
 		}
@@ -8936,6 +8938,20 @@ type boardTypeChange struct {
 	// (#10321).
 	openSubtypes bool
 	adds         []string
+	// zeroManaValue is the same reading without the statics that reach
+	// only objects of a mana value above 0 (StaticAbility.MinManaValue,
+	// #10321), for an entering token known to have no mana cost. Nil when
+	// the board has none.
+	zeroManaValue *boardTypeChange
+}
+
+// forEntry is tc for the entering permanent e: without the statics that
+// can't reach it when it is known to have no mana cost (#10321).
+func (tc boardTypeChange) forEntry(e footprintEntry) boardTypeChange {
+	if e.noManaCost && e.token && tc.zeroManaValue != nil {
+		return *tc.zeroManaValue
+	}
+	return tc
 }
 
 // any reports whether the token's type line could change at all.
@@ -8967,7 +8983,22 @@ func (tc boardTypeChange) mayGive(subtypes []string) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) boardTypeChangesLocked() boardTypeChange {
+	tc, skipped := g.boardTypeChangesSkippingLocked(false)
+	if skipped {
+		zero, _ := g.boardTypeChangesSkippingLocked(true)
+		tc.zeroManaValue = &zero
+	}
+	return tc
+}
+
+// boardTypeChangesSkippingLocked is boardTypeChangesLocked's reading, with
+// zeroManaValue leaving out the statics that declare a MinManaValue. It
+// reports whether the board has any such static that changes types.
+//
+// Caller must hold g.mu.
+func (g *Game) boardTypeChangesSkippingLocked(zeroManaValue bool) (boardTypeChange, bool) {
 	var tc boardTypeChange
+	skipped := false
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p != nil {
@@ -8999,6 +9030,13 @@ func (g *Game) boardTypeChangesLocked() boardTypeChange {
 				if st.OnlyWithCounter != "" && !g.boardMayAddEntryCounterLocked(st.OnlyWithCounter) {
 					continue
 				}
+				if st.MinManaValue > 0 && (st.Layer == Layer4Type || st.Layer == Layer1Copy) {
+					// It reaches no object of mana value 0 (#10321).
+					skipped = true
+					if zeroManaValue {
+						continue
+					}
+				}
 				switch {
 				case st.Layer == Layer4Type && st.SubtypesOnly:
 					tc.subtypes, tc.openSubtypes = true, true
@@ -9007,12 +9045,17 @@ func (g *Game) boardTypeChangesLocked() boardTypeChange {
 					tc.adds = append(tc.adds, st.AddsSubtypes...)
 				case st.Layer == Layer4Type || st.Layer == Layer1Copy:
 					tc.cardTypes = true
-					return tc
+					if skipped || zeroManaValue {
+						// Keep reading: a MinManaValue static seen
+						// later still has to be reported.
+						continue
+					}
+					return tc, skipped
 				}
 			}
 		}
 	}
-	return tc
+	return tc, skipped
 }
 
 // boardMayAddEntryCounterLocked reports whether a replacement on the
