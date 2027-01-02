@@ -273,10 +273,18 @@ type costedSolver struct {
 	color    [][]string
 	// gen marks a slot booked for a generic mana (generic()), which any
 	// colour pays (tap80, keepFunding).
-	gen   [][]bool
+	gen [][]bool
+	// taken is the chain members' permanents, set before the first add.
+	// Once sources are added, a permanent's membership in the plan is
+	// held[card[i]] (eng29, #9062: the search asked the map once per
+	// candidate per node); add seeds held from taken.
 	taken map[uuid.UUID]bool
-	reqs  []ownedReq
-	m     int
+	// card[i] is source i's permanent, an index into held.
+	card    []int
+	cardIdx map[uuid.UUID]int
+	held    []bool
+	reqs    []ownedReq
+	m       int
 	// spellGeneric is the cost's own generic, X included.
 	spellGeneric int
 	// costGeneric[j] is chain member j's generic.
@@ -731,17 +739,36 @@ func (s *costedSolver) add(src costedSrc, used bool) {
 	s.owner = append(s.owner, owners)
 	s.color = append(s.color, make([]string, n))
 	s.gen = append(s.gen, make([]bool, n))
+	c, ok := s.cardIdx[src.CardID]
+	if !ok {
+		if s.cardIdx == nil {
+			s.cardIdx = map[uuid.UUID]int{}
+		}
+		c = len(s.held)
+		s.cardIdx[src.CardID] = c
+		s.held = append(s.held, s.taken[src.CardID])
+	}
+	s.card = append(s.card, c)
+}
+
+// isTaken reports whether permanent `id` is in the plan: a chain member
+// or a source the search spends.
+func (s *costedSolver) isTaken(id uuid.UUID) bool {
+	if c, ok := s.cardIdx[id]; ok {
+		return s.held[c]
+	}
+	return s.taken[id]
 }
 
 func (s *costedSolver) use(i int) {
 	s.used[i] = true
-	s.taken[s.srcs[i].CardID] = true
+	s.held[s.card[i]] = true
 	s.pain.spend(s.srcs[i].tapSource)
 }
 
 func (s *costedSolver) unuse(i int) {
 	s.used[i] = false
-	delete(s.taken, s.srcs[i].CardID)
+	s.held[s.card[i]] = false
 	s.pain.refund(s.srcs[i].tapSource)
 }
 
@@ -761,8 +788,8 @@ func (s *costedSolver) unbook(i, k int) {
 // usable reports whether an unused ordinary source may join the plan:
 // its permanent is not already in it, and the pain budget covers it.
 func (s *costedSolver) usable(i int) bool {
-	src := s.srcs[i]
-	return src.pos == posOrdinary && !s.taken[src.CardID] && s.pain.covers(src.tapSource)
+	src := &s.srcs[i]
+	return src.pos == posOrdinary && !s.held[s.card[i]] && s.pain.covers(src.tapSource)
 }
 
 // colored places coloured requirement ri and every one after it, then
@@ -871,7 +898,8 @@ func (s *costedSolver) generic() bool {
 		// perf6: the scan for owner's next free slot resumes where the
 		// last one stopped. Booking only takes slots, so the first free
 		// one never moves back, until a recruit adds its own.
-		var colourless, any slotRef
+		var colourless, any slotCursor
+		colourless.end, any.end = len(s.srcs), len(s.srcs)
 		for units > 0 {
 			i, k := s.nextFreeSlot(owner, &colourless, true)
 			if i < 0 {
@@ -900,7 +928,10 @@ func (s *costedSolver) generic() bool {
 				}
 				s.use(r)
 				recruited = append(recruited, r)
-				colourless, any = slotRef{}, slotRef{}
+				// eng29 (#9062): both cursors had run off the end, so
+				// every slot but r's own is taken; the first free slot
+				// of either kind is r's, as a scan from the start finds.
+				colourless, any = slotCursor{slotRef{r, 0}, r + 1}, slotCursor{slotRef{r, 0}, r + 1}
 				continue
 			}
 			s.book(i, k, owner, genericColorFor(s.srcs[i].Slots[k]))
@@ -916,15 +947,26 @@ func (s *costedSolver) generic() bool {
 // slotRef is one slot of one solver source.
 type slotRef struct{ i, k int }
 
-// nextFreeSlot is the first free slot at or after *from, of a used
+// slotCursor is where generic()'s scan for a free slot resumes: from
+// `at`, over the sources before `end`. Every free slot it may return at
+// or past `end` is known to be taken (eng29, #9062: after a recruit,
+// only the recruit's slots are free).
+type slotCursor struct {
+	at  slotRef
+	end int
+}
+
+// nextFreeSlot is the first free slot at or after from.at, of a used
 // source that may pay a generic mana owner `owner` owes (colourless-only
-// slots alone when `colourless`), or (-1, -1). *from moves to it. Before
+// slots alone when `colourless`), or (-1, -1). from.at moves to it. Before
 // perf6, generic() scanned every source from the start for each generic
 // mana (freeSlotFor): the first colourless-only slot, else the first
-// free one. Two cursors, one per kind, give the same slot.
-func (s *costedSolver) nextFreeSlot(owner int, from *slotRef, colourless bool) (int, int) {
+// free one. Two cursors, one per kind, give the same slot. A scan stops
+// at from.end, past which no source has a free slot (see slotCursor).
+func (s *costedSolver) nextFreeSlot(owner int, cur *slotCursor, colourless bool) (int, int) {
+	from := &cur.at
 	k := from.k
-	for i := from.i; i < len(s.srcs); i, k = i+1, 0 {
+	for i := from.i; i < cur.end; i, k = i+1, 0 {
 		if !s.used[i] || s.srcs[i].pos >= owner || (s.srcs[i].fundsOnly && owner == s.m) {
 			continue
 		}
