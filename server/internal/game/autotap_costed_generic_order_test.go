@@ -91,6 +91,13 @@ func TestCostedGenericOrderOnceMatchesPerLeafSort(t *testing.T) {
 // data21) the stranded-Signet check (autotap_stranded.go) asks this kind
 // of search over every candidate up to 25 times per payment question on
 // a 40-land board, and each one sorted every source again at every leaf.
+//
+// eng29 (#9062) pins this one too: generic() rescanned every source from
+// the first after each recruit, and the search asked the taken map once
+// per candidate per node. About 2.7 ms an op on develop bf29be9102, 1.3
+// ms after (one core of the cloud runner); seed 1210005's heads-up game
+// (mono-red-aggro against simic-ramp, 40 life) went from 31 s to 17 s
+// with every decision the same.
 func BenchmarkPerf5CostedSearchExhausted(b *testing.B) {
 	g, p, cost := perf5SignetBoard(b)
 	g.mu.Lock()
