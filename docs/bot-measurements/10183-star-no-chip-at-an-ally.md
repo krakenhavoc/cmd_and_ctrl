@@ -37,3 +37,26 @@ both seatings: 1 on, 0 off, 19 split.
 **Kept** because it removes a clearly wrong decision (damage that wins the bot nothing,
 ADR 0252 §6) and the games lean its way with nothing regressing. The 40 games can't show a
 significant gain on their own.
+
+## The attack-trigger exception needs no safe enemy swing (#10453)
+
+**What changes.** The exception for an attacker whose own attack triggers price above zero
+(`starChipForTrigger`) now keeps the ally attack only when no attack by the same creature at
+another player the bot may attack (an enemy, or a racing ally) earns at least the same
+triggers as safely. Safely means no blocker there, or none that profits blocking alone and no
+gang that kills it (`safeSwingAt`). Star seed 20410300 seq 764 (data204): Adeline,
+Resplendent Cathar (6/4) went at an ally on 40 "(attack triggers +2.00)" while an enemy held
+only a 1/3 and a 2/2. Her "whenever you attack" Human comes whichever player she attacks.
+
+**Unit tests.** `star_ally_chip_test.go`: at that board the bot now attacks the enemy
+("blockers can't profit … (attack triggers +2.00) (+4.87)") instead of the ally ("undefended
+(threat ×0.38) … (+2.68)"). With a 4/4 in the way, so that no enemy swing is safe, it still
+chips the ally for the trigger.
+
+**Star replays.** data204's three Star tables, seeds 20410100–04, 20410200–04 and
+20410300–04, `--star --rotate --lockstep --block-grace 0 --turn-budget 40`, all heuristic,
+develop `bf29be910` with and without this change. 14 of 15 games were identical. The one that
+changed is the issue's seed 20410300: the same winner (dsc-death-toll) on turn 12 instead of
+turn 21, and no attack at an ally of convenience (develop's build made one). The suite scores
+2913 / 3097 on both builds, with 0 new misses. Four-seat games are unaffected, because the
+path only runs at a Star table.

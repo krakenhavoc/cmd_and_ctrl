@@ -49,6 +49,10 @@ func TestPlanKeepReservesTheNextMemberWithoutSpill(t *testing.T) {
 		plan := []aiseat.PlanMember{{Index: 0, Label: hand[0].name}, {Index: 1, Label: hand[1].name}}
 		p := New()
 		p.cfg.KeepReserveNoSpill = on
+		// data205's KeepGenericFitsNeed books the {3} from the Plains
+		// before Sol Ring, so it makes no spill either: off beside this
+		// switch, the test still shows #9907.
+		p.cfg.KeepGenericFitsNeed = on
 		got := p.planKeepPrices(aiseat.Input{View: v, Seat: me, Moves: moves}, aiseat.Decision{Index: 0}, plan)
 		if !on {
 			if got != nil {

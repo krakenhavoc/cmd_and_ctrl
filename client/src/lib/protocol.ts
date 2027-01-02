@@ -5863,6 +5863,9 @@ export interface PurposeView {
   // #10411: the life each opponent loses on one firing of a death_payoff
   // row that only a token pays (Nadier's Nightblade, Mirkwood Bats).
   token_death_lose_life_each_opponent?: number;
+  // #9480: the death_payoff row fires on a token's death or leaving
+  // alone (Nadier's Nightblade, Mirkwood Bats).
+  death_payoff_tokens_only?: boolean;
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;

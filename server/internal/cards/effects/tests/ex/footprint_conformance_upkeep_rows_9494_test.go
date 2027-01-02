@@ -1,6 +1,7 @@
 package testsex
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -172,6 +173,11 @@ func TestGrowsWithPermanentsStaticsOnlyGrow(t *testing.T) {
 							for n := range g.Battlefield.Cards {
 								if g.Battlefield.Cards[n].InstanceID == id {
 									g.Battlefield.Cards[n].ManaCost = cost
+									// A flier, for a static that counts them
+									// (Skycat Sovereign, #10406).
+									if strings.Contains(line, "Creature") {
+										g.Battlefield.Cards[n].Keywords = []string{"flying"}
+									}
 								}
 							}
 						})

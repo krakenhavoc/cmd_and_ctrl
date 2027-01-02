@@ -23,7 +23,10 @@ import (
 // 608.2b). The token takes the creature's copiable values (CR 707.2) with
 // its power and toughness set to 1 (Offspring's clause), enters tapped and
 // attacking that player without being declared (CR 508.4), and a delayed
-// trigger sacrifices it at the beginning of the next end step.
+// trigger sacrifices it at the beginning of the next end step. The copy is
+// a Do step (#10406), so the row declares its footprint; the sacrifice is
+// the delayed trigger its tail schedules, ordered on its own when it
+// triggers.
 //
 // No simplification.
 func init() {
@@ -39,28 +42,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.OncePerBatchPerPlayer(effects.Targeting(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16YouAttackedAPlayer(ev, source, g)
-			}, "Echoing Assault — create a 1/1 token copy of target nontoken attacker, tapped and attacking that player", echoingAssaultCopy),
+			}, "Echoing Assault — create a 1/1 token copy of target nontoken attacker, tapped and attacking that player", effects.Do(effects.OneOneCopyOfTargetAttackingThatPlayer{Then: echoingAssaultSacrifice})),
 				effects.AttackingThatPlayer(effects.TargetCreature("target nontoken creature that's attacking that player", effects.Not(effects.IsTokenPredicate()))))),
 		},
 	})
-}
-
-// echoingAssaultCopy makes the 1/1 copy of the chosen attacker.
-func echoingAssaultCopy(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	t, ok := ctx.ClauseTarget(0)
-	if !ok {
-		return nil
-	}
-	tmpl, ok := effects.TokenCopyTemplate(g, t.ID)
-	if !ok {
-		return nil
-	}
-	effects.OffspringOneOne(&tmpl)
-	return g.CreateTokensKeyedForEffect(game.TokenCreation{
-		Controller: item.Controller, Source: ctx.Source(),
-		Groups: []game.TokenGroup{{Template: effects.CopiedToken(tmpl), Count: 1, Entry: game.TokenEntryOptions{Tapped: true}, Attacking: effects.TriggerAttackTarget(item)}},
-	}, ctx.ItemTail(echoingAssaultSacrifice))
 }
 
 // echoingAssaultSacrifice is "Sacrifice it at the beginning of the next end

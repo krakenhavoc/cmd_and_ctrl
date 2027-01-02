@@ -511,6 +511,10 @@ type PurposeView struct {
 	// creature card is put into a graveyard from anywhere other than the
 	// battlefield (#7566): Syr Konrad. Entomb's pick reads it.
 	DeathPayoffCreatureCards bool `json:"death_payoff_creature_cards,omitempty"`
+	// DeathPayoffTokensOnly: the death_payoff row fires on a token's
+	// death or leaving alone (#9480): Nadier's Nightblade, Mirkwood Bats.
+	// A nontoken creature's death does not pay it.
+	DeathPayoffTokensOnly bool `json:"death_payoff_tokens_only,omitempty"`
 	// TokenDeathLoseLifeEachOpponent is the life each opponent loses on
 	// one firing of a death_payoff row that only a token pays (#10411):
 	// Nadier's Nightblade 1, Mirkwood Bats 1. A nontoken's death pays it
@@ -1320,6 +1324,7 @@ func (p *PurposeView) Priced() bool {
 	q.GraveyardLeavePayoff, q.ExilesTargetGraveyard = nil, false
 	// Whose creatures a death payoff sees widens DeathPayoff.
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards = false, false, false
+	q.DeathPayoffTokensOnly = false
 	// A creature token's size qualifies CreatureTokens (#6851).
 	q.CreatureTokenPower, q.CreatureTokenToughness, q.CreatureTokenKeywords = 0, 0, ""
 	// So does an X/X token's size, and that a cycling row's payoff is its
@@ -2580,6 +2585,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	// #10411: what a token-only death payoff's firing drains.
 	v.TokenDeathLoseLifeEachOpponent = p.TokenDeathLoseLifeEachOpponent
+	// #9480: a death payoff only a token pays.
+	v.DeathPayoffTokensOnly = p.DeathPayoffTokensOnly
 	// #7896: what a next spell costs less.
 	v.NextSpellReduces, v.NextSpellReducesPer, v.NextSpellReducesInstantSorcery = p.NextSpellReduces, p.NextSpellReducesPer, p.NextSpellReducesInstantSorcery
 	if r := p.GraveyardReturn; r != nil {

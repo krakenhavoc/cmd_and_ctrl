@@ -12698,3 +12698,94 @@ the unasked game matches both forced orders; beside Altar of the Pantheon it ask
 conformance case `DrainEachOpponentForDevotion`.
 
 **Back-out.** Returning the row to its closure brings the prompt back.
+
+## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, Echoing Assault's attacking copy (#10406), a "creature you control dies" watcher's items (#10346), a sacrificed finality permanent (#10216), and a static that reaches only mana value 4 or more (#10321) · Accepted · S75
+
+Three of the batches that still asked in seed 204000 T14–T15 (trig204's audit, trig205's note on #10406), #10346's
+row 6, #10216's Necromancy batch, and #10321's 199202 T9 board.
+
+**Skycat Sovereign's offspring.** The copy Zinnia, Valley's Voice's offspring makes carries Skycat's "+1/+1 for each
+other creature you control with flying", and `addTokenCopyLocked` refused any static a copy brings but a keyword or
+activated-ability grant. Skycat's static now declares `SelfOnly` and `GrowsWithPermanents` (the probe
+`TestGrowsWithPermanentsStaticsOnlyGrow` now puts fliers among its probe creatures). A copy of the item's source whose
+every static is a layer-7 static with both declarations is read with the static set aside, and the item is marked
+`growingCopy`. The static is read continuously (CR 611.3a), so after the batch the copy's size doesn't depend on the
+order. `growingCopyOrderShowsLocked` keeps the batch asking while a static on the board could lower the copy's
+toughness as it enters (`enteringToughnessStaticLocked`: whether it survives, CR 704.5f, turns on what has entered by
+then), and beside an item that reads a characteristic, the board, or a set of creatures as it resolves.
+
+**Devilish Valet beside Zinnia.** "Double this creature's power" (`FootprintDoubleSourcePower`) reads one
+characteristic, its own source's power, and that source is in the item's reads. `staticsReadByLocked` already left out,
+for evolve's comparison (#8648), a `SelfOnly` P/T static whose source the item doesn't read. The same holds for this
+step and for `FootprintPumpSource` (`ownReadsOnlyCharSteps`), so Zinnia's +X/+0 no longer makes Valet's doubling
+beside Boss's Chauffeur's counter ask.
+
+**Echoing Assault** (new in the replay, 2 prompts). Its attack trigger was a closure. It is now
+`Do(effects.OneOneCopyOfTargetAttackingThatPlayer{Then: …})`, declared as `FootprintCreateTokenCopyOfTarget` with the
+new `TokenAttackingThatPlayer`: the copy enters tapped and attacking the player the attack is at (CR 508.4), so no
+attack pick is made, and the step is read only from an attack at a player still in the game. The end-step sacrifice is
+the delayed trigger its tail schedules, which emits no event (Satya's, #8489).
+
+**Bastion of Remembrance beside Mulldrifter's evoke** (#10346 row 6, 201007 T4). The sacrifice kills a creature
+Bastion's controller controls, so Bastion's drain goes on the stack above the items still waiting, and the reactor rule
+asked. `LeaveWatch.YourControlOnly` (new, held by `TestLeaveWatchRowsMatchOnlyTheirFilter` against an opponent's
+creature dying) declares whose creatures a row sees; `effects.WatchingYourCreaturesDie` sets it with `Creature` and
+`DiesOnly`, and Bastion's row uses it. `inducedDeathItemsLocked` reads such a row (or an `OpponentsOnly` one) as #9791
+reads an entry watcher: one item per creature the batch names as leaving (`creatureLeavers`) that the filter may see,
+each counted once (CR 400.7), held to the same test as every other item, its losses counted for the elimination rule.
+It reads only when every item names its leavers and none puts a permanent onto the battlefield, changes control or the
+rules; the row must watch only leaving, with no "you may", target, mode, Build, state or "if"; no item may write the
+row's permanent; and its item must not touch the creature that died or move anything. `leaversSetAsideLocked` also sets
+aside a `YourControlOnly` row when every leaver is another player's.
+
+**Necromancy's sacrifice of a finality creature** (#10216, 176206 T12). The creature Necromancy returned had a finality
+counter, and `finalityCounterAtRiskLocked` (#10120) asked. The sacrifice is the step that moves it, so the step now says
+where it goes (`finality_sacrifice_10216.go`): `FootprintSacrificeTargets` and `FootprintSacrificeSource` read a
+nontoken, noncommander permanent with a finality counter as exiled (CR 122.1h). It adds no card to its owner's graveyard;
+when every permanent the step names is such a one the leave is an exile (`leaverExiled`), which a `DiesOnly` row excludes;
+it is still sacrificed and still leaves the battlefield. `batchEntries.finalityExiled` then takes it off the finality
+counter's risk list. Another item that moves it writes it too, an object tie.
+
+**Sword of the Squeak under Bello, Bard of the Brambles** (#10321, 199202 T9). Combat Calligrapher's Inklings for an
+attacking player with Sword of the Squeak asked "Sword of the Squeak watches permanents entering the battlefield": an
+Inkling is no Hamster, Mouse, Rat or Squirrel, but Bello's "each … artifact and … enchantment you control with mana
+value 4 or greater is a 4/4 Elemental creature" read as a static that could retype any entering token.
+`StaticAbility.MinManaValue` (new, held by `TestMinManaValueStaticsReachNothingBelowIt`) declares that `AppliesTo`
+reaches no object of a lower mana value; Bello's type, keyword and P/T statics declare 4. `boardTypeChangesLocked` also
+reads the board without such statics (`boardTypeChange.zeroManaValue`), and the entry filter (`batchEntries.mayMatch`)
+uses that reading for a token known to have no mana cost (mana value 0, CR 202.3a).
+
+### What still asks
+
+- The Inklings under Earl of Squirrel, whose Squirrels the Sword sees.
+- A commander with a finality counter (its owner may choose the command zone, CR 903.9a), a token with one, and any
+  finality permanent a step other than a sacrifice can move.
+- Blood Artist and any other death watcher with a target, or one whose filter doesn't say whose creatures it sees.
+- The offspring copy under a static that lowers toughness (Elesh Norn, Grand Cenobite's -2/-2), or beside an item that
+  reads power, the board or the creatures.
+- Echoing Assault beside Wingmate Roc's count of attackers, and a copy of a target whose definition the check can't read.
+- Junk Winder's taps: a tap writes a permanent whose statics, replacements or trigger conditions may read whether it is
+  tapped (Howling Mine, Juniper Order Advocate, Farsight Mask), and its own entry trigger is a targeted item the induced
+  entry rule (#9791) doesn't read. Both stay open on #10406.
+- The "you may" rows of the same turns (Temple of Epiphany, Bident of Thassa, Curiosity Crafter) are #8342's.
+
+### Tests
+
+`effects/tests/to/trigger_independence_skycat_offspring_10406_test.go` (the offspring batch fails on develop
+`bf29be910` with "can't yet compare Skycat Sovereign's trigger", and Valet's with "can change Zinnia's bonus"; on the
+branch both give the unasked game in both forced orders; under Elesh Norn it asks, naming her),
+`effects/tests/to/trigger_independence_echoing_assault_10406_test.go` (beside Combat Calligrapher it fails on develop
+with "can't yet compare Echoing Assault's trigger" and on the branch makes a tapped 1/1 copy and an Inkling attacking
+the same player; beside Wingmate Roc it asks for Roc's count), the conformance case
+`OneOneCopyOfTargetAttackingThatPlayer`, and `effects/tests/to/trigger_independence_induced_deaths_10346_test.go`
+(Bastion beside an evoked Mulldrifter fails on develop with "Bastion of Remembrance watches permanents leaving the
+battlefield"; on the branch the unasked game matches both forced orders, with the drain resolved; beside Blood Artist it
+still asks), and `effects/tests/to/trigger_independence_necromancy_finality_10216_test.go` (beside Overseer of the
+Damned it fails on develop with "Gravecrawler has a finality counter…"; on the branch the Gravecrawler is exiled and the
+opponent's Bear gives one Zombie; beside Pitiless Plunderer no Treasure is made; a commander still asks), and
+`effects/tests/to/trigger_independence_min_mana_value_10321_test.go` (the Inklings under Bello fail on develop with
+"Sword of the Squeak watches permanents entering the battlefield"; under Earl of Squirrel they still ask).
+
+**Back-out.** Removing the two declarations on Skycat's static, the two step kinds from `ownReadsOnlyCharSteps`, returning
+Echoing Assault's row to its closure, Bastion's row to `WatchingCreaturesLeave`, dropping
+`sacrificeExilesForFinalityLocked`, or Bello's `MinManaValue`, brings each prompt back.

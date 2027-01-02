@@ -5830,6 +5830,23 @@ in its trigger batch or on the stack (`Config.DrainTargetCountsEach`,
 `aiseat/heuristic/drain_each_pending.go`). Computed on every view, never
 stored, so no snapshot change.
 
+## A death payoff only a token pays (#9480, 2027-01-02)
+
+One additive field. A client that ignores it behaves exactly as it did.
+
+- **`PurposeView.death_payoff_tokens_only`** (bool, omitted when false)
+  marks a `death_payoff` row that only a token's death or leaving pays:
+  Nadier's Nightblade ("whenever a token you control leaves the
+  battlefield") and Mirkwood Bats ("whenever you create or sacrifice a
+  token"). A nontoken creature's death does not fire it. It is the
+  opposite filter to `death_payoff_creature_cards`.
+
+The heuristic bot reads it when it counts the death payoffs a sacrifice
+fires (`sacrificeCost`, an edict's pick credit) and the deaths a kept payoff
+would still see (`Config.EdictKeepsDeathPayoff`;
+`aiseat/heuristic/death_payoff_tokens.go`). Computed on every view, never
+stored, so no snapshot change.
+
 ## Schema evolution rules
 
 - **Breaking changes** bump `v` and require updating both server and client
