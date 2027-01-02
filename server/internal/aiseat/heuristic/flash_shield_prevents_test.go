@@ -57,6 +57,10 @@ func TestFlashShieldIsCastAgainstABigHitThatDoesNotKill(t *testing.T) {
 	if got := chose(t, in, decide(t, shieldLifeOnly(), in)); got != "Pass priority" {
 		t.Errorf("with HoldCommanderShields off chose %q; the test no longer shows the difference", got)
 	}
+	bigHitsOff := withConfig(func(c *heuristic.Config) { c.FlashShieldPricesBigHits = false })
+	if got := chose(t, in, decide(t, bigHitsOff, in)); got != "Pass priority" {
+		t.Errorf("with FlashShieldPricesBigHits off chose %q; the switch no longer gates the credit", got)
+	}
 	// The life alone, without the counters declared, is still worth the
 	// cast: 10 of 21.
 	plain := zinniaHit(t, "declare_blockers", 2, squire(cardID(20)))

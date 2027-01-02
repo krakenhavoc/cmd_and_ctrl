@@ -5860,6 +5860,9 @@ export interface PurposeView {
   // #7566: the death_payoff row also fires on a creature card put into a
   // graveyard from anywhere but the battlefield (Syr Konrad).
   death_payoff_creature_cards?: boolean;
+  // #10411: the life each opponent loses on one firing of a death_payoff
+  // row that only a token pays (Nadier's Nightblade, Mirkwood Bats).
+  token_death_lose_life_each_opponent?: number;
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;
@@ -7159,6 +7162,11 @@ export interface CardView extends CastSurfaceView {
   // (Blossombind). The server refuses every placement; the card shows a
   // chip. Public; battlefield only.
   cant_have_counters?: boolean;
+  // #10268 (CR 307.1): this card's static says "Each opponent can cast
+  // spells only any time they could cast a sorcery" (Teferi, Time
+  // Raveler). Stamped in every zone, so a spell on the stack says what
+  // its resolution shuts. Public.
+  shuts_opponents_instants?: boolean;
   // ADR 0187 §4 (CR 510.1a): this creature assigns no combat damage this
   // turn (Carrion Rats, Carrion Wurm). Public; battlefield only.
   assigns_no_combat_damage?: boolean;

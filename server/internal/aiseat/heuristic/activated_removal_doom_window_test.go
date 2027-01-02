@@ -74,6 +74,13 @@ func TestActivatedRemovalWindows(t *testing.T) {
 		{afterLeonin, "targeting Goldspan Dragon", "targeting Olivia, Opulent Outlaw"},
 	} {
 		in, _ := activatedRemovalWindow(t, tc.file, remove(protocol.PurposeView{RemovesByExile: true}))
+		if tc.file == afterSnare {
+			// #10383: 11 still comes at 10 life without the Patron and the
+			// Vampire, so the Labyrinth waits for the Take the Bait in hand
+			// (shield_lethal_take_internal_test.go). Without the fog the
+			// window shows the pick.
+			dropFromHand(t, &in, "Take the Bait")
+		}
 		if got := windowPick(t, in, noActivatedRemoval); !strings.HasSuffix(got, tc.was) {
 			t.Errorf("with the switch off chose %q, want %q", got, tc.was)
 		}

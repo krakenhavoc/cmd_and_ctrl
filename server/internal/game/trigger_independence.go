@@ -1157,10 +1157,12 @@ type FootprintStep struct {
 	// (#10216). Nothing in the batch can change it. With none above zero
 	// the step does nothing (footprintDepartedSubjectPowerLocked).
 	AmountFromDepartedSubjectPower bool
-	// AmountFromDevotion marks a FootprintDamageEachOpponent step whose
-	// amount is the item's controller's devotion to this colour letter as
-	// it resolves (Fanatic of Mogis: "damage to each opponent equal to your
-	// devotion to red", CR 700.5; #10346). N is unused. The check reads
+	// AmountFromDevotion marks a FootprintDamageEachOpponent or
+	// FootprintLoseLifeEachOpponent step whose amount is the item's
+	// controller's devotion to this colour letter as it resolves (Fanatic
+	// of Mogis: "damage to each opponent equal to your devotion to red",
+	// CR 700.5, #10346; Gray Merchant of Asphodel's drain, #9897). N is
+	// unused. The check reads
 	// what FootprintCondDevotion reads (footprintDevotionLocked).
 	AmountFromDevotion string
 	// Cond is the state a FootprintCondition step reads, with N its
@@ -4063,7 +4065,14 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	// what the footprint describes: the effect is still the row's
 	// declared one, and the item carries nothing beyond the fields the
 	// engine stamps and the footprint reads.
-	if row.Build != nil && !builtItemIsPlain(t, row) {
+	plain := t
+	if readsItemPayload(footprint) {
+		// The Payload a Build froze is what the step reads (#9881).
+		cp := *t
+		cp.Payload = nil
+		plain = &cp
+	}
+	if row.Build != nil && !builtItemIsPlain(plain, row) {
 		return triggerAccess{}, false
 	}
 	params := t.Params
@@ -4077,7 +4086,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	// An X the engine stamped from its own cast record (XFromCast) is a
 	// constant of the item, fixed before the batch exists (#3033).
-	if !reflect.ValueOf(params).IsZero() || len(t.Payload) > 0 || (t.XValue != 0 && !row.XFromCast) || len(t.Distribution) > 0 {
+	if !reflect.ValueOf(params).IsZero() || len(plain.Payload) > 0 || (t.XValue != 0 && !row.XFromCast) || len(t.Distribution) > 0 {
 		return triggerAccess{}, false
 	}
 	a := newTriggerAccess(t.Controller)
@@ -5014,6 +5023,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if s.AmountFromItem {
 			n = t.Params.Amount
 		}
+		if s.AmountFromDevotion != "" {
+			// Gray Merchant's drain (#9897): the count Fanatic of Mogis's
+			// damage reads, refused where that is.
+			var ok bool
+			if n, ok = g.footprintDevotionLocked(a, t, s.AmountFromDevotion); !ok {
+				return false
+			}
+		}
 		for _, p := range g.Seats {
 			if p == nil || p.Eliminated || p.ID == you {
 				continue
@@ -5254,6 +5271,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addFootprintStepLocked(a, t, s, []uuid.UUID{t.SourceCardID})
 	case FootprintLoot:
 		return g.addLootLocked(a, t, s)
+	case FootprintPayloadExiledToGraveyardDamageEachOpponent:
+		return g.addPayloadExiledToGraveyardLocked(a, t)
 	case FootprintExileDiscardedCard:
 		// The discarded card, from the triggering discard. No discard,
 		// or one that names no card: refused. It is exiled only from a
@@ -8464,6 +8483,7 @@ var playerDamageSteps = map[FootprintKind]bool{
 	FootprintDamageEachOpponent: true, FootprintDamageController: true, FootprintDamageAttackedPlayer: true,
 	FootprintDamageDrawer: true, FootprintDamageCaster: true, FootprintDamageTargetPlayer: true,
 	FootprintEventAttackerDamagesController: true, FootprintDamageSubjectController: true,
+	FootprintPayloadExiledToGraveyardDamageEachOpponent: true,
 }
 
 // damageWatchSetAside reports whether the trigger row t, which watches

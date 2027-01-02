@@ -72,6 +72,10 @@ func (st *state) activationRemoves(it *protocol.StackItemView, c *protocol.CardV
 		// elk_doom.go (data201): Oko's +1 at an opponent's permanent.
 		return true
 	}
+	if st.treasureDooms(it, c) {
+		// treasure_doom.go (data203): Vraska's −2 at an opponent's creature.
+		return true
+	}
 	pv := st.stackItemPurpose(it)
 	if !purposeRemoves(pv) || !pv.RemovesByExile && (!pv.DestroysTarget || hasKeyword(c, "indestructible")) {
 		return false

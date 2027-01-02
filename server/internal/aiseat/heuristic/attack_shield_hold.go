@@ -171,7 +171,12 @@ func (p *Policy) strandedShieldSave(st *state, moves []legal.Move, take int) flo
 // leave a fog the bot can cast now uncastable while the attack it saves
 // from is declared at the bot and worth more.
 func (p *Policy) takeStrandsShield(st *state, moves []legal.Move, take int, takeVal float64) bool {
-	if take < 0 || take >= len(moves) || st.moveTargetsCombat(moves[take]) {
+	if take < 0 || take >= len(moves) {
+		return false
+	}
+	// #10383 (shield_lethal_take.go): a take at an attacker that leaves the
+	// attack lethal is held like any other.
+	if st.moveTargetsCombat(moves[take]) && !p.takeLeavesLethal(st, moves[take]) {
 		return false
 	}
 	if p.lethalAttackAhead(st) && st.moveTargetsActiveCreature(moves[take]) {

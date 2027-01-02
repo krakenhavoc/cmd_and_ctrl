@@ -126,8 +126,9 @@ func (p *Policy) holdsDraw(st *state, m legal.Move) bool {
 	if !p.cfg.HoldDrawsForEndStep || st.sorcerySpeed || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}
-	if p.turnGrantEnds(st, m) {
-		// #8253 (turn_grant_hold.go): its grant ends first.
+	if p.turnGrantEnds(st, m) || p.timingLockVoidsHold(st, m) {
+		// #8253 (turn_grant_hold.go): its grant ends first. #10268
+		// (timing_lock_hold.go): or an opponent's Teferi shuts the end step.
 		return false
 	}
 	if p.lifeGainSave(st, m) {

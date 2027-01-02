@@ -79,6 +79,11 @@ func (p *Policy) holdsRemovalOpening(st *state, m legal.Move, fights func(id str
 		// hold waits for.
 		return false
 	}
+	if p.timingLockVoidsHold(st, m) {
+		// #10268 (timing_lock_hold.go): an opponent's Teferi, Time Raveler
+		// shuts the window the hold waits for.
+		return false
+	}
 	if p.untapHexproofLosesWindow(st, m) {
 		// #10007 (hold_untap_hexproof.go): the pick's hexproof comes back
 		// at its controller's untap, before the turn the hold waits for.

@@ -137,7 +137,7 @@ func (p *Policy) chargeCastPainOnStack(st *state, m legal.Move, v float64, reaso
 // takes, on the life curve counter_life_loss.go prices a counter by
 // (lifeLossCost). Zero when nothing on the stack damages the bot.
 func (p *Policy) shieldStackLethal(st *state, pv *protocol.PurposeView, saved float64) (float64, string) {
-	if !p.cfg.ShieldReadsStackDamage || !stopsStackDamage(pv, p.shieldPricesStackLife()) ||
+	if !p.cfg.ShieldReadsStackDamage || !stopsStackDamage(pv, p.shieldPricesStackLife(), p.cfg.FogReadsStackDamage) ||
 		saved >= shieldLethalSave || st.myEval == nil || st.myEval.CantLoseLife {
 		return 0, ""
 	}
@@ -188,19 +188,46 @@ func (p *Policy) shieldPricesStackLife() bool {
 
 // stopsStackDamage reports whether a shield's `prevent` stops damage on
 // the stack aimed at its controller: Teferi's Protection
-// (SurvivePhasesOut: its controller's life can't change), or, with
+// (SurvivePhasesOut: its controller's life can't change), with allFog a
+// fog spell of every source's damage to its controller (allDamageFog), or, with
 // #10231's reading (youOnly), a prevention of damage to its controller
 // alone that is not of combat damage alone (Riot Control; not Holy Day).
 // The scope is the one smart auto-pass matches `prevent` by
 // (internal/legal, you_prevent.go).
-func stopsStackDamage(pv *protocol.PurposeView, youOnly bool) bool {
+func stopsStackDamage(pv *protocol.PurposeView, youOnly, allFog bool) bool {
 	if pv == nil || !pv.Declares("prevent") {
 		return false
 	}
 	if pv.SurvivePhasesOut {
 		return true
 	}
+	if allFog && allDamageFog(pv) {
+		// #9987 (Config.FogReadsStackDamage): Comeuppance, Channel Harm.
+		return true
+	}
 	// Ultimate Magic: Holy prevents only when cast from exile; its
 	// `survive` is the part that always holds, so it isn't read here.
 	return youOnly && pv.PreventsOnlyDamageToYou && !pv.PreventsCombatDamageOnly && !pv.Declares("survive")
+}
+
+// allDamageFog reports whether a spell's `prevent` is a fog of all the
+// damage sources other than its controller would deal to it this turn,
+// not of combat damage alone (#9987): Comeuppance's and Channel Harm's
+// "prevent all damage that would be dealt to you and permanents you
+// control this turn by sources you don't control". It declares
+// ShieldsController (#7169: it keeps combat damage from killing its
+// controller) without PreventsCombatDamageOnly. A fog that is also a
+// combat trick (`combat_grant`: Take the Bait, Illusionist's Gambit) or
+// a body (`makes_blocker`: Herald of Eternal Dawn, Selfless Squire) is
+// left to the readings above: the trick's prevention is bound to the
+// combat, and a body's is read by its own rules. So is one that also
+// declares `survive` (Ultimate Magic: Holy).
+//
+// Its prevention also covers the bot's permanents, so unlike Riot Control
+// it keeps Teferi's Protection's lethal-only reading (shieldStackLethal):
+// it is worth the game when the stack's damage and the attack kill the
+// bot, and nothing for a few life.
+func allDamageFog(pv *protocol.PurposeView) bool {
+	return pv.ShieldsController && !pv.PreventsCombatDamageOnly &&
+		!pv.Declares("combat_grant") && !pv.Declares("makes_blocker") && !pv.Declares("survive")
 }

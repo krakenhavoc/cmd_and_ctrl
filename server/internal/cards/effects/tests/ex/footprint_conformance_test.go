@@ -30,6 +30,10 @@ import (
 // or emits outside what game.FootprintDeclarationForTest — the check's
 // own reading of the step — declares.
 
+// conformancePayloadDamage is the probe's own keyed tail for
+// PayloadExiledToGraveyardThenDamageEachOpponent.
+var conformancePayloadDamage = effects.PayloadLandedDamagesEachOpponent("then/conformance-payload-damage")
+
 func conformanceVampire(g *game.Game, me *game.Player) {
 	effectstest.B21Push(g, me.ID, "Conformance Vampire", "Creature — Vampire", "", 1, 1)
 }
@@ -122,6 +126,10 @@ type conformanceCase struct {
 	// with the source first, so the return has something to move, and the
 	// usual checks hold the step to its declaration.
 	imprints bool
+	// payload puts two of my cards in exile and names them on the item's
+	// Payload, as a Build freezes "the cards exiled with this"
+	// (PayloadExiledToGraveyardThenDamageEachOpponent, #9881).
+	payload bool
 	// discarded gives the item a triggering discard: a card of mine put
 	// into my graveyard before the probe, the event naming it
 	// (ExileTheDiscardedCard, #8508). The probe proves it did something
@@ -384,6 +392,16 @@ var footprintConformanceCases = map[string]conformanceCase{
 			for i := range g.Battlefield.Cards {
 				if g.Battlefield.Cards[i].InstanceID == src {
 					g.Battlefield.Cards[i].ManaCost = "{R}{R}"
+				}
+			}
+		}},
+	// #9897: Gray Merchant of Asphodel's drain for my devotion to black,
+	// off a source that costs {B}{B}.
+	"DrainEachOpponentForDevotion": {step: effects.DrainEachOpponentForDevotion{Color: "B"},
+		setup: func(_ *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			for i := range g.Battlefield.Cards {
+				if g.Battlefield.Cards[i].InstanceID == src {
+					g.Battlefield.Cards[i].ManaCost = "{B}{B}"
 				}
 			}
 		}},
@@ -822,10 +840,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 		effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
 		effectstest.PushBattlefieldCreature(g, g.Seats[1].ID)
 	}, setup: conformanceTapAll},
-	"SacrificeThisPermanent": {step: effects.SacrificeThisPermanent{}},
-	"ReturnThisToHand":       {step: effects.ReturnThisToHand{}},
-	"TapThis":                {step: effects.TapThis{}},
-	"Loot":                   {step: effects.Loot{Draw: 1}},
+	"SacrificeThisPermanent":   {step: effects.SacrificeThisPermanent{}},
+	"ReturnThisToHand":         {step: effects.ReturnThisToHand{}},
+	"TapThis":                  {step: effects.TapThis{}},
+	"Loot":                     {step: effects.Loot{Draw: 1}},
+	"CharmingScoundrelRummage": {step: effects.CharmingScoundrelRummage{}},
 	"RemoveFromThis": {step: effects.RemoveFromThis{Kind: game.CounterMinusOne}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
 		if err := g.AddCounterForEffect(src, game.CounterMinusOne, 1); err != nil {
 			t.Fatal(err)
@@ -881,7 +900,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ExileDeadCardReturnOthers": {step: effects.ExileDeadCardReturnOthers{}, imprints: true},
 	// #8508: Bag of Holding's and Currency Converter's "exile that card
 	// from your graveyard".
-	"ExileTheDiscardedCard": {step: effects.ExileTheDiscardedCard{}, discarded: true},
+	"ExileTheDiscardedCard":                          {step: effects.ExileTheDiscardedCard{}, discarded: true},
+	"PayloadExiledToGraveyardThenDamageEachOpponent": {step: effects.PayloadExiledToGraveyardThenDamageEachOpponent{Tail: conformancePayloadDamage}, payload: true},
 	// #8089: Math is for Blockers' "exile it; return it at its owner's
 	// next declare attackers step", the attacker being the item's source.
 	"ExileAttackerReturnAtOwnersAttack": {step: effects.ExileAttackerReturnAtOwnersAttack{}, attacked: true},
@@ -1610,6 +1630,14 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				})
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventLTB, CardID: dead, LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
+				}
+			}
+			if c.payload {
+				for i := 0; i < 2; i++ {
+					id := uuid.New()
+					g.Exile.Cards = append(g.Exile.Cards, game.Card{InstanceID: id, Name: "Conformance Exiled",
+						TypeLine: "Sorcery", Owner: me.ID, Controller: me.ID})
+					item.Payload = append(item.Payload, game.TargetRef{Kind: game.TargetCard, ID: id})
 				}
 			}
 			if c.discarded {

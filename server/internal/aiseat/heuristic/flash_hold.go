@@ -84,8 +84,9 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 	if !p.cfg.HoldFlashCreatures || st.sorcerySpeed || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}
-	if p.turnGrantEnds(st, m) {
-		// #8253 (turn_grant_hold.go): its grant ends first.
+	if p.turnGrantEnds(st, m) || p.timingLockVoidsHold(st, m) {
+		// #8253 (turn_grant_hold.go): its grant ends first. #10268
+		// (timing_lock_hold.go): or an opponent's Teferi shuts the window.
 		return false
 	}
 	card, ok := p.isFlashHold(st, m)
