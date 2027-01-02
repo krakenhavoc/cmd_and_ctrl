@@ -12698,3 +12698,52 @@ the unasked game matches both forced orders; beside Altar of the Pantheon it ask
 conformance case `DrainEachOpponentForDevotion`.
 
 **Back-out.** Returning the row to its closure brings the prompt back.
+
+## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, and Echoing Assault's attacking copy (#10406) · Accepted · S75
+
+Three of the batches that still asked in seed 204000 T14–T15 (trig204's audit, trig205's note on #10406).
+
+**Skycat Sovereign's offspring.** The copy Zinnia, Valley's Voice's offspring makes carries Skycat's "+1/+1 for each
+other creature you control with flying", and `addTokenCopyLocked` refused any static a copy brings but a keyword or
+activated-ability grant. Skycat's static now declares `SelfOnly` and `GrowsWithPermanents` (the probe
+`TestGrowsWithPermanentsStaticsOnlyGrow` now puts fliers among its probe creatures). A copy of the item's source whose
+every static is a layer-7 static with both declarations is read with the static set aside, and the item is marked
+`growingCopy`. The static is read continuously (CR 611.3a), so after the batch the copy's size doesn't depend on the
+order. `growingCopyOrderShowsLocked` keeps the batch asking while a static on the board could lower the copy's
+toughness as it enters (`enteringToughnessStaticLocked`: whether it survives, CR 704.5f, turns on what has entered by
+then), and beside an item that reads a characteristic, the board, or a set of creatures as it resolves.
+
+**Devilish Valet beside Zinnia.** "Double this creature's power" (`FootprintDoubleSourcePower`) reads one
+characteristic, its own source's power, and that source is in the item's reads. `staticsReadByLocked` already left out,
+for evolve's comparison (#8648), a `SelfOnly` P/T static whose source the item doesn't read. The same holds for this
+step and for `FootprintPumpSource` (`ownReadsOnlyCharSteps`), so Zinnia's +X/+0 no longer makes Valet's doubling
+beside Boss's Chauffeur's counter ask.
+
+**Echoing Assault** (new in the replay, 2 prompts). Its attack trigger was a closure. It is now
+`Do(effects.OneOneCopyOfTargetAttackingThatPlayer{Then: …})`, declared as `FootprintCreateTokenCopyOfTarget` with the
+new `TokenAttackingThatPlayer`: the copy enters tapped and attacking the player the attack is at (CR 508.4), so no
+attack pick is made, and the step is read only from an attack at a player still in the game. The end-step sacrifice is
+the delayed trigger its tail schedules, which emits no event (Satya's, #8489).
+
+### What still asks
+
+- The offspring copy under a static that lowers toughness (Elesh Norn, Grand Cenobite's -2/-2), or beside an item that
+  reads power, the board or the creatures.
+- Echoing Assault beside Wingmate Roc's count of attackers, and a copy of a target whose definition the check can't read.
+- Junk Winder's taps: a tap writes a permanent whose statics, replacements or trigger conditions may read whether it is
+  tapped (Howling Mine, Juniper Order Advocate, Farsight Mask), and its own entry trigger is a targeted item the induced
+  entry rule (#9791) doesn't read. Both stay open on #10406.
+- The "you may" rows of the same turns (Temple of Epiphany, Bident of Thassa, Curiosity Crafter) are #8342's.
+
+### Tests
+
+`effects/tests/to/trigger_independence_skycat_offspring_10406_test.go` (the offspring batch fails on develop
+`bf29be910` with "can't yet compare Skycat Sovereign's trigger", and Valet's with "can change Zinnia's bonus"; on the
+branch both give the unasked game in both forced orders; under Elesh Norn it asks, naming her),
+`effects/tests/to/trigger_independence_echoing_assault_10406_test.go` (beside Combat Calligrapher it fails on develop
+with "can't yet compare Echoing Assault's trigger" and on the branch makes a tapped 1/1 copy and an Inkling attacking
+the same player; beside Wingmate Roc it asks for Roc's count), and the conformance case
+`OneOneCopyOfTargetAttackingThatPlayer`.
+
+**Back-out.** Removing the two declarations on Skycat's static, the two step kinds from `ownReadsOnlyCharSteps`, or
+returning Echoing Assault's row to its closure brings each prompt back.

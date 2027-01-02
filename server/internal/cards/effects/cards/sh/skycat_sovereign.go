@@ -30,6 +30,11 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.SelfOnly,
+			// Its own size, counted off the permanents only, never lower
+			// for one entering: an offspring copy's static is read by the
+			// trigger-order check (#10406).
+			SelfOnly:            true,
+			GrowsWithPermanents: true,
 			Apply: func(c *game.Characteristic, self *game.Card, g *game.Game, _ *game.Card) {
 				n := effects.GapB181OtherFlyersYouControl(g, self)
 				c.Power += n

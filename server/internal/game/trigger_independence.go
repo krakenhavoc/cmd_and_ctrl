@@ -1258,6 +1258,14 @@ type FootprintStep struct {
 	// tokens join the attacking creatures. They were not declared as
 	// attackers, so no attack trigger sees them (CR 508.4).
 	TokenAttackingEachOpponent bool
+	// TokenAttackingThatPlayer marks a FootprintCreateTokenCopyOfTarget
+	// step whose copy enters tapped and attacking the player the item's
+	// triggering attack is at, not what its controller chooses (Echoing
+	// Assault's "The token enters tapped and attacking that player",
+	// #10406). Read only from an attack at a player still in the game, and
+	// never with TokenAttacking. No attack pick is made, and the copy joins
+	// the attacking creatures.
+	TokenAttackingThatPlayer bool
 	// TokenForEachPlayer marks a FootprintCreateToken step in which each
 	// player still in the game creates the N tokens, each under their own
 	// control (Rendmaw, Creaking Nest's "each player creates a tapped 2/2
@@ -1862,6 +1870,18 @@ type triggerAccess struct {
 	// survives its entry (CR 704.5f) depends on what is in the graveyards
 	// by then (graveyardMayChange).
 	graveyardCDA bool
+	// growingCopy is set when the item creates a token copy of its source
+	// that carries a power and toughness static of its own, one that
+	// applies to nothing but the copy and grows only with the permanents
+	// on the battlefield (SelfOnly and GrowsWithPermanents: Skycat
+	// Sovereign's "+1/+1 for each other creature you control with flying"
+	// on an offspring copy, #10406). The static reads the battlefield for
+	// as long as the copy is there, so what the copy is afterwards doesn't
+	// depend on the order. It can while another item reads a
+	// characteristic or the board as it resolves, or while a static on the
+	// board could lower the copy's toughness as it enters
+	// (growingCopyOrderShowsLocked).
+	growingCopy bool
 	// steps is the footprint the item was described by, and optional is
 	// set when it is the "yes" of a CR 603.5 "you may" decided as the
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
@@ -3040,6 +3060,12 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 			return triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: card, token: true}
 		}
 	}
+	// b makes a token copy whose size grows with the permanents (#10406).
+	if b.growingCopy {
+		if why, ok := g.growingCopyOrderShowsLocked(a, b); ok {
+			return why
+		}
+	}
 	// b's controller picks a land as b resolves (#8572): from their hand,
 	// or one they control. A card a adds to that hand first, or a hidden
 	// one it shows, can change the pick.
@@ -3759,16 +3785,25 @@ func accessLifeDirection(a *triggerAccess) lifeDirection {
 // b.reads), a P/T static that declares SelfOnly and whose source is
 // neither creature is left out: it changes only its own source's power
 // and toughness, which the comparison doesn't read (Zinnia, Valley's
-// Voice's +X/+0 beside two evolve triggers). Every other item gets the
-// board's statics.
+// Voice's +X/+0 beside two evolve triggers). The same holds for "double
+// this creature's power" (FootprintDoubleSourcePower, #10406), whose one
+// characteristic read is its source's power: Zinnia's bonus beside Devilish
+// Valet's doubling. Every other item gets the board's statics.
 //
 // Caller must hold g.mu.
+// ownReadsOnlyCharSteps are the steps whose characteristic reads are
+// only of objects the step puts in the item's reads (staticsReadByLocked).
+// A step kind that sets charReads for any other object stays off it.
+var ownReadsOnlyCharSteps = map[FootprintKind]bool{
+	FootprintEvolve: true, FootprintDoubleSourcePower: true, FootprintPumpSource: true,
+}
+
 func (g *Game) staticsReadByLocked(b *triggerAccess, statics func() layerStatics) func() layerStatics {
 	if !b.charReads || len(b.steps) == 0 {
 		return statics
 	}
 	for _, s := range b.steps {
-		if s.Kind != FootprintEvolve {
+		if !ownReadsOnlyCharSteps[s.Kind] {
 			return statics
 		}
 	}
@@ -6017,6 +6052,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintCreateTokenCopyOfEntered:
 		return g.addTokenCopyOfEnteredLocked(a, t, s)
 	case FootprintCreateTokenCopyOfTarget:
+		if s.TokenAttackingThatPlayer {
+			// From an attack at a player still in the game only (#10406).
+			if s.TokenAttacking || s.Subtype != "" || t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
+				return false
+			}
+			if p := g.playerByIDLocked(t.Trigger.Event.Target); p == nil || p.Eliminated {
+				return false
+			}
+		}
 		if len(targets) == 0 {
 			break
 		}
@@ -6045,7 +6089,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		for i := 0; i < copies; i++ {
-			if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking) {
+			if !g.addTokenCopyOfLocked(a, t, targets[0], s.TokenAttacking || s.TokenAttackingThatPlayer) {
 				return false
 			}
 		}
@@ -9431,6 +9475,10 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 		if len(rest.Static) > 0 && allStaticsGrantOnlyActivated(rest.Static) {
 			rest.Static = nil
 			a.pumpRules = true
+		}
+		if tokenOfSource && len(rest.Static) > 0 && allSelfGrowingWithPermanents(rest.Static) {
+			rest.Static = nil
+			a.growingCopy = true
 		}
 		if global, own := defBearsRules(&rest); global || own {
 			return nil, false
