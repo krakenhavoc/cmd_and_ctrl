@@ -44,10 +44,11 @@ func (p *Policy) edictPayoffCost(st *state, c *protocol.CardView, ids []string) 
 	if c == nil || c.Controller != st.me || c.Unimplemented {
 		return 0
 	}
-	rows := 0
+	rows, tokensOnly := 0, true
 	for i := range c.AbilityRows {
 		if r := &c.AbilityRows[i]; r.Kind == "triggered" && r.Purpose != nil && r.Purpose.DeathPayoff {
 			rows++
+			tokensOnly = tokensOnly && r.Purpose.DeathPayoffTokensOnly
 		}
 	}
 	if rows == 0 {
@@ -71,7 +72,9 @@ func (p *Policy) edictPayoffCost(st *state, c *protocol.CardView, ids []string) 
 		}
 	}
 	fodder := tokens
-	if outlet {
+	// #9480 (death_payoff_tokens.go): a payoff only a token pays sees the
+	// tokens alone, whatever outlet stays.
+	if outlet && !tokensOnly {
 		fodder = creatures
 	}
 	// One of the fodder is the edict's other pick, whose death now
