@@ -12699,9 +12699,10 @@ conformance case `DrainEachOpponentForDevotion`.
 
 **Back-out.** Returning the row to its closure brings the prompt back.
 
-## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, and Echoing Assault's attacking copy (#10406) · Accepted · S75
+## Amendment 2027-01-02 (hundred and eightieth) — an offspring copy's growing static, "double this creature's power" beside a self-only bonus, Echoing Assault's attacking copy (#10406), and a "creature you control dies" watcher's items (#10346) · Accepted · S75
 
-Three of the batches that still asked in seed 204000 T14–T15 (trig204's audit, trig205's note on #10406).
+Three of the batches that still asked in seed 204000 T14–T15 (trig204's audit, trig205's note on #10406), and #10346's
+row 6.
 
 **Skycat Sovereign's offspring.** The copy Zinnia, Valley's Voice's offspring makes carries Skycat's "+1/+1 for each
 other creature you control with flying", and `addTokenCopyLocked` refused any static a copy brings but a keyword or
@@ -12725,8 +12726,21 @@ new `TokenAttackingThatPlayer`: the copy enters tapped and attacking the player 
 attack pick is made, and the step is read only from an attack at a player still in the game. The end-step sacrifice is
 the delayed trigger its tail schedules, which emits no event (Satya's, #8489).
 
+**Bastion of Remembrance beside Mulldrifter's evoke** (#10346 row 6, 201007 T4). The sacrifice kills a creature
+Bastion's controller controls, so Bastion's drain goes on the stack above the items still waiting, and the reactor rule
+asked. `LeaveWatch.YourControlOnly` (new, held by `TestLeaveWatchRowsMatchOnlyTheirFilter` against an opponent's
+creature dying) declares whose creatures a row sees; `effects.WatchingYourCreaturesDie` sets it with `Creature` and
+`DiesOnly`, and Bastion's row uses it. `inducedDeathItemsLocked` reads such a row (or an `OpponentsOnly` one) as #9791
+reads an entry watcher: one item per creature the batch names as leaving (`creatureLeavers`) that the filter may see,
+each counted once (CR 400.7), held to the same test as every other item, its losses counted for the elimination rule.
+It reads only when every item names its leavers and none puts a permanent onto the battlefield, changes control or the
+rules; the row must watch only leaving, with no "you may", target, mode, Build, state or "if"; no item may write the
+row's permanent; and its item must not touch the creature that died or move anything. `leaversSetAsideLocked` also sets
+aside a `YourControlOnly` row when every leaver is another player's.
+
 ### What still asks
 
+- Blood Artist and any other death watcher with a target, or one whose filter doesn't say whose creatures it sees.
 - The offspring copy under a static that lowers toughness (Elesh Norn, Grand Cenobite's -2/-2), or beside an item that
   reads power, the board or the creatures.
 - Echoing Assault beside Wingmate Roc's count of attackers, and a copy of a target whose definition the check can't read.
@@ -12742,8 +12756,11 @@ the delayed trigger its tail schedules, which emits no event (Satya's, #8489).
 branch both give the unasked game in both forced orders; under Elesh Norn it asks, naming her),
 `effects/tests/to/trigger_independence_echoing_assault_10406_test.go` (beside Combat Calligrapher it fails on develop
 with "can't yet compare Echoing Assault's trigger" and on the branch makes a tapped 1/1 copy and an Inkling attacking
-the same player; beside Wingmate Roc it asks for Roc's count), and the conformance case
-`OneOneCopyOfTargetAttackingThatPlayer`.
+the same player; beside Wingmate Roc it asks for Roc's count), the conformance case
+`OneOneCopyOfTargetAttackingThatPlayer`, and `effects/tests/to/trigger_independence_induced_deaths_10346_test.go`
+(Bastion beside an evoked Mulldrifter fails on develop with "Bastion of Remembrance watches permanents leaving the
+battlefield"; on the branch the unasked game matches both forced orders, with the drain resolved; beside Blood Artist it
+still asks).
 
-**Back-out.** Removing the two declarations on Skycat's static, the two step kinds from `ownReadsOnlyCharSteps`, or
-returning Echoing Assault's row to its closure brings each prompt back.
+**Back-out.** Removing the two declarations on Skycat's static, the two step kinds from `ownReadsOnlyCharSteps`, returning
+Echoing Assault's row to its closure, or Bastion's row to `WatchingCreaturesLeave`, brings each prompt back.

@@ -2749,6 +2749,20 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		items = append(items[:len(items):len(items)], deathItems...)
 		accs = append(accs, deathAccs...)
 	}
+	// A described "whenever a creature you control dies" row adds one
+	// item per creature the batch names as leaving that its filter may
+	// see (#10346). Read the same way.
+	leaveItems, leaveAccs, leaveRows := g.inducedDeathItemsLocked(accs)
+	if len(leaveItems) > 0 {
+		items = append(items[:len(items):len(items)], leaveItems...)
+		accs = append(accs, leaveAccs...)
+	}
+	for r := range leaveRows {
+		if deathRows == nil {
+			deathRows = map[inducedRow]bool{}
+		}
+		deathRows[r] = true
+	}
 	// A described "whenever a creature enters" row on the board adds one
 	// item per permanent the batch puts onto the battlefield that its
 	// filter may see, above the items still waiting (#9791). Read the
@@ -8443,6 +8457,8 @@ func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries ba
 // (batchEntries.creatureLeavers), and each is excluded:
 //   - LeaveWatch.OpponentsOnly: it is controlled by a player who is not an
 //     opponent of c's controller (Overseer of the Damned);
+//   - LeaveWatch.YourControlOnly: it is controlled by another player than
+//     c's controller (Bastion of Remembrance, #10346);
 //   - LeaveWatch.Subtype: it doesn't have that creature type, with no
 //     static on the board that could change types, and the row's word not
 //     changed by a text change (Plague Belcher's "another Zombie").
@@ -8453,7 +8469,7 @@ func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries ba
 // Caller must hold g.mu.
 func (g *Game) leaversSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries) bool {
 	w := t.LeaveWatch
-	if !w.Creature || !w.OpponentsOnly && w.Subtype == "" || entries.creatureLeaverUnknown {
+	if !w.Creature || !w.OpponentsOnly && !w.YourControlOnly && w.Subtype == "" || entries.creatureLeaverUnknown {
 		return false
 	}
 	for _, k := range t.Watches {
@@ -8470,6 +8486,7 @@ func (g *Game) leaversSetAsideLocked(t TriggeredAbility, c *Card, emits map[Even
 			return false
 		}
 		excluded := w.OpponentsOnly && !g.IsOpponent(c.Controller, l.Controller) ||
+			w.YourControlOnly && l.Controller != c.Controller ||
 			w.Subtype != "" && !l.HasSubtype(w.Subtype)
 		if !excluded {
 			return false

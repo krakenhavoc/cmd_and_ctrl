@@ -128,6 +128,6 @@ func TestEchoingAssaultBesideWingmateRocStillAsks10406(t *testing.T) {
 		t.Fatal("Echoing Assault's copy beside Wingmate Roc's count did not ask")
 	}
 	if strings.Contains(ch.TriggerOrderWhy, "can't yet compare") {
-		t.Errorf("asked %q, want the count of attackers as the reason", ch.TriggerOrderWhy)
+		t.Errorf("asked %q, want Wingmate Roc's own reason", ch.TriggerOrderWhy)
 	}
 }
