@@ -54,6 +54,7 @@ func (p *Policy) planKeepPrices(in aiseat.Input, d aiseat.Decision, plan []aisea
 	}
 	k.creatureFirst = p.cfg.ReserveTakesCreature
 	k.noSpill = p.cfg.KeepReserveNoSpill
+	k.genericFits = p.cfg.KeepGenericFitsNeed
 	k.keepsHeld = p.cfg.ReserveKeepsHeldCard
 	if p.cfg.PlanLandRefunds && st.landRefundSpells()[first.InstanceID] {
 		// Its payment is its own: lands, which it untaps (#6767).

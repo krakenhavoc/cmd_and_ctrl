@@ -83,6 +83,7 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 		return nil
 	}
 	k.noSpill = p.cfg.KeepReserveNoSpill
+	k.genericFits = p.cfg.KeepGenericFitsNeed
 	k.keepsHeld = p.cfg.ReserveKeepsHeldCard
 	// #8513 (keep_mana_worth.go): of two held of one cost, the worthier first.
 	p.orderHeldByWorth(st, k)
@@ -157,6 +158,10 @@ type manaKeep struct {
 	// filters are the filters newManaKeep set aside, which
 	// Config.KeepCountsFilters adds to the sources (keep_mana_filter.go).
 	filters []keepSource
+	// genericFits is Config.KeepGenericFitsNeed (keep_mana_fit.go): a
+	// generic pick prefers, between two as flexible, a source that makes
+	// no more than the mana still needed.
+	genericFits bool
 	// noSpill is Config.KeepReserveNoSpill: payWith gives back a generic
 	// pick the reserve does not need (#9907).
 	noSpill bool
@@ -427,7 +432,7 @@ func (k *manaKeep) payWithOrder(cost manaCost, taken map[int]bool, spare manaUni
 			if !free(i) || k.sources[i].feed > 0 {
 				continue
 			}
-			if best < 0 || better(i, best) {
+			if best < 0 || k.genericBetter(i, best, need, better) {
 				best = i
 			}
 		}
